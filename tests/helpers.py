@@ -1,0 +1,36 @@
+import copy
+import os
+
+import yaml
+
+from shield.config import Policy
+from shield.models import RuleLabel
+from shield.shield import RuntimeActionShield
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+POLICY_PATH = os.path.join(ROOT, "config", "policy.yaml")
+
+
+def base_dict():
+    with open(POLICY_PATH, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def make_policy(mutator=None) -> Policy:
+    """Tạo biến thể policy: mutator(sp) sửa trực tiếp dict `shield_policy`."""
+    d = copy.deepcopy(base_dict())
+    if mutator:
+        mutator(d["shield_policy"])
+    return Policy.from_dict(d)
+
+
+def make_shield(mutator=None) -> RuntimeActionShield:
+    return RuntimeActionShield(make_policy(mutator))
+
+
+def label(managed=(), would_remove=None, registry_ok=True) -> RuleLabel:
+    return RuleLabel(
+        registry_ok=registry_ok,
+        managed=frozenset(managed),
+        would_remove={k: frozenset(v) for k, v in (would_remove or {}).items()},
+    )

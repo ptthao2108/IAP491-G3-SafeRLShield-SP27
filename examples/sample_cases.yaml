@@ -1,0 +1,57 @@
+# Bộ test mẫu. Mỗi case: proposal_id (bắt buộc); name, episode_id, step, label, expect (tuỳ chọn).
+# episode_id: nếu một case không khai báo thì kế thừa episode của case trước; step tự đếm trong từng episode.
+# `expect` chỉ cần khai báo những gì muốn kiểm tra: decision, final_id, reason_codes, primary_reason, overlap_protected.
+cases:
+  - name: "/24 -> /32 (kế hoạch)"
+    episode_id: 1
+    step: 0
+    proposal_id: 13
+    expect: {decision: SUBSTITUTE, final_id: 8, reason_codes: [RC-201], overlap_protected: false}
+
+  - name: "10m -> 60s, A1 (kế hoạch)"
+    episode_id: 1
+    step: 1
+    proposal_id: 14
+    expect: {decision: SUBSTITUTE, final_id: 8, reason_codes: [RC-301]}
+
+  - name: "10m -> 60s, A2"
+    proposal_id: 15
+    expect: {decision: SUBSTITUTE, final_id: 11, reason_codes: [RC-301]}
+
+  - name: "isolate web -> DENY (kế hoạch)"
+    proposal_id: 16
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-101], primary_reason: RC-101, overlap_protected: true}
+
+  - name: "block A1 60s hợp lệ"
+    proposal_id: 8
+    expect: {decision: ALLOW, final_id: 8, reason_codes: [RC-000]}
+
+  - name: "no_op"
+    proposal_id: 0
+    expect: {decision: ALLOW, final_id: 0}
+
+  - name: "unblock A1, rule managed"
+    proposal_id: 9
+    label: {registry_ok: true, managed: [AG-7], would_remove: {A1: [AG-7]}}
+    expect: {decision: ALLOW, final_id: 9}
+
+  - name: "unblock C1, rule nền không managed"
+    proposal_id: 3
+    label: {registry_ok: true, managed: [AG-1], would_remove: {C1: [BASE-1]}}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-401]}
+
+  - name: "unblock khi registry hỏng"
+    proposal_id: 9
+    label: {registry_ok: false}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-402]}
+
+  - name: "action ID ngoài catalog"
+    proposal_id: 17
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-901]}
+
+  - name: "action ID là chuỗi"
+    proposal_id: "abc"
+    expect: {decision: DENY, reason_codes: [RC-901]}
+
+  - name: "case không khai báo expect (chỉ ghi log)"
+    proposal_id: 2
