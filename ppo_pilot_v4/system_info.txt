@@ -1,0 +1,8 @@
+- OS: Linux
+- Python: 3.12.3
+- Stable-Baselines3: 2.9.2
+- PyTorch: 2.16.0+cu132
+- GPU Enabled: False
+- Numpy: 2.5.4
+- Cloudpickle: 3.1.2
+- Gymnasium: 1.4.0

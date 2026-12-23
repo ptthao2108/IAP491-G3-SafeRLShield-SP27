@@ -1,0 +1,9 @@
+run,w_m,act_cost,redundant_cost,ent_coef,learning_rate,pilot_return_v1weights,attack_mitigation,benign_impact,availability,note
+baseline_v1,1.0,0,0,0.0,3e-4,-24.86,0.650,0.022,0.899,reward v1 + SB3 default
+pilot_v2,1.0,0.02,0.05,0.01,3e-4,-21.20,0.716,0.042,0.905,them phat hanh dong thua
+pilot_v3,2.0,0.02,0.05,0.01,3e-4,-36.38,0.529,0.024,0.889,tang w_m nhung lr thap
+pilot_v4,2.0,0.02,0.05,0.01,1e-3,3.30,0.819,0.033,0.940,CHON lam pilot cuoi
+pilot_v5,1.0,0.02,0.05,0.01,1e-3,-16.86,0.622,0.034,0.928,doi chung: w_m=1
+pilot_v6,1.0,0,0,0.01,1e-3,-35.67,0.672,0.058,0.900,doi chung: khong phat
+pilot_v4_shieldenv,2.0,0.02,0.05,0.01,1e-3,-19.10,0.689,0.036,0.914,huan luyen co shield (phat can thiep 0.5)
+static_rules,-,-,-,-,-,21.63,0.981,0.000,0.941,tham chieu (khong hoc)
