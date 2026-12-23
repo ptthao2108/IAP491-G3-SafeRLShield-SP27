@@ -16,7 +16,8 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 │   ├── SPEC.md               # chuẩn đối chiếu
 │   ├── structure.md          # file này
 │   ├── progress.md           # tiến độ, cập nhật trước mỗi commit
-│   └── review.md             # báo cáo rà soát 2026-12-23 (mã R, O, Y)
+│   ├── review.md             # báo cáo rà soát 2026-12-23 (mã R, O, Y)
+│   └── merge-guide.md        # hướng dẫn minanh, minh, mạnh đưa nhánh vào dev không conflict
 ├── config/
 │   ├── topology.json         # NGUỒN DUY NHẤT: IP, subnet, protected_hosts, SLOT_ORDER
 │   ├── policy.yaml           # catalog 22 action (theo tên WEB/C1/...), SC limits, SUB_MAP
