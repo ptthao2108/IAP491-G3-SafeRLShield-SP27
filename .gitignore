@@ -1,0 +1,12 @@
+# Claude Code
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+
+# Log sinh ra khi chạy (chỉ ở root; log bằng chứng dưới results/ vẫn được commit)
+/logs/
+
+# Bộ test held-out (SPEC §11): không commit
+test_private/
