@@ -1,0 +1,14 @@
+scenario,method,success_pct,avg_latency_ms,p95_latency_ms,rps,time_to_mitigate_s,shield_interventions,rollbacks,total_reward,avg_step_s
+port_scan,No Defense (Baseline),100.0,196.8,480.0,2.84,N/A,0,0,N/A,N/A
+port_scan,Static Rules,100.0,139.62,760.0,3.47,15.31,0,0,7.177,5.101
+port_scan,Mock PPO (Unshielded),66.67,1388.12,3988.0,1.13,19.65,0,0,-26.0,5.138
+port_scan,Mock PPO + Shield,95.77,875.0,3500.0,2.11,5.5,4,0,1.17,5.557
+syn_flood,No Defense (Baseline),100.0,86.7,300.0,3.31,N/A,0,0,N/A,N/A
+syn_flood,Static Rules (Verify 5s),100.0,107.27,320.0,3.43,5.18,0,0,5.5,5.22
+syn_flood,Static Rules (Pilot),100.0,250.22,740.0,3.1,21.81,0,0,-1.029,5.183
+syn_flood,Mock PPO (Unshielded),64.29,1576.18,4278.0,0.96,14.98,0,0,-20.0,5.156
+syn_flood,Mock PPO + Shield,100.0,517.5,1300.0,2.77,N/A,0,0,6.248,5.156
+http_flood,No Defense (Baseline),100.0,123.0,530.0,3.34,N/A,0,0,N/A,N/A
+http_flood,Static Rules,94.85,668.1,3300.0,2.57,35.1,0,0,3.149,5.083
+http_flood,Mock PPO (Unshielded),68.75,2918.75,4269.0,0.98,7.51,0,0,-49.752,5.272
+http_flood,Mock PPO + Shield,100.0,96.78,220.0,3.52,9.16,1,0,0.051,5.179

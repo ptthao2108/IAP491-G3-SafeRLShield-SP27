@@ -1,0 +1,29 @@
+{
+  "tag": "syn_flood_ppo_unshielded",
+  "scenario": "syn_flood",
+  "policy": "ppo_mock",
+  "use_shield": false,
+  "steps": 8,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.156,
+  "min_step_elapsed_s": 4.422,
+  "max_step_elapsed_s": 6.178,
+  "total_reward": -20.0,
+  "time_to_mitigate_s": 14.98,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 8
+  },
+  "locust": {
+    "requests": 14,
+    "failures": 5,
+    "success_pct": 64.29,
+    "avg_latency_ms": 1576.18,
+    "p95_latency_ms": 4278.0,
+    "rps": 0.96
+  },
+  "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_syn_flood_ppo_unshielded.csv"
+}

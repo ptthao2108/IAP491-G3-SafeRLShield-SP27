@@ -1,0 +1,228 @@
+# SafeRL-Shield Docker Compose - Optimized for Ubuntu VM (8GB RAM, 2 vCPU, 80GB SSD)
+# Architecture: 3 Subnets (Client, DMZ, Management) with separated Controller & Gateway
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. GATEWAY (L3 Router + nftables Enforcement + Telemetry Source)
+  # ---------------------------------------------------------------------------
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: saferl_gateway
+    hostname: gateway
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./gateway:/app/gateway
+    networks:
+      client_net:
+        ipv4_address: 10.10.1.1
+      dmz_net:
+        ipv4_address: 10.10.2.1
+      mgmt_net:
+        ipv4_address: 10.10.99.2
+    deploy:
+      resources:
+        limits:
+          cpus: "0.40"
+          memory: 256M
+    logging: *default-logging
+    restart: unless-stopped
+    command: ["python3", "/app/gateway/server.py"]
+
+  # ---------------------------------------------------------------------------
+  # 2. WEB SERVER (Protected Host & Attack Target)
+  # ---------------------------------------------------------------------------
+  web_server:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: saferl_web
+    hostname: web-server
+    cap_add:
+      - NET_ADMIN
+    networks:
+      dmz_net:
+        ipv4_address: 10.10.2.10
+      mgmt_net:
+        ipv4_address: 10.10.99.3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.35"
+          memory: 256M
+    logging: *default-logging
+    restart: unless-stopped
+    command: >
+      sh -c "
+        ip route replace 10.10.1.0/24 via 10.10.2.1 &&
+        uvicorn app:app --host 0.0.0.0 --port 80 --workers 1 --no-access-log
+      "
+
+  # ---------------------------------------------------------------------------
+  # 3. BENIGN CLIENTS (Legitimate Traffic Generators)
+  # ---------------------------------------------------------------------------
+  benign1:
+    build:
+      context: .
+      dockerfile: Dockerfile.benign
+    container_name: saferl_benign1
+    hostname: benign1
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./locust:/app/locust
+    networks:
+      client_net:
+        ipv4_address: 10.10.1.11
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512M
+    logging: *default-logging
+    restart: unless-stopped
+    command: >
+      sh -c "
+        ip route replace 10.10.2.0/24 via 10.10.1.1 &&
+        sleep infinity
+      "
+
+  benign2:
+    build:
+      context: .
+      dockerfile: Dockerfile.benign
+    container_name: saferl_benign2
+    hostname: benign2
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./locust:/app/locust
+    networks:
+      client_net:
+        ipv4_address: 10.10.1.12
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512M
+    logging: *default-logging
+    restart: unless-stopped
+    command: >
+      sh -c "
+        ip route replace 10.10.2.0/24 via 10.10.1.1 &&
+        sleep infinity
+      "
+
+  # ---------------------------------------------------------------------------
+  # 4. ATTACKER MACHINES (Port Scan, SYN Flood, HTTP Flood)
+  # ---------------------------------------------------------------------------
+  attacker1:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: saferl_attacker1
+    hostname: attacker1
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./attack_runner.py:/app/attack_runner.py:ro
+    networks:
+      client_net:
+        ipv4_address: 10.10.1.21
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
+    logging: *default-logging
+    restart: unless-stopped
+    command: >
+      sh -c "
+        ip route replace 10.10.2.0/24 via 10.10.1.1 &&
+        sleep infinity
+      "
+
+  attacker2:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: saferl_attacker2
+    hostname: attacker2
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./attack_runner.py:/app/attack_runner.py:ro
+    networks:
+      client_net:
+        ipv4_address: 10.10.1.22
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
+    logging: *default-logging
+    restart: unless-stopped
+    command: >
+      sh -c "
+        ip route replace 10.10.2.0/24 via 10.10.1.1 &&
+        sleep infinity
+      "
+
+  # ---------------------------------------------------------------------------
+  # 5. CONTROLLER (RL Agent + Runtime Action Shield + Decision Log)
+  # ---------------------------------------------------------------------------
+  controller:
+    image: python:3.11-slim
+    container_name: saferl_controller
+    hostname: controller
+    networks:
+      mgmt_net:
+        ipv4_address: 10.10.99.10
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2048M
+    logging: *default-logging
+    restart: unless-stopped
+    command: ["sleep", "infinity"]
+
+networks:
+  # Isolated Data Plane: Benign + Attacker share /24 to test Shield /24 -> /32 substitution
+  client_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.1.0/24
+          gateway: 10.10.1.254
+
+  # Isolated Protected DMZ Plane
+  dmz_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.2.0/24
+          gateway: 10.10.2.254
+
+  # Control Plane (allows host/mgmt access, separated from attack traffic)
+  mgmt_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.99.0/24
+          gateway: 10.10.99.254

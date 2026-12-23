@@ -1,0 +1,45 @@
+table ip nat { # handle 1
+	chain DOCKER_OUTPUT { # handle 1
+		meta l4proto tcp ip daddr 127.0.0.11 xt match "tcp" counter packets 0 bytes 0 xt target "DNAT" # handle 9
+		meta l4proto udp ip daddr 127.0.0.11 xt match "udp" counter packets 0 bytes 0 xt target "DNAT" # handle 7
+	}
+
+	chain OUTPUT { # handle 2
+		type nat hook output priority dstnat; policy accept;
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT # handle 3
+	}
+
+	chain DOCKER_POSTROUTING { # handle 4
+		meta l4proto tcp ip saddr 127.0.0.11 xt match "tcp" counter packets 0 bytes 0 xt target "SNAT" # handle 10
+		meta l4proto udp ip saddr 127.0.0.11 xt match "udp" counter packets 0 bytes 0 xt target "SNAT" # handle 8
+	}
+
+	chain POSTROUTING { # handle 5
+		type nat hook postrouting priority srcnat; policy accept;
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING # handle 6
+	}
+}
+table inet saferl_defense { # handle 2
+	counter total_cnt { # handle 1
+		packets 1516 bytes 96324
+	}
+
+	counter syn_cnt { # handle 2
+		packets 1005 bytes 44300
+	}
+
+	counter http_cnt { # handle 3
+		packets 518 bytes 52412
+	}
+
+	chain telemetry { # handle 4
+		type filter hook forward priority filter - 10; policy accept;
+		ip saddr 10.10.1.0/24 ip daddr 10.10.2.10 counter name "total_cnt" # handle 6
+		ip saddr 10.10.1.0/24 ip daddr 10.10.2.10 tcp flags syn / fin,syn,rst,ack counter name "syn_cnt" # handle 7
+		ip saddr 10.10.1.0/24 ip daddr 10.10.2.10 tcp dport 80 counter name "http_cnt" # handle 8
+	}
+
+	chain forward { # handle 5
+		type filter hook forward priority filter; policy accept;
+	}
+}

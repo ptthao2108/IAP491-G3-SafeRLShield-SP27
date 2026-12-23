@@ -1,0 +1,29 @@
+{
+  "tag": "http_flood_ppo_shield",
+  "scenario": "http_flood",
+  "policy": "ppo_mock",
+  "use_shield": true,
+  "steps": 8,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.179,
+  "min_step_elapsed_s": 2.336,
+  "max_step_elapsed_s": 9.164,
+  "total_reward": 0.051,
+  "time_to_mitigate_s": 9.16,
+  "shield_verdicts": {
+    "ALLOW": 7,
+    "DENY": 0,
+    "SUBSTITUTE": 1,
+    "ROLLBACK": 0,
+    "BYPASS": 0
+  },
+  "locust": {
+    "requests": 82,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 96.78,
+    "p95_latency_ms": 220.0,
+    "rps": 3.52
+  },
+  "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_http_flood_ppo_shield.csv"
+}
