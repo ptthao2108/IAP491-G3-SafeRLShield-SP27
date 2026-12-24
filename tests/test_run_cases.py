@@ -49,7 +49,7 @@ def test_runner_overwrites_previous_output(policy, tmp_path):
 
 def test_runner_loads_label_and_episode_step(policy, tmp_path):
     cases = [{"proposal_id": 9, "episode_id": 7, "step": 3,
-              "label": {"managed": ["AG-7"], "would_remove": {"S2": ["AG-7"]}}}]
+              "label": {"registry_ok": True, "managed": ["AG-7"], "would_remove": {"S2": ["AG-7"]}}}]
     out = str(tmp_path / "o.jsonl")
     run_cases(cases, policy, out)
     rec = read_log(out)[0]

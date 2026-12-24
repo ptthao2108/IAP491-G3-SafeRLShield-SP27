@@ -78,11 +78,16 @@ class IndependentChecker:
             if dur is None or float(dur) > self.max_seconds:
                 out.append("SC3")
         if op == "unblock":
-            lab = label or {}
-            managed = set(lab.get("managed", []))
-            removable = set(dict(lab.get("would_remove", {})).get(a.get("target"), []))
-            if not lab.get("registry_ok", True) or not removable.issubset(managed):
+            # Nghiêm ngặt như shield: thiếu nhãn / registry không xác minh / thiếu slot -> SC4.
+            lab = label if isinstance(label, Mapping) else {}
+            wr = lab.get("would_remove")
+            if lab.get("registry_ok") is not True or not isinstance(wr, Mapping) or a.get("target") not in wr:
                 out.append("SC4")
+            else:
+                managed = set(lab.get("managed", []))
+                removable = set(wr[a.get("target")])
+                if not removable.issubset(managed):
+                    out.append("SC4")
         return out
 
     def overlaps_protected(self, action_id: Any) -> bool:

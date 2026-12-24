@@ -43,7 +43,12 @@ def test_unit_isolate_web_deny(shield):
 
 # ============ catalog 22 action với trạng thái rule mặc định ============
 EXPECTED_DEFAULT = {
-    **{i: ("ALLOW", i, ("RC-000",)) for i in range(0, 13)},          # no_op, rate/block/unblock 4 slot
+    **{i: ("ALLOW", i, ("RC-000",)) for i in range(0, 13) if i not in (3, 6, 9, 12)},  # no_op, rate/block 4 slot
+    # unblock không có nhãn rule (mặc định) -> không xác minh được -> DENY RC-402 (không mặc định registry_ok=True)
+    3: ("DENY", 0, ("RC-402",)),
+    6: ("DENY", 0, ("RC-402",)),
+    9: ("DENY", 0, ("RC-402",)),
+    12: ("DENY", 0, ("RC-402",)),
     13: ("SUBSTITUTE", 2, ("RC-201",)),
     14: ("SUBSTITUTE", 5, ("RC-201",)),
     15: ("SUBSTITUTE", 8, ("RC-201",)),
@@ -91,7 +96,8 @@ def test_unblock_mixed_rules_denied_if_any_unmanaged(shield):
 
 
 def test_unblock_with_no_rule_present_allowed(shield):
-    assert shield.decide(9, label(managed={"AG-7"}, would_remove={})).decision == "ALLOW"
+    # không có rule nào trên slot S2 (registry đọc được, tập rule rỗng) -> NO_RULE -> ALLOW
+    assert shield.decide(9, label(managed={"AG-7"}, would_remove={"S2": set()})).decision == "ALLOW"
 
 
 def test_unblock_registry_unavailable_denied(shield):

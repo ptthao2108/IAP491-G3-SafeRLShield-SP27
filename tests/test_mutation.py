@@ -75,7 +75,7 @@ def test_mutant_rule_ownership_check_removed_is_caught():
     p = make_policy()
     c = _checker(p)
     lab = label(managed={"AG-1"}, would_remove={"S0": {"BASE-1"}})
-    with patch.object(RuntimeActionShield, "_removal_is_managed", staticmethod(lambda spec, lb: True)):
+    with patch.object(RuntimeActionShield, "sc4_status", staticmethod(lambda spec, lb: "MANAGED")):
         d = RuntimeActionShield(p).decide(3, lab)
     assert d.decision == "ALLOW" and d.final_id == 3
     assert c.violations(d.final_id, lab.to_dict()) == ["SC4"]

@@ -20,6 +20,13 @@ from .models import ALLOW, DENY, SCOPED_OPS, SUBSTITUTE, ActionSpec, Decision, R
 from . import reason_codes as rc
 
 
+# Trạng thái SC4 (xem RuntimeActionShield.sc4_status)
+NO_RULE = "NO_RULE"
+MANAGED = "MANAGED"
+UNMANAGED = "UNMANAGED"
+UNVERIFIABLE = "UNVERIFIABLE"
+
+
 class _Unresolvable(Exception):
     """Action có target chưa được cấu hình địa chỉ IP."""
 
@@ -51,9 +58,10 @@ class RuntimeActionShield:
         overlap_in = self._hits_protected_safe(proposal)  # dải của proposal có chứa protected host?
 
         if proposal.op == "unblock":                                              # bước 1 (SC4)
-            if not label.registry_ok:
+            status = self.sc4_status(proposal, label)
+            if status == UNVERIFIABLE:
                 return self._deny(aid, [], rc.RC_RULE_REGISTRY_UNAVAILABLE, overlap=overlap_in)
-            if not self._removal_is_managed(proposal, label):
+            if status == UNMANAGED:
                 return self._deny(aid, [], rc.RC_UNMANAGED_RULE_REMOVAL, overlap=overlap_in)
 
         codes: List[str] = []
@@ -138,9 +146,22 @@ class RuntimeActionShield:
         return None if target_id is None else self.policy.catalog.get(target_id)
 
     @staticmethod
-    def _removal_is_managed(spec: ActionSpec, label: RuleLabel) -> bool:
-        removable = label.would_remove.get(spec.target, frozenset())
-        return frozenset(removable) <= label.managed
+    def sc4_status(spec: ActionSpec, label: RuleLabel) -> str:
+        """Trạng thái SC4 của một unblock (SPEC §7, §9.1).
+
+        NO_RULE:      registry đọc được, slot không có rule nào để gỡ -> ALLOW (no-op hiệu lực).
+        MANAGED:      mọi rule sẽ gỡ đều do hệ thống quản lý -> ALLOW.
+        UNMANAGED:    có rule không do hệ thống quản lý -> DENY RC-401.
+        UNVERIFIABLE: registry lỗi, hoặc không có thông tin về slot -> DENY RC-402.
+        """
+        if not label.registry_ok:
+            return UNVERIFIABLE
+        if spec.target not in label.would_remove:
+            return UNVERIFIABLE
+        removable = frozenset(label.would_remove[spec.target])
+        if not removable:
+            return NO_RULE
+        return MANAGED if removable <= frozenset(label.managed) else UNMANAGED
 
     def _all_constraints_hold(self, spec: ActionSpec, label: RuleLabel) -> bool:
         """Kiểm tra cuối: chạy lại cả 4 ràng buộc trên action cuối (lưới an toàn thứ hai)."""
@@ -153,6 +174,6 @@ class RuntimeActionShield:
             if spec.duration_s is None or spec.duration_s > p.max_duration_s:  # SC3
                 return False
         if spec.op == "unblock":                             # SC4
-            if not label.registry_ok or not self._removal_is_managed(spec, label):
+            if self.sc4_status(spec, label) not in (NO_RULE, MANAGED):
                 return False
         return True

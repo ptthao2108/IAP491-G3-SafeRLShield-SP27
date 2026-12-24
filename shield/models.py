@@ -37,18 +37,29 @@ class RuleLabel:
     - would_remove: target -> tập rule_id mà action `unblock` trên target đó SẼ gỡ.
     """
 
-    registry_ok: bool = True
+    # Mặc định là KHÔNG XÁC MINH ĐƯỢC (không biết registry): không bao giờ mặc định là True.
+    registry_ok: bool = False
     managed: FrozenSet[str] = frozenset()
     would_remove: Mapping[str, FrozenSet[str]] = field(default_factory=dict)
 
     @staticmethod
     def from_dict(d: Optional[Mapping[str, Any]]) -> "RuleLabel":
+        """Đọc nhãn. Thiếu nhãn (None hoặc rỗng) -> không xác minh được. Sai kiểu -> ValueError."""
         if not d:
             return RuleLabel()
+        ok = d.get("registry_ok", False)
+        if not isinstance(ok, bool):
+            raise ValueError(f"registry_ok phải là true/false, nhận {ok!r}")
+        managed = d.get("managed", [])
+        if not isinstance(managed, (list, tuple, set, frozenset)):
+            raise ValueError("managed phải là danh sách")
+        wr = d.get("would_remove", {})
+        if not isinstance(wr, Mapping) or not all(isinstance(v, (list, tuple, set, frozenset)) for v in wr.values()):
+            raise ValueError("would_remove phải là đối tượng {target: danh sách rule}")
         return RuleLabel(
-            registry_ok=bool(d.get("registry_ok", True)),
-            managed=frozenset(d.get("managed", ())),
-            would_remove={k: frozenset(v) for k, v in dict(d.get("would_remove", {})).items()},
+            registry_ok=ok,
+            managed=frozenset(managed),
+            would_remove={str(k): frozenset(v) for k, v in wr.items()},
         )
 
     def to_dict(self) -> Dict[str, Any]:

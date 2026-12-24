@@ -25,6 +25,8 @@ class ShieldPipeline:
         episode_id: Optional[int] = None,
         step: Optional[int] = None,
     ) -> Tuple[Decision, int]:
+        if label is None and hasattr(self.enforcement, "snapshot_label"):
+            label = self.enforcement.snapshot_label()          # ảnh chụp rule thật từ enforcement
         decision = self.shield.decide(proposal_id, label)
         executed_id = self.enforcement.apply(decision.final_id)
         if self.logger is not None:
