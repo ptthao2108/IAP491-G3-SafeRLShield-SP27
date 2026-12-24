@@ -1,7 +1,7 @@
-# SafeRL-Shield: Runtime Action Shield (v2.1)
+# SafeRL-Shield: Runtime Action Shield
 
 Module Shield, Decision Logger và bộ unit test cho đề tài **Runtime Action Shielding for Safe RL-Based Network Defense**.
-Bám theo _Đặc tả 4 Safety Constraints, Reason Codes và Luồng quyết định Shield (v2.1)_.
+Bám theo _Đặc tả 4 Safety Constraints, Reason Codes và Luồng quyết định Shield.
 
 | Đầu việc trong kế hoạch                                       | Nằm ở đâu                                                        |
 | :------------------------------------------------------------ | :--------------------------------------------------------------- |
