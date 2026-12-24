@@ -24,8 +24,8 @@ def is_managed_comment(comment: Optional[str], tag: str) -> bool:
 class MockEnforcement:
     def __init__(self, fault: Optional[Callable[[int], int]] = None, label: Optional[RuleLabel] = None):
         self.fault = fault
-        # Mock mặc định: registry đọc được, chưa có rule nào (unblock -> NO_RULE -> ALLOW).
-        self.label = label if label is not None else RuleLabel(registry_ok=True)
+        # Mock mặc định: registry đọc được, chưa có rule nào (unblock -> NO_RULE -> ALLOW; không có lệnh lặp).
+        self.label = label if label is not None else RuleLabel(registry_ok=True, active={})
         self.applied = []          # lịch sử các executed_id
 
     def apply(self, final_id: int) -> int:

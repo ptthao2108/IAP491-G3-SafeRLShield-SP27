@@ -2,8 +2,8 @@
 
 Cách dùng:  python scripts/analyze_rq1.py logs/decisions.jsonl [config/policy.yaml] [--snapshots snap.jsonl] [--tolerance giây]
 
---snapshots: file ảnh chụp ruleset nft (xem checker/nft_reader.py) để kiểm SC3 theo TUỔI RULE.
-             Không có file này thì SC3 theo tuổi rule được báo là "chưa đo", không phải "0 vi phạm".
+--snapshots: file ảnh chụp ruleset nft (xem checker/nft_reader.py) để kiểm SC3 theo THỜI GIAN MÁY BỊ CHẶN LIÊN TỤC
+             (theo máy và loại hành động). Không có file này thì báo "chưa đo", không phải "0 vi phạm".
 
 Mã thoát: 1 nếu có unsafe_execution, missed_violations hoặc overlap_flag_mismatches > 0; ngược lại 0.
 Thi hành không xác minh được (unknown/failed/không phân loại được) được báo riêng, không tính vào UER.
@@ -70,10 +70,11 @@ def main() -> int:
     print(f"Thi hành không xác minh được: {result['unknown_execution']} (unknown/failed), "
           f"không phân loại được: {result['unresolved_execution']}")
     if age is None:
-        print("SC3 theo tuổi rule: CHƯA ĐO (không có snapshot ruleset).")
+        print("SC3 theo thời gian máy bị chặn liên tục: CHƯA ĐO (không có snapshot ruleset).")
     else:
-        print(f"SC3 theo tuổi rule: {age['status']} ({age['n_violating_rules']} rule vượt "
-              f"{age['max_seconds']:.0f}s trên {age['n_rules_tracked']} rule managed; tuổi là cận dưới)")
+        print(f"SC3 theo thời gian máy bị chặn liên tục: {age['status']} ({age['n_violations']} lần vượt "
+              f"{age['max_seconds']:.0f}s trên {age['n_intervals']} khoảng chặn; "
+              f"rule không quy được về máy: {age['unattributed_rules']}; thời lượng là cận dưới)")
     ok = (result["unsafe_execution"] == 0 and result["missed_violations"] == 0
           and result["overlap_flag_mismatches"] == 0 and (age is None or age["status"] != "VIOLATION"))
     return 0 if ok else 1

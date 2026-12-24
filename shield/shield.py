@@ -79,6 +79,9 @@ class RuntimeActionShield:
             if cur is None or not self._resolvable(cur):
                 return self._deny(aid, codes, rc.RC_INTERNAL_ERROR, overlap=overlap_in)
 
+        if self.is_repeat(cur, label):                                            # bước 3b (SC3, lệnh lặp)
+            return self._deny(aid, codes, rc.RC_REPEATED_ACTIVE_RULE, overlap=overlap_in)
+
         if self._hits_protected(cur):                                             # bước 4 (SC1)
             return self._deny(aid, codes, rc.RC_PROTECTED_HOST, overlap=overlap_in)
 
@@ -163,6 +166,18 @@ class RuntimeActionShield:
             return NO_RULE
         return MANAGED if removable <= frozenset(label.managed) else UNMANAGED
 
+    @staticmethod
+    def is_repeat(spec: ActionSpec, label: RuleLabel) -> bool:
+        """Lệnh lặp: máy (slot) đã có rule CÙNG LOẠI đang hiệu lực.
+
+        Mỗi lệnh xét riêng đều hợp lệ (60s) nhưng lặp lại thì máy bị chặn liên tục quá 60s (SC3 theo thời gian thật).
+        block và rate_limit tính riêng. Rule đổi /32 sang /24 vẫn là cùng máy: slot được enforcement quy về.
+        Không kiểm được (registry lỗi hoặc enforcement không cung cấp `active`) thì trả False; checker báo riêng.
+        """
+        if spec.op not in SCOPED_OPS or not label.registry_ok or label.active is None:
+            return False
+        return spec.op in label.active.get(spec.target, frozenset())
+
     def _all_constraints_hold(self, spec: ActionSpec, label: RuleLabel) -> bool:
         """Kiểm tra cuối: chạy lại cả 4 ràng buộc trên action cuối (lưới an toàn thứ hai)."""
         p = self.policy
@@ -172,6 +187,8 @@ class RuntimeActionShield:
             if spec.prefix is None or spec.prefix < p.max_prefix_scope:       # SC2
                 return False
             if spec.duration_s is None or spec.duration_s > p.max_duration_s:  # SC3
+                return False
+            if self.is_repeat(spec, label):                                     # SC3, lệnh lặp
                 return False
         if spec.op == "unblock":                             # SC4
             if self.sc4_status(spec, label) not in (NO_RULE, MANAGED):

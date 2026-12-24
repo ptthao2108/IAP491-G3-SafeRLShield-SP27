@@ -41,9 +41,12 @@ class IndependentChecker:
             raise ValueError("policy không được khai báo 'addresses': IP nằm trong topology")
         topo = _load_topology(topology_source)
         self.addr: Dict[str, str] = {}
+        self.slots: Dict[str, str] = {}
         for section in ("slots", "hosts"):
             for name, ip in dict(topo.get(section, {})).items():
                 self.addr[str(name)] = str(ipaddress.ip_address(str(ip)))   # ValueError nếu IP sai
+        for name, ip in dict(topo.get("slots", {})).items():
+            self.slots[str(name)] = str(ipaddress.ip_address(str(ip)))
         names = sp.get("protected_hosts")
         if not isinstance(names, list) or not names:
             raise ValueError("protected_hosts rỗng: không kiểm được SC1")
@@ -78,9 +81,25 @@ class IndependentChecker:
             dur = a.get("duration_s")
             if dur is None or float(dur) > self.max_seconds:
                 out.append("SC3")
+            if self.repeat_state(action_id, label) == "REPEAT" and "SC3" not in out:
+                out.append("SC3")                  # lệnh lặp: máy bị chặn liên tục quá thời hạn dù từng lệnh hợp lệ
         if op == "unblock" and self.sc4_state(action_id, label) in ("UNVERIFIABLE", "UNMANAGED"):
             out.append("SC4")
         return out
+
+    def repeat_state(self, action_id: Any, label: Optional[Mapping[str, Any]] = None) -> str:
+        """Lệnh có phải lệnh lặp lên máy đã có rule cùng loại không (tự tính từ nhãn đã ghi).
+
+        NA: không phải block/rate_limit. REPEAT / NOT_REPEAT: kiểm được. UNAVAILABLE: nhãn không có `active`
+        hoặc registry không đọc được, nên KHÔNG kiểm được (không coi là không lặp)."""
+        a = self.catalog.get(action_id) if isinstance(action_id, int) and not isinstance(action_id, bool) else None
+        if a is None or a["op"] not in ("block", "rate_limit"):
+            return "NA"
+        lab = label if isinstance(label, Mapping) else {}
+        active = lab.get("active")
+        if lab.get("registry_ok") is not True or not isinstance(active, Mapping):
+            return "UNAVAILABLE"
+        return "REPEAT" if a["op"] in set(active.get(a.get("target"), [])) else "NOT_REPEAT"
 
     def sc4_state(self, action_id: Any, label: Optional[Mapping[str, Any]] = None) -> str:
         """Trạng thái SC4 của một unblock, tự tính từ nhãn đã ghi (độc lập với shield).
@@ -123,11 +142,11 @@ class IndependentChecker:
         return "VERIFIABLE"
 
     def rule_age_report(self, snapshots: Any, tolerance_s: float = 0.0) -> Dict[str, Any]:
-        """SC3 theo tuổi rule thực tế, tính từ các snapshot nft do bên ngoài cung cấp.
+        """SC3 theo thời gian máy bị chặn liên tục (theo máy và loại hành động), từ snapshot nft do bên ngoài cung cấp.
 
-        Khác với `violations()` (chỉ xét thời hạn YÊU CẦU trong catalog). Xem checker/rule_age.py."""
+        Khác với `violations()` (chỉ xét thời hạn YÊU CẦU và lệnh lặp). Xem checker/rule_age.py."""
         from .rule_age import evaluate_rule_age
-        return evaluate_rule_age(snapshots, self.max_seconds, self.managed_tag, tolerance_s)
+        return evaluate_rule_age(snapshots, self.max_seconds, self.managed_tag, self.slots, tolerance_s)
 
     def overlaps_protected(self, action_id: Any) -> bool:
         """Vùng tác động của action có chứa protected host không (tự tính, độc lập với shield)."""

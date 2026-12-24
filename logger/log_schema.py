@@ -67,10 +67,14 @@ def validate_record(rec: Mapping[str, Any], safe_default_action_id: Optional[int
     if not (isinstance(rec["policy_version"], str) and re.fullmatch(r"[0-9a-f]{12}", rec["policy_version"])):
         errs.append("policy_version phải là chuỗi hex 12 ký tự")
     lab = rec["label"]
-    if not (isinstance(lab, dict) and set(lab) == {"registry_ok", "managed", "would_remove"}
+    base_keys = {"registry_ok", "managed", "would_remove"}
+    if not (isinstance(lab, dict) and base_keys <= set(lab) <= base_keys | {"active"}
             and isinstance(lab["registry_ok"], bool) and isinstance(lab["managed"], list)
             and isinstance(lab["would_remove"], dict)):
-        errs.append("label phải có dạng {registry_ok: bool, managed: list, would_remove: dict}")
+        errs.append("label phải có dạng {registry_ok: bool, managed: list, would_remove: dict[, active: dict]}")
+    elif "active" in lab and not (isinstance(lab["active"], dict) and all(
+            isinstance(v, list) and set(v) <= {"block", "rate_limit"} for v in lab["active"].values())):
+        errs.append("label.active phải là {slot: danh sách con của [block, rate_limit]}")
 
     # ---- giá trị ----
     if rec["decision"] not in DECISIONS:

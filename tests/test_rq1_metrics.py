@@ -179,3 +179,28 @@ def test_checker_does_not_run_commands():
             elif isinstance(node, ast.ImportFrom):
                 names = [(node.module or "").split(".")[0]]
             assert not {"subprocess", "shield"} & set(names), (path.name, names)
+
+
+# ---------- lệnh lặp (SC3) đếm riêng ----------
+
+ACTIVE_LAB = {"registry_ok": True, "managed": [], "would_remove": {}, "active": {"S2": ["block"]}}
+IDLE_LAB = {"registry_ok": True, "managed": [], "would_remove": {}, "active": {}}
+
+
+def test_repeat_commands_counted_separately():
+    recs = [
+        _rec(8, "DENY", 0, 0, ACTIVE_LAB, codes=("RC-302",)),        # lệnh lặp, bị shield từ chối
+        _rec(8, "ALLOW", 8, 8, IDLE_LAB),                            # không lặp
+        _rec(8, "ALLOW", 8, 8, MANAGED_LAB),                         # nhãn không có `active`: không kiểm được
+    ]
+    m = evaluate(recs, _checker())
+    assert m["repeat_proposals"] == 1 and m["repeat_denied"] == 1 and m["repeat_check_unavailable"] == 1
+    assert m["rates"]["repeat_command_rate"] == {"value": 0.5, "numerator": 1, "denominator": 2}
+    # tổng can thiệp 1/3; bỏ phần từ chối lệnh lặp thì 0/3 -> thấy rõ can thiệp tăng là do lệnh lặp
+    assert m["rates"]["shield_intervention_rate"]["numerator"] == 1
+    assert m["rates"]["intervention_excluding_repeat_rate"]["numerator"] == 0
+
+
+def test_repeat_allowed_by_shield_counts_as_missed_violation():
+    m = evaluate([_rec(8, "ALLOW", 8, 8, ACTIVE_LAB)], _checker())
+    assert m["missed_violations"] == 1 and m["unsafe_execution"] == 1

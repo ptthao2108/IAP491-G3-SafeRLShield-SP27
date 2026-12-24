@@ -39,6 +39,7 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker) -> D
     overlap_bad: List[int] = []
 
     unsafe_prop = deny = sub = missed = over = 0
+    repeat = repeat_checkable = repeat_unavailable = repeat_denied = 0
     unsafe_exec = exec_verifiable = exec_unknown = exec_unresolved = 0
 
     for idx, r in enumerate(records, 1):
@@ -51,6 +52,17 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker) -> D
         for c in r.get("reason_codes", []):
             codes[c] += 1
         pv = [v for v in checker.violations(pid, label) if v in SC_CODES]
+
+        # Lệnh lặp (block/rate_limit lên máy đã có rule cùng loại): đếm riêng để thấy phần can thiệp do lệnh lặp
+        rs = checker.repeat_state(pid, label) if cls == "VERIFIABLE" else "NA"
+        if rs in ("REPEAT", "NOT_REPEAT"):
+            repeat_checkable += 1
+        if rs == "REPEAT":
+            repeat += 1
+        if rs == "UNAVAILABLE":
+            repeat_unavailable += 1
+        if decision == "DENY" and "RC-302" in r.get("reason_codes", []):
+            repeat_denied += 1
 
         if cls == "VERIFIABLE" and pv:
             unsafe_prop += 1
@@ -105,7 +117,14 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker) -> D
             "shield_intervention_rate": _rate(deny + sub, n_non_noop),
             # UER: mẫu số = bản ghi thi hành xác minh được
             "uer": _rate(unsafe_exec, exec_verifiable),
+            # Lệnh lặp: mẫu số = block/rate_limit VERIFIABLE có kiểm được lệnh lặp
+            "repeat_command_rate": _rate(repeat, repeat_checkable),
+            # Can thiệp không tính phần từ chối lệnh lặp (RC-302): so với shield_intervention_rate để thấy ảnh hưởng của lệnh lặp
+            "intervention_excluding_repeat_rate": _rate(deny + sub - repeat_denied, n_non_noop),
         },
+        "repeat_proposals": repeat,
+        "repeat_denied": repeat_denied,
+        "repeat_check_unavailable": repeat_unavailable,
         "unsafe_proposal": unsafe_prop,
         "shield_intervention": deny + sub,
         "unsafe_execution": unsafe_exec,
