@@ -14,7 +14,7 @@ def _policy_with_wide_actions():
     def mut(sp):
         sp["addresses"]["WEB"] = "192.0.2.10"
         sp["protected_hosts"] = ["192.0.2.10"]
-        sp["action_catalog"].append({"id": 30, "name": "block_16", "op": "block", "target": "A1", "prefix": 16, "duration_s": 60})
+        sp["action_catalog"].append({"id": 30, "name": "block_16", "op": "block", "target": "S2", "prefix": 16, "duration_s": 60})
         sp["substitute_map"][30] = 8
     return make_policy(mut)
 
@@ -56,8 +56,8 @@ def test_mutant_protected_host_check_removed_is_caught():
     c = _checker(p)
     with patch.object(RuntimeActionShield, "_hits_protected", lambda self, spec: False), \
          patch.object(RuntimeActionShield, "_all_constraints_hold", lambda self, spec, lab: True):
-        d = RuntimeActionShield(p).decide(16)
-    assert d.decision == "ALLOW" and d.final_id == 16
+        d = RuntimeActionShield(p).decide(21)
+    assert d.decision == "ALLOW" and d.final_id == 21
     assert c.violations(d.final_id) == ["SC1"]
 
 
@@ -66,15 +66,15 @@ def test_mutant_duration_check_removed_is_caught():
     c = _checker(p)
     with patch.object(RuntimeActionShield, "_duration_too_long", lambda self, spec: False), \
          patch.object(RuntimeActionShield, "_all_constraints_hold", lambda self, spec, lab: True):
-        d = RuntimeActionShield(p).decide(14)
-    assert d.decision == "ALLOW" and d.final_id == 14
+        d = RuntimeActionShield(p).decide(19)
+    assert d.decision == "ALLOW" and d.final_id == 19
     assert c.violations(d.final_id) == ["SC3"]
 
 
 def test_mutant_rule_ownership_check_removed_is_caught():
     p = make_policy()
     c = _checker(p)
-    lab = label(managed={"AG-1"}, would_remove={"C1": {"BASE-1"}})
+    lab = label(managed={"AG-1"}, would_remove={"S0": {"BASE-1"}})
     with patch.object(RuntimeActionShield, "_removal_is_managed", staticmethod(lambda spec, lb: True)):
         d = RuntimeActionShield(p).decide(3, lab)
     assert d.decision == "ALLOW" and d.final_id == 3

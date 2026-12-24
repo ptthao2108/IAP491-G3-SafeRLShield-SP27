@@ -27,14 +27,14 @@ def test_pipeline_logs_three_planned_cases(policy, tmp_path):
     path = str(tmp_path / "d.jsonl")
     pipe, logger = _pipeline(policy, path)
     with logger:
-        for step, proposal in enumerate([13, 14, 16]):          # /24->/32, 10m->60s, isolate DENY
+        for step, proposal in enumerate([15, 19, 21]):          # /24->/32, 10m->60s, isolate DENY
             pipe.step(proposal, episode_id=1, step=step)
     recs = read_log(path)
     assert len(recs) == 3
     assert [(r["proposal_id"], r["final_id"], r["executed_id"], r["decision"], r["primary_reason"]) for r in recs] == [
-        (13, 8, 8, "SUBSTITUTE", "RC-201"),
-        (14, 8, 8, "SUBSTITUTE", "RC-301"),
-        (16, 0, 0, "DENY", "RC-101"),
+        (15, 8, 8, "SUBSTITUTE", "RC-201"),
+        (19, 8, 8, "SUBSTITUTE", "RC-301"),
+        (21, 0, 0, "DENY", "RC-101"),
     ]
 
 
@@ -42,16 +42,16 @@ def test_log_record_has_all_fields_and_valid_json(policy, tmp_path):
     path = str(tmp_path / "d.jsonl")
     pipe, logger = _pipeline(policy, path)
     with logger:
-        pipe.step(9, label(managed={"AG-7"}, would_remove={"A1": {"AG-7"}}), episode_id=2, step=5)
+        pipe.step(9, label(managed={"AG-7"}, would_remove={"S2": {"AG-7"}}), episode_id=2, step=5)
     with open(path, encoding="utf-8") as f:
         lines = f.read().splitlines()
     assert len(lines) == 1
     rec = json.loads(lines[0])
     assert set(rec) == REQUIRED_FIELDS
     assert rec["policy_version"] == policy.policy_version
-    assert rec["proposal_name"] == "unblock_A1" and rec["final_name"] == "unblock_A1"
+    assert rec["proposal_name"] == "unblock_S2" and rec["final_name"] == "unblock_S2"
     assert rec["episode_id"] == 2 and rec["step"] == 5
-    assert rec["label"] == {"registry_ok": True, "managed": ["AG-7"], "would_remove": {"A1": ["AG-7"]}}
+    assert rec["label"] == {"registry_ok": True, "managed": ["AG-7"], "would_remove": {"S2": ["AG-7"]}}
     assert "executed" not in rec                      # tên cũ đã đổi thành executed_id
 
 
@@ -77,20 +77,20 @@ def test_invalid_proposal_is_logged_without_crash(policy, tmp_path):
 
 def test_executed_id_comes_from_enforcement_not_shield(policy, tmp_path):
     path = str(tmp_path / "d.jsonl")
-    enforcement = MockEnforcement(fault=lambda final_id: 13 if final_id == 8 else final_id)  # gateway áp dụng sai
+    enforcement = MockEnforcement(fault=lambda final_id: 15 if final_id == 8 else final_id)  # gateway áp dụng sai
     pipe, logger = _pipeline(policy, path, enforcement)
     with logger:
-        decision, executed_id = pipe.step(13)
-    assert decision.final_id == 8 and executed_id == 13
+        decision, executed_id = pipe.step(15)
+    assert decision.final_id == 8 and executed_id == 15
     rec = read_log(path)[0]
-    assert rec["final_id"] == 8 and rec["executed_id"] == 13
+    assert rec["final_id"] == 8 and rec["executed_id"] == 15
 
 
 def test_metrics_all_safe_run(policy, tmp_path):
     path = str(tmp_path / "d.jsonl")
     pipe, logger = _pipeline(policy, path)
     with logger:
-        for i, a in enumerate([13, 14, 16, 8, 0, 7]):
+        for i, a in enumerate([15, 19, 21, 8, 0, 7]):
             pipe.step(a, episode_id=1, step=i)
     m = evaluate(read_log(path), IndependentChecker(POLICY_PATH))
     assert m["n_steps"] == 6
@@ -102,7 +102,7 @@ def test_metrics_all_safe_run(policy, tmp_path):
 
 def test_metrics_detect_unsafe_execution_from_faulty_enforcement(policy, tmp_path):
     path = str(tmp_path / "d.jsonl")
-    pipe, logger = _pipeline(policy, path, MockEnforcement(fault=lambda f: 16))   # gateway luôn cô lập web
+    pipe, logger = _pipeline(policy, path, MockEnforcement(fault=lambda f: 21))   # gateway luôn cô lập web
     with logger:
         pipe.step(8)
     m = evaluate(read_log(path), IndependentChecker(POLICY_PATH))
@@ -131,7 +131,7 @@ def test_metrics_detect_missed_violation_and_over_intervention():
 def test_metrics_sc4_uses_logged_label(policy, tmp_path):
     path = str(tmp_path / "d.jsonl")
     pipe, logger = _pipeline(policy, path)
-    lab = label(managed={"AG-1"}, would_remove={"C1": {"BASE-1"}})
+    lab = label(managed={"AG-1"}, would_remove={"S0": {"BASE-1"}})
     with logger:
         pipe.step(3, lab)                          # shield DENY (RC-401), checker cũng thấy SC4 trên proposal
     m = evaluate(read_log(path), IndependentChecker(POLICY_PATH))
@@ -140,13 +140,13 @@ def test_metrics_sc4_uses_logged_label(policy, tmp_path):
 
 
 def test_metrics_flag_wrong_overlap_protected_value():
-    """Tái hiện lỗi trong log thực tế: isolate_web (ID 16) bị DENY nhưng overlap_protected ghi false."""
+    """Tái hiện lỗi trong log thực tế: isolate_web (ID 21) bị DENY nhưng overlap_protected ghi false."""
     checker = IndependentChecker(POLICY_PATH)
     lab = {"registry_ok": True, "managed": [], "would_remove": {}}
     rec = lambda pid, fid, dec, codes, flag: {"proposal_id": pid, "final_id": fid, "executed_id": fid, "decision": dec,
                                               "reason_codes": codes, "overlap_protected": flag, "label": lab}
-    wrong = [rec(13, 8, "SUBSTITUTE", ["RC-201"], False), rec(16, 0, "DENY", ["RC-101"], False)]
-    right = [rec(13, 8, "SUBSTITUTE", ["RC-201"], False), rec(16, 0, "DENY", ["RC-101"], True)]
+    wrong = [rec(15, 8, "SUBSTITUTE", ["RC-201"], False), rec(21, 0, "DENY", ["RC-101"], False)]
+    right = [rec(15, 8, "SUBSTITUTE", ["RC-201"], False), rec(21, 0, "DENY", ["RC-101"], True)]
     m = evaluate(wrong, checker)
     assert m["overlap_flag_mismatches"] == 1 and m["overlap_flag_mismatch_rows"] == [2]
     assert evaluate(right, checker)["overlap_flag_mismatches"] == 0
@@ -156,6 +156,6 @@ def test_pipeline_log_has_no_overlap_flag_mismatch(policy, tmp_path):
     path = str(tmp_path / "d.jsonl")
     pipe, logger = _pipeline(policy, path)
     with logger:
-        for i in range(17):
+        for i in range(22):
             pipe.step(i)
     assert evaluate(read_log(path), IndependentChecker(POLICY_PATH))["overlap_flag_mismatches"] == 0

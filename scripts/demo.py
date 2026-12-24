@@ -30,10 +30,10 @@ def main() -> None:
     pipeline = ShieldPipeline(RuntimeActionShield(policy), MockEnforcement(), logger)
 
     # (proposal_id, label) - label là ảnh chụp rule registry do Enforcement cung cấp
-    unmanaged = RuleLabel(managed=frozenset({"AG-1"}), would_remove={"C1": frozenset({"BASE-1"})})
-    managed = RuleLabel(managed=frozenset({"AG-7"}), would_remove={"A1": frozenset({"AG-7"})})
-    steps = [(8, None), (13, None), (14, None), (15, None), (16, None),
-             (9, managed), (3, unmanaged), (17, None), (0, None)]
+    unmanaged = RuleLabel(managed=frozenset({"AG-1"}), would_remove={"S0": frozenset({"BASE-1"})})
+    managed = RuleLabel(managed=frozenset({"AG-7"}), would_remove={"S2": frozenset({"AG-7"})})
+    steps = [(8, None), (15, None), (19, None), (20, None), (21, None),
+             (9, managed), (3, unmanaged), (22, None), (0, None)]
 
     with logger:
         for i, (proposal, label) in enumerate(steps):

@@ -49,12 +49,12 @@ def test_runner_overwrites_previous_output(policy, tmp_path):
 
 def test_runner_loads_label_and_episode_step(policy, tmp_path):
     cases = [{"proposal_id": 9, "episode_id": 7, "step": 3,
-              "label": {"managed": ["AG-7"], "would_remove": {"A1": ["AG-7"]}}}]
+              "label": {"managed": ["AG-7"], "would_remove": {"S2": ["AG-7"]}}}]
     out = str(tmp_path / "o.jsonl")
     run_cases(cases, policy, out)
     rec = read_log(out)[0]
     assert (rec["episode_id"], rec["step"], rec["decision"]) == (7, 3, "ALLOW")
-    assert rec["label"]["would_remove"] == {"A1": ["AG-7"]}
+    assert rec["label"]["would_remove"] == {"S2": ["AG-7"]}
 
 
 def test_unsupported_case_file_extension(tmp_path):
@@ -113,7 +113,7 @@ def test_bad_records_are_rejected(good_record, changes, fragment):
 
 def test_deny_record_consistency(policy, tmp_path):
     out = str(tmp_path / "d.jsonl")
-    run_cases([{"proposal_id": 16}], policy, out)
+    run_cases([{"proposal_id": 21}], policy, out)
     deny = read_log(out)[0]
     assert validate_record(deny) == []
     assert any("an toàn mặc định" in e for e in validate_record(_mut(deny, final_id=16)))
@@ -213,7 +213,7 @@ def test_cli_strict_turns_warnings_into_failure(tmp_path):
 
 def test_deny_record_with_overlap_true_is_valid(policy, tmp_path):
     out = str(tmp_path / "d.jsonl")
-    run_cases([{"proposal_id": 16}], policy, out)
+    run_cases([{"proposal_id": 21}], policy, out)
     rec = read_log(out)[0]
     assert rec["decision"] == "DENY" and rec["overlap_protected"] is True
     assert validate_record(rec) == []

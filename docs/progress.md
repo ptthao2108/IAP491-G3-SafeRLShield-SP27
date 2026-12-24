@@ -137,6 +137,8 @@ Ghi quyết định và ngày vào cột cuối khi chốt. Nếu quyết địn
 
 ### minanh
 
+- 2026-12-24 | Catalog 17 → 22 ID theo SPEC §6: slot S0–S3 (không đặt tên theo vai trò), block_subnet24 13–16, block_long 17–20, isolate_web 21; SUB_MAP 13–16 và 17–20 về block /32 cùng slot (2, 5, 8, 11). Cập nhật test, bộ mẫu, demo. Chưa làm: topology.json, SC4 mặc định, SC3 theo tuổi rule (thiếu nft_reader) | `config/policy.yaml`, `shield/`, `tests/test_shield_unit.py`, `scenarios/dev/`, `scripts/demo.py` | pytest -q: 134 passed
+
 - 2026-12-24 | Làm `docs/merge-guide.md` mục 3 (minanh): commit sửa `managed_rule_tag` thành tiền tố `saferl:` + `is_managed_comment` (a59d71f); gỡ `.pyc` và `logs/` khỏi git; merge `origin/dev`; chuyển `README.md`→`docs/shield.md`, `examples/`→`scenarios/dev/`, `examples/demo.py`→`scripts/demo.py`; sửa 3 đường dẫn trong test và script. Chưa làm: catalog 22 ID, R1–R3 (hạng mục 3). `docs/shield.md` còn lệnh cũ ghi `examples/` | `shield/enforcement.py`, `config/policy.yaml`, `tests/test_run_cases.py`, `scripts/run_cases.py`, `scripts/demo.py`, `docs/shield.md` | `pytest -q`: 121 passed; `run_cases.py scenarios/dev/sample_cases.yaml`: 11/11 khớp, log 0 lỗi
 
 ### thảo

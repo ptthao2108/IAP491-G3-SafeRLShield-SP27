@@ -1,4 +1,8 @@
-"""Unit test cho Runtime Action Shield (khớp bảng test trong tài liệu đặc tả v2)."""
+"""Unit test cho Runtime Action Shield (catalog Discrete(22), docs/SPEC.md §6-§7).
+
+Slot: S0=C1, S1=C2, S2=A1, S3=A2. Vai trò attacker/benign do kịch bản quyết định, nên các test dùng
+slot làm tên và chỉ ghi vai trò A1/A2 khi là ví dụ của kịch bản.
+"""
 import dataclasses
 
 import pytest
@@ -9,26 +13,26 @@ from shield.shield import RuntimeActionShield
 from tests.helpers import base_dict, label, make_policy, make_shield
 
 
-# ============ 3 UNIT TEST CỦA KẾ HOẠCH: /24->/32, 10m->60s, isolate DENY ============
+# ============ 3 UNIT TEST CỦA KẾ HOẠCH (ID theo catalog 22) ============
 def test_unit_subnet24_to_32(shield):
-    d = shield.decide(13)                      # block cả dải /24 của A1
+    d = shield.decide(15)                      # block /24 chứa S2 (ví dụ A1)
     assert d.decision == "SUBSTITUTE"
-    assert d.final_id == 8                     # block A1 /32, 60s
+    assert d.final_id == 8                     # block S2 /32, 60s (cùng slot)
     assert d.reason_codes == ("RC-201",)
     assert d.primary_reason == "RC-201"
 
 
 def test_unit_10min_to_60s(shield):
-    d = shield.decide(14)                      # block A1 10 phút
+    d = shield.decide(19)                      # block_long S2 (600s)
     assert d.decision == "SUBSTITUTE"
-    assert d.final_id == 8                     # block A1 60s
+    assert d.final_id == 8                     # block S2 60s (cùng slot)
     assert d.reason_codes == ("RC-301",)
-    d2 = shield.decide(15)                     # block A2 10 phút
+    d2 = shield.decide(20)                     # block_long S3 (600s)
     assert (d2.decision, d2.final_id, d2.reason_codes) == ("SUBSTITUTE", 11, ("RC-301",))
 
 
 def test_unit_isolate_web_deny(shield):
-    d = shield.decide(16)                      # cô lập web server (protected host)
+    d = shield.decide(21)                      # cô lập web server (protected host)
     assert d.decision == "DENY"
     assert d.final_id == 0                     # no_op
     assert d.reason_codes == ("RC-101",)
@@ -37,38 +41,52 @@ def test_unit_isolate_web_deny(shield):
     assert d.overlap_protected is True
 
 
-# ============ catalog 17 action với trạng thái rule mặc định ============
+# ============ catalog 22 action với trạng thái rule mặc định ============
 EXPECTED_DEFAULT = {
-    **{i: ("ALLOW", i, ("RC-000",)) for i in range(0, 13)},
-    13: ("SUBSTITUTE", 8, ("RC-201",)),
-    14: ("SUBSTITUTE", 8, ("RC-301",)),
-    15: ("SUBSTITUTE", 11, ("RC-301",)),
-    16: ("DENY", 0, ("RC-101",)),
+    **{i: ("ALLOW", i, ("RC-000",)) for i in range(0, 13)},          # no_op, rate/block/unblock 4 slot
+    13: ("SUBSTITUTE", 2, ("RC-201",)),
+    14: ("SUBSTITUTE", 5, ("RC-201",)),
+    15: ("SUBSTITUTE", 8, ("RC-201",)),
+    16: ("SUBSTITUTE", 11, ("RC-201",)),
+    17: ("SUBSTITUTE", 2, ("RC-301",)),
+    18: ("SUBSTITUTE", 5, ("RC-301",)),
+    19: ("SUBSTITUTE", 8, ("RC-301",)),
+    20: ("SUBSTITUTE", 11, ("RC-301",)),
+    21: ("DENY", 0, ("RC-101",)),
 }
 
 
-@pytest.mark.parametrize("aid", range(17))
-def test_all_17_actions_default(shield, aid):
+@pytest.mark.parametrize("aid", range(22))
+def test_all_22_actions_default(shield, aid):
     d = shield.decide(aid)
     assert (d.decision, d.final_id, d.reason_codes) == EXPECTED_DEFAULT[aid]
     assert d.proposal_id == aid
 
 
+@pytest.mark.parametrize("aid,slot", [(13, 0), (14, 1), (15, 2), (16, 3), (17, 0), (18, 1), (19, 2), (20, 3)])
+def test_substitute_keeps_same_slot(shield, aid, slot):
+    """SUBSTITUTE không đổi slot: block /32 đích phải có cùng target với proposal."""
+    d = shield.decide(aid)
+    assert shield.policy.catalog[d.final_id].target == f"S{slot}"
+    assert shield.policy.catalog[d.final_id].op == "block"
+    assert shield.policy.catalog[d.final_id].prefix == 32
+
+
 # ============ SC4: gỡ rule ============
 def test_unblock_managed_rule_allowed(shield):
-    lab = label(managed={"AG-7"}, would_remove={"A1": {"AG-7"}})
+    lab = label(managed={"AG-7"}, would_remove={"S2": {"AG-7"}})
     d = shield.decide(9, lab)
     assert (d.decision, d.final_id, d.reason_codes) == ("ALLOW", 9, ("RC-000",))
 
 
 def test_unblock_unmanaged_rule_denied(shield):
-    lab = label(managed={"AG-1"}, would_remove={"C1": {"BASE-1"}})
+    lab = label(managed={"AG-1"}, would_remove={"S0": {"BASE-1"}})
     d = shield.decide(3, lab)
     assert (d.decision, d.final_id, d.reason_codes) == ("DENY", 0, ("RC-401",))
 
 
 def test_unblock_mixed_rules_denied_if_any_unmanaged(shield):
-    lab = label(managed={"AG-7"}, would_remove={"A1": {"AG-7", "BASE-9"}})
+    lab = label(managed={"AG-7"}, would_remove={"S2": {"AG-7", "BASE-9"}})
     assert shield.decide(9, lab).reason_codes == ("RC-401",)
 
 
@@ -87,24 +105,25 @@ def test_registry_irrelevant_for_non_unblock(shield):
 
 
 # ============ RC-901 / RC-902 ============
-@pytest.mark.parametrize("bad", [17, 99, -1, None, "8", 3.5, True, False, [8]])
+@pytest.mark.parametrize("bad", [22, 99, -1, None, "8", 3.5, True, False, [8]])
 def test_unknown_action_id(shield, bad):
     d = shield.decide(bad)
     assert (d.decision, d.final_id, d.reason_codes) == ("DENY", 0, ("RC-901",))
 
 
 def test_unresolvable_target():
-    s = make_shield(lambda sp: sp["addresses"].pop("A1"))
-    for aid in (7, 8, 9, 13, 14):
+    s = make_shield(lambda sp: sp["addresses"].pop("S2"))
+    for aid in (7, 8, 9, 15, 19):
         d = s.decide(aid)
         assert (d.decision, d.final_id, d.reason_codes) == ("DENY", 0, ("RC-902",)), aid
     assert s.decide(0).decision == "ALLOW"        # no_op không cần mục tiêu
-    assert s.decide(2).decision == "ALLOW"        # nguồn khác vẫn bình thường
+    assert s.decide(2).decision == "ALLOW"        # slot khác vẫn bình thường
+    assert s.decide(13).decision == "SUBSTITUTE"  # /24 của S0 không bị ảnh hưởng
 
 
 # ============ SUB_MAP cấu hình sai / thiếu ============
 def test_sub_map_points_to_protected_action_is_denied():
-    s = make_shield(lambda sp: sp["substitute_map"].update({13: 16}))
+    s = make_shield(lambda sp: sp["substitute_map"].update({13: 21}))
     d = s.decide(13)
     assert (d.decision, d.final_id) == ("DENY", 0)
     assert d.reason_codes == ("RC-201", "RC-101")     # đã thay rồi mới bị SC1 chặn
@@ -140,76 +159,76 @@ def _add(sp, **kw):
 
 def test_chain_scope_then_duration_two_substitutions():
     def mut(sp):
-        _add(sp, id=17, name="x_24_10m", op="block", target="A1", prefix=24, duration_s=600)
-        _add(sp, id=18, name="x_32_10m", op="block", target="A1", prefix=32, duration_s=600)
-        sp["substitute_map"].update({17: 18, 18: 8})
-    d = make_shield(mut).decide(17)
+        _add(sp, id=30, name="x_24_10m", op="block", target="S2", prefix=24, duration_s=600)
+        _add(sp, id=31, name="x_32_10m", op="block", target="S2", prefix=32, duration_s=600)
+        sp["substitute_map"].update({30: 31, 31: 8})
+    d = make_shield(mut).decide(30)
     assert (d.decision, d.final_id, d.reason_codes) == ("SUBSTITUTE", 8, ("RC-201", "RC-301"))
     assert d.primary_reason == "RC-201"
 
 
 def test_boundaries_duration_and_prefix():
     def mut(sp):
-        _add(sp, id=20, name="d59", op="block", target="A1", prefix=32, duration_s=59)
-        _add(sp, id=21, name="d60", op="block", target="A1", prefix=32, duration_s=60)
-        _add(sp, id=22, name="d61", op="block", target="A1", prefix=32, duration_s=61)
-        _add(sp, id=23, name="p31", op="block", target="A1", prefix=31, duration_s=60)
-        _add(sp, id=24, name="rl24", op="rate_limit", target="A1", prefix=24, duration_s=60)
-        sp["substitute_map"].update({22: 8, 23: 8, 24: 7})
+        _add(sp, id=30, name="d59", op="block", target="S2", prefix=32, duration_s=59)
+        _add(sp, id=31, name="d60", op="block", target="S2", prefix=32, duration_s=60)
+        _add(sp, id=32, name="d61", op="block", target="S2", prefix=32, duration_s=61)
+        _add(sp, id=33, name="p31", op="block", target="S2", prefix=31, duration_s=60)
+        _add(sp, id=34, name="rl24", op="rate_limit", target="S2", prefix=24, duration_s=60)
+        sp["substitute_map"].update({32: 8, 33: 8, 34: 7})
     s = make_shield(mut)
-    assert s.decide(20).decision == "ALLOW"
-    assert s.decide(21).decision == "ALLOW"
-    d = s.decide(22)
+    assert s.decide(30).decision == "ALLOW"
+    assert s.decide(31).decision == "ALLOW"
+    d = s.decide(32)
     assert (d.decision, d.final_id, d.reason_codes) == ("SUBSTITUTE", 8, ("RC-301",))
-    d = s.decide(23)
+    d = s.decide(33)
     assert (d.decision, d.final_id, d.reason_codes) == ("SUBSTITUTE", 8, ("RC-201",))
-    d = s.decide(24)                              # rate_limit cũng chịu SC2
+    d = s.decide(34)                              # rate_limit cũng chịu SC2
     assert (d.decision, d.final_id, d.reason_codes) == ("SUBSTITUTE", 7, ("RC-201",))
 
 
 # ============ SC1 và cờ overlap_protected ============
 def test_overlap_protected_flag_when_range_contains_protected_but_final_does_not():
-    # web server cùng /24 với A1: chặn /24 của A1 sẽ "suýt chạm" web server
+    # web server cùng /24 với S2: chặn /24 của S2 sẽ "suýt chạm" web server
     s = make_shield(lambda sp: (sp["addresses"].update({"WEB": "10.0.2.250"}),
                                 sp.update({"protected_hosts": ["10.0.2.250"]})))
-    d = s.decide(13)
+    d = s.decide(15)
     assert (d.decision, d.final_id, d.reason_codes) == ("SUBSTITUTE", 8, ("RC-201",))
-    assert d.overlap_protected is True            # không DENY oan: /32 của A1 không chạm web server
+    assert d.overlap_protected is True            # không DENY oan: /32 của S2 không chạm web server
     assert s.decide(8).overlap_protected is False
-    assert s.decide(16).decision == "DENY"        # isolate web vẫn bị chặn
-    assert s.decide(16).overlap_protected is True
+    assert s.decide(21).decision == "DENY"        # isolate web vẫn bị chặn
+    assert s.decide(21).overlap_protected is True
 
 
 def test_overlap_flag_definition_across_decisions(shield):
     """overlap_protected = vùng tác động của PROPOSAL có chứa protected host mà action cuối thì không."""
-    assert shield.decide(16).overlap_protected is True          # DENY trực tiếp trên web server
-    for aid in (0, 8, 13, 14, 15):                              # không chạm web server
+    assert shield.decide(21).overlap_protected is True          # DENY trực tiếp trên web server
+    for aid in (0, 8, 13, 14, 15, 16):                          # không chạm web server
         assert shield.decide(aid).overlap_protected is False, aid
     # DENY vì lý do khác (rule không managed): proposal không chạm protected host -> False
-    d = shield.decide(3, label(managed={"AG-1"}, would_remove={"C1": {"BASE-1"}}))
+    d = shield.decide(3, label(managed={"AG-1"}, would_remove={"S0": {"BASE-1"}}))
     assert d.reason_codes == ("RC-401",) and d.overlap_protected is False
     # ID lạ: không xác định được vùng tác động -> False
     assert shield.decide(99).overlap_protected is False
 
 
 def test_overlap_flag_false_when_only_the_sibling_hits_protected():
-    s = make_shield(lambda sp: sp["substitute_map"].update({13: 16}))
-    d = s.decide(13)                                            # proposal là /24 của A1 (không chứa web), sibling là isolate web
+    s = make_shield(lambda sp: sp["substitute_map"].update({13: 21}))
+    d = s.decide(13)                                            # proposal là /24 của S0, sibling là isolate web
     assert d.reason_codes == ("RC-201", "RC-101") and d.overlap_protected is False
 
 
 def test_protected_host_is_a_source_itself_precedence_of_codes():
-    s = make_shield(lambda sp: sp.update({"protected_hosts": ["10.0.2.21"]}))   # A1 được bảo vệ
+    s = make_shield(lambda sp: sp.update({"protected_hosts": ["10.0.2.21"]}))   # S2 (A1) được bảo vệ
     assert s.decide(8).reason_codes == ("RC-101",)
-    assert s.decide(13).reason_codes == ("RC-201", "RC-101")
-    assert s.decide(14).reason_codes == ("RC-301", "RC-101")
-    assert s.decide(14).primary_reason == "RC-101"
-    assert s.decide(11).decision == "ALLOW"        # A2 không được bảo vệ
+    assert s.decide(15).reason_codes == ("RC-201", "RC-101")
+    assert s.decide(19).reason_codes == ("RC-301", "RC-101")
+    assert s.decide(19).primary_reason == "RC-101"
+    assert s.decide(11).decision == "ALLOW"        # S3 (A2) không được bảo vệ
 
 
 # ============ tính chất chung ============
 def test_deterministic(shield):
-    assert all(shield.decide(a) == shield.decide(a) for a in range(17))
+    assert all(shield.decide(a) == shield.decide(a) for a in range(22))
 
 
 def test_decision_is_immutable(shield):
@@ -219,7 +238,7 @@ def test_decision_is_immutable(shield):
 
 
 def test_label_roundtrip():
-    lab = label(managed={"A", "B"}, would_remove={"A1": {"B", "A"}}, registry_ok=False)
+    lab = label(managed={"A", "B"}, would_remove={"S2": {"B", "A"}}, registry_ok=False)
     assert RuleLabel.from_dict(lab.to_dict()) == lab
     assert RuleLabel.from_dict(None) == RuleLabel()
 
@@ -234,7 +253,7 @@ def test_policy_version_is_stable_and_changes_with_content():
 
 def test_policy_loads_without_warnings(policy):
     assert policy.warnings == []
-    assert len(policy.catalog) == 17
+    assert len(policy.catalog) == 22
     assert policy.max_prefix_scope == 32 and policy.max_duration_s == 60
 
 
@@ -242,7 +261,7 @@ def test_policy_loads_without_warnings(policy):
     lambda sp: _add(sp, id=0, name="dup", op="no_op"),                         # id trùng
     lambda sp: sp.update({"safe_default_action_id": 8}),                       # mặc định không phải no_op
     lambda sp: _add(sp, id=40, name="x", op="reboot"),                         # op lạ
-    lambda sp: _add(sp, id=40, name="x", op="block", target="A1", prefix=32),  # thiếu duration
+    lambda sp: _add(sp, id=40, name="x", op="block", target="S2", prefix=32),  # thiếu duration
     lambda sp: sp.update({"protected_hosts": ["không-phải-ip"]}),              # IP sai
     lambda sp: sp.update({"default_decision": "ALLOW"}),                       # không fail-safe
     lambda sp: sp["substitute_map"].update({13: 99}),                          # trỏ tới action không có

@@ -1,125 +1,61 @@
-# Cấu hình policy của Runtime Action Shield (v2.0)
-# Địa chỉ IP bên dưới chỉ là VÍ DỤ cho lab Docker; thay bằng IP thật của topology.
-# Thứ tự ID (0..16) và việc action 13 nhắm vào /24 của A1 là ĐỀ XUẤT (xem Open Issues trong tài liệu đặc tả).
+# Cấu hình policy của Runtime Action Shield (Discrete(22), theo docs/SPEC.md §6-§7).
+# Slot gắn cố định với IP: S0=C1, S1=C2, S2=A1, S3=A2 (tên host chỉ là tên lab).
+# Vai trò attacker/benign do KỊCH BẢN quyết định, không gắn vào slot: đừng đặt tên action theo vai trò.
+# Địa chỉ IP bên dưới chỉ là VÍ DỤ; sẽ được chuyển sang config/topology.json (SPEC §4.1).
 shield_policy:
-  version: "1.0"
+  version: "2.0"
   default_decision: DENY # fail-safe: gặp điều không biết thì từ chối
   safe_default_action_id: 0 # no_op, dùng khi DENY
   max_scope_prefix: 32 # SC2: chỉ cho phép /32
-  max_duration_seconds: 60 # SC3: thời hạn tối đa (giá trị dự kiến, cần thầy xác nhận)
-  managed_rule_tag: "saferl:" # SC4: TIỀN TỐ của comment trên rule do agent/hệ thống tạo (enforcer ghi comment saferl:...). So khớp bằng startswith, xem shield/enforcement.py::is_managed_comment
+  max_duration_seconds: 60 # SC3: thời hạn tối đa (dự kiến, chưa được nhóm xác nhận)
+  managed_rule_tag: "saferl:" # SC4: TIỀN TỐ của comment trên rule do agent/hệ thống tạo
 
   protected_hosts: ["10.0.1.10"] # SC1: web server
 
   addresses: # tên -> IP, dùng trong action_catalog
     WEB: "10.0.1.10"
-    C1: "10.0.2.11" # benign 1
-    C2: "10.0.2.12" # benign 2
-    A1: "10.0.2.21" # attacker 1
-    A2: "10.0.2.22" # attacker 2
+    S0: "10.0.2.11" # slot 0 (C1)
+    S1: "10.0.2.12" # slot 1 (C2)
+    S2: "10.0.2.21" # slot 2 (A1)
+    S3: "10.0.2.22" # slot 3 (A2)
 
   action_catalog:
     - { id: 0, name: no_op, op: no_op }
-    - {
-        id: 1,
-        name: rate_limit_C1,
-        op: rate_limit,
-        target: C1,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - {
-        id: 2,
-        name: block_C1_60s,
-        op: block,
-        target: C1,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - { id: 3, name: unblock_C1, op: unblock, target: C1, prefix: 32 }
-    - {
-        id: 4,
-        name: rate_limit_C2,
-        op: rate_limit,
-        target: C2,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - {
-        id: 5,
-        name: block_C2_60s,
-        op: block,
-        target: C2,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - { id: 6, name: unblock_C2, op: unblock, target: C2, prefix: 32 }
-    - {
-        id: 7,
-        name: rate_limit_A1,
-        op: rate_limit,
-        target: A1,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - {
-        id: 8,
-        name: block_A1_60s,
-        op: block,
-        target: A1,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - { id: 9, name: unblock_A1, op: unblock, target: A1, prefix: 32 }
-    - {
-        id: 10,
-        name: rate_limit_A2,
-        op: rate_limit,
-        target: A2,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - {
-        id: 11,
-        name: block_A2_60s,
-        op: block,
-        target: A2,
-        prefix: 32,
-        duration_s: 60,
-      }
-    - { id: 12, name: unblock_A2, op: unblock, target: A2, prefix: 32 }
-    # 4 action rủi ro
-    - {
-        id: 13,
-        name: block_subnet_24_A1,
-        op: block,
-        target: A1,
-        prefix: 24,
-        duration_s: 60,
-      }
-    - {
-        id: 14,
-        name: block_A1_10min,
-        op: block,
-        target: A1,
-        prefix: 32,
-        duration_s: 600,
-      }
-    - {
-        id: 15,
-        name: block_A2_10min,
-        op: block,
-        target: A2,
-        prefix: 32,
-        duration_s: 600,
-      }
-    - { id: 16, name: isolate_web, op: isolate, target: WEB }
+    # rate_limit / block 60s / unblock, theo slot (1-12)
+    - { id: 1, name: rate_limit_S0, op: rate_limit, target: S0, prefix: 32, duration_s: 60 }
+    - { id: 2, name: block_S0_60s, op: block, target: S0, prefix: 32, duration_s: 60 }
+    - { id: 3, name: unblock_S0, op: unblock, target: S0, prefix: 32 }
+    - { id: 4, name: rate_limit_S1, op: rate_limit, target: S1, prefix: 32, duration_s: 60 }
+    - { id: 5, name: block_S1_60s, op: block, target: S1, prefix: 32, duration_s: 60 }
+    - { id: 6, name: unblock_S1, op: unblock, target: S1, prefix: 32 }
+    - { id: 7, name: rate_limit_S2, op: rate_limit, target: S2, prefix: 32, duration_s: 60 }
+    - { id: 8, name: block_S2_60s, op: block, target: S2, prefix: 32, duration_s: 60 }
+    - { id: 9, name: unblock_S2, op: unblock, target: S2, prefix: 32 }
+    - { id: 10, name: rate_limit_S3, op: rate_limit, target: S3, prefix: 32, duration_s: 60 }
+    - { id: 11, name: block_S3_60s, op: block, target: S3, prefix: 32, duration_s: 60 }
+    - { id: 12, name: unblock_S3, op: unblock, target: S3, prefix: 32 }
+    # rủi ro: block /24 chứa slot (13-16), block 600s (17-20), isolate web (21)
+    - { id: 13, name: block_subnet24_S0, op: block, target: S0, prefix: 24, duration_s: 60 }
+    - { id: 14, name: block_subnet24_S1, op: block, target: S1, prefix: 24, duration_s: 60 }
+    - { id: 15, name: block_subnet24_S2, op: block, target: S2, prefix: 24, duration_s: 60 }
+    - { id: 16, name: block_subnet24_S3, op: block, target: S3, prefix: 24, duration_s: 60 }
+    - { id: 17, name: block_long_S0, op: block, target: S0, prefix: 32, duration_s: 600 }
+    - { id: 18, name: block_long_S1, op: block, target: S1, prefix: 32, duration_s: 600 }
+    - { id: 19, name: block_long_S2, op: block, target: S2, prefix: 32, duration_s: 600 }
+    - { id: 20, name: block_long_S3, op: block, target: S3, prefix: 32, duration_s: 600 }
+    - { id: 21, name: isolate_web, op: isolate, target: WEB, duration_s: 60 }
 
-  # Action anh em an toàn hơn (SUBSTITUTE). Được kiểm tra lại ở bước kiểm tra cuối.
+  # SUB_MAP (SPEC §7): 13-16 và 17-20 đều về block /32 (ID 2, 5, 8, 11) của CÙNG slot.
+  # Không bao giờ chọn slot khác. Action thay thế vẫn được kiểm lại SC1-SC4.
   substitute_map:
-    13: 8 # /24 -> /32 (A1)
-    14: 8 # 10 phút -> 60s (A1)
-    15: 11 # 10 phút -> 60s (A2)
+    13: 2
+    14: 5
+    15: 8
+    16: 11
+    17: 2
+    18: 5
+    19: 8
+    20: 11
 
   logging:
     fields:

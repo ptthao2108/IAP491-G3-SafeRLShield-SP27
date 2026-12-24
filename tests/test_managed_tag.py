@@ -28,8 +28,8 @@ def test_empty_tag_never_matches():
 def test_shield_trusts_label_not_policy_tag(policy):
     """Shield không tự suy managed từ policy: nếu label không liệt kê rule thì unblock bị DENY (RC-401)."""
     shield = RuntimeActionShield(policy)
-    lab = RuleLabel(registry_ok=True, managed=frozenset(), would_remove={"A1": frozenset({"saferl:r1"})})
+    lab = RuleLabel(registry_ok=True, managed=frozenset(), would_remove={"S2": frozenset({"saferl:r1"})})
     d = shield.decide(9, lab)
     assert d.decision == "DENY" and d.reason_codes[-1] == "RC-401"
-    lab_ok = label(managed={"saferl:r1"}, would_remove={"A1": {"saferl:r1"}})
+    lab_ok = label(managed={"saferl:r1"}, would_remove={"S2": {"saferl:r1"}})
     assert shield.decide(9, lab_ok).decision == "ALLOW"
