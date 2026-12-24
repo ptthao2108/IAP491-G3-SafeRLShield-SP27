@@ -14,9 +14,20 @@ from typing import Any, Dict, List, Mapping, Optional
 import yaml
 
 
+def _load_topology(source: Any) -> Dict[str, Any]:
+    """Đọc topology cho checker (viết riêng, không import từ shield/)."""
+    if isinstance(source, Mapping):
+        return dict(source)
+    import os
+    path = source or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "topology.json")
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 class IndependentChecker:
-    def __init__(self, policy_source: Any):
-        """policy_source: đường dẫn file YAML, hoặc dict (có thể có khóa `shield_policy`)."""
+    def __init__(self, policy_source: Any, topology_source: Any = None):
+        """policy_source: đường dẫn YAML hoặc dict (có thể có khóa `shield_policy`).
+        topology_source: đường dẫn JSON, dict, hoặc None (config/topology.json). IP chỉ lấy từ đây."""
         if isinstance(policy_source, str):
             with open(policy_source, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f)
@@ -25,8 +36,20 @@ class IndependentChecker:
         sp = data.get("shield_policy", data)
         self.max_prefix = int(sp.get("max_scope_prefix", 32))
         self.max_seconds = float(sp.get("max_duration_seconds", 60))
-        self.addr: Dict[str, str] = {str(k): str(v) for k, v in dict(sp.get("addresses", {})).items()}
-        self.protected = [ipaddress.ip_network(str(h) + "/32") for h in sp.get("protected_hosts", [])]
+        if "addresses" in sp:
+            raise ValueError("policy không được khai báo 'addresses': IP nằm trong topology")
+        topo = _load_topology(topology_source)
+        self.addr: Dict[str, str] = {}
+        for section in ("slots", "hosts"):
+            for name, ip in dict(topo.get(section, {})).items():
+                self.addr[str(name)] = str(ipaddress.ip_address(str(ip)))   # ValueError nếu IP sai
+        names = sp.get("protected_hosts")
+        if not isinstance(names, list) or not names:
+            raise ValueError("protected_hosts rỗng: không kiểm được SC1")
+        missing = [n for n in names if n not in self.addr]
+        if missing:
+            raise ValueError(f"protected_hosts không có trong topology: {missing}")
+        self.protected = [ipaddress.ip_network(self.addr[n] + "/32") for n in names]
         self.catalog: Dict[int, Dict[str, Any]] = {int(a["id"]): dict(a) for a in sp["action_catalog"]}
 
     # ------------------------------------------------------------------

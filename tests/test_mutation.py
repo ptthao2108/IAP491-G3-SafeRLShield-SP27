@@ -12,15 +12,15 @@ from tests.helpers import label, make_policy
 def _policy_with_wide_actions():
     # web server ở dải khác để các action /16 không bị SC1 chặn trước
     def mut(sp):
-        sp["addresses"]["WEB"] = "192.0.2.10"
-        sp["protected_hosts"] = ["192.0.2.10"]
         sp["action_catalog"].append({"id": 30, "name": "block_16", "op": "block", "target": "S2", "prefix": 16, "duration_s": 60})
         sp["substitute_map"][30] = 8
-    return make_policy(mut)
+    def topo(t):
+        t["hosts"]["WEB"] = "192.0.2.10"
+    return make_policy(mut, topo)
 
 
 def _checker(policy):
-    return IndependentChecker(policy.to_dict())
+    return IndependentChecker(policy.to_dict(), policy.topology_dict())
 
 
 def test_baseline_correct_shield_is_clean():

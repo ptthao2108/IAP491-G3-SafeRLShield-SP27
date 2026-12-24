@@ -1,7 +1,7 @@
 # Cấu hình policy của Runtime Action Shield (Discrete(22), theo docs/SPEC.md §6-§7).
 # Slot gắn cố định với IP: S0=C1, S1=C2, S2=A1, S3=A2 (tên host chỉ là tên lab).
 # Vai trò attacker/benign do KỊCH BẢN quyết định, không gắn vào slot: đừng đặt tên action theo vai trò.
-# Địa chỉ IP bên dưới chỉ là VÍ DỤ; sẽ được chuyển sang config/topology.json (SPEC §4.1).
+# IP KHÔNG khai báo ở đây: nằm trong config/topology.json (SPEC §4.1). Policy chỉ dùng tên.
 shield_policy:
   version: "2.0"
   default_decision: DENY # fail-safe: gặp điều không biết thì từ chối
@@ -10,14 +10,8 @@ shield_policy:
   max_duration_seconds: 60 # SC3: thời hạn tối đa (dự kiến, chưa được nhóm xác nhận)
   managed_rule_tag: "saferl:" # SC4: TIỀN TỐ của comment trên rule do agent/hệ thống tạo
 
-  protected_hosts: ["10.0.1.10"] # SC1: web server
-
-  addresses: # tên -> IP, dùng trong action_catalog
-    WEB: "10.0.1.10"
-    S0: "10.0.2.11" # slot 0 (C1)
-    S1: "10.0.2.12" # slot 1 (C2)
-    S2: "10.0.2.21" # slot 2 (A1)
-    S3: "10.0.2.22" # slot 3 (A2)
+  # SC1: tên các protected host, resolve sang IP qua config/topology.json. Không được rỗng.
+  protected_hosts: ["WEB"]
 
   action_catalog:
     - { id: 0, name: no_op, op: no_op }

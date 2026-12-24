@@ -15,9 +15,16 @@ from shield.shield import RuntimeActionShield
 DENY_CODES = {"RC-101", "RC-401", "RC-402", "RC-901", "RC-902", "RC-903"}
 
 
-def random_policy_dict(rng: random.Random) -> dict:
+def random_topology(rng: random.Random, names) -> dict:
+    ips = set()
+    while len(ips) < len(names):                       # IP phải khác nhau (topology kiểm tra trùng)
+        ips.add(f"10.0.{rng.randint(0, 3)}.{rng.randint(1, 250)}")
+    return {"slots": dict(zip(names, sorted(ips))), "hosts": {}}
+
+
+def random_policy_dict(rng: random.Random):
     names = [f"T{i}" for i in range(rng.randint(2, 5))]
-    addresses = {n: f"10.0.{rng.randint(0, 3)}.{rng.randint(1, 250)}" for n in names}
+    topo = random_topology(rng, names)
     catalog = [{"id": 0, "name": "no_op", "op": "no_op"}]
     n_actions = rng.randint(6, 24)
     for aid in range(1, n_actions + 1):
@@ -32,12 +39,12 @@ def random_policy_dict(rng: random.Random) -> dict:
         catalog.append(item)
     ids = [a["id"] for a in catalog]
     sub_map = {rng.choice(ids[1:]): rng.choice(ids) for _ in range(rng.randint(0, 8))}   # có thể trỏ sai chỗ
-    protected = rng.sample(list(addresses.values()), k=rng.randint(0, min(2, len(names))))
+    protected = rng.sample(names, k=rng.randint(1, min(2, len(names))))   # SC1 không được rỗng
     return {"shield_policy": {
         "version": "fuzz", "default_decision": "DENY", "safe_default_action_id": 0,
         "max_scope_prefix": 32, "max_duration_seconds": 60, "managed_rule_tag": "m",
-        "protected_hosts": protected, "addresses": addresses,
-        "action_catalog": catalog, "substitute_map": sub_map}}
+        "protected_hosts": protected,
+        "action_catalog": catalog, "substitute_map": sub_map}}, topo
 
 
 def random_label(rng: random.Random, names) -> RuleLabel:
@@ -52,10 +59,10 @@ def test_fuzz_invariants_hold_with_independent_checker():
     n_decisions = 0
     kinds = {"ALLOW": 0, "SUBSTITUTE": 0, "DENY": 0}
     for _ in range(400):
-        d = random_policy_dict(rng)
-        policy = Policy.from_dict(d)
+        d, topo = random_policy_dict(rng)
+        policy = Policy.from_dict(d, topology=topo)
         shield = RuntimeActionShield(policy)
-        checker = IndependentChecker(d)
+        checker = IndependentChecker(d, topo)
         names = list(policy.addresses)
         for aid in list(policy.catalog) + [999, -3, None, "x"]:
             lab = random_label(rng, names)

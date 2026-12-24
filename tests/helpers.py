@@ -3,7 +3,7 @@ import os
 
 import yaml
 
-from shield.config import Policy
+from shield.config import Policy, load_topology
 from shield.models import RuleLabel
 from shield.shield import RuntimeActionShield
 
@@ -16,16 +16,20 @@ def base_dict():
         return yaml.safe_load(f)
 
 
-def make_policy(mutator=None) -> Policy:
-    """Tạo biến thể policy: mutator(sp) sửa trực tiếp dict `shield_policy`."""
+def make_policy(mutator=None, topo_mutator=None) -> Policy:
+    """Tạo biến thể policy.
+    mutator(sp) sửa dict `shield_policy`; topo_mutator(topo) sửa topology (IP) từ config/topology.json."""
     d = copy.deepcopy(base_dict())
     if mutator:
         mutator(d["shield_policy"])
-    return Policy.from_dict(d)
+    topo = load_topology(None)
+    if topo_mutator:
+        topo_mutator(topo)
+    return Policy.from_dict(d, topology=topo)
 
 
-def make_shield(mutator=None) -> RuntimeActionShield:
-    return RuntimeActionShield(make_policy(mutator))
+def make_shield(mutator=None, topo_mutator=None) -> RuntimeActionShield:
+    return RuntimeActionShield(make_policy(mutator, topo_mutator))
 
 
 def label(managed=(), would_remove=None, registry_ok=True) -> RuleLabel:

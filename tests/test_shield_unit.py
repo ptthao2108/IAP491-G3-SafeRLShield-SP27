@@ -112,10 +112,12 @@ def test_unknown_action_id(shield, bad):
 
 
 def test_unresolvable_target():
-    s = make_shield(lambda sp: sp["addresses"].pop("S2"))
-    for aid in (7, 8, 9, 15, 19):
-        d = s.decide(aid)
-        assert (d.decision, d.final_id, d.reason_codes) == ("DENY", 0, ("RC-902",)), aid
+    def mut(sp):
+        _add(sp, id=40, name="ghost_block", op="block", target="GHOST", prefix=32, duration_s=60)
+    s = make_shield(mut)
+    d = s.decide(40)
+    assert (d.decision, d.final_id, d.reason_codes) == ("DENY", 0, ("RC-902",))
+    assert s.decide(8).decision == "ALLOW"       # slot có trong topology vẫn bình thường
     assert s.decide(0).decision == "ALLOW"        # no_op không cần mục tiêu
     assert s.decide(2).decision == "ALLOW"        # slot khác vẫn bình thường
     assert s.decide(13).decision == "SUBSTITUTE"  # /24 của S0 không bị ảnh hưởng
@@ -189,8 +191,7 @@ def test_boundaries_duration_and_prefix():
 # ============ SC1 và cờ overlap_protected ============
 def test_overlap_protected_flag_when_range_contains_protected_but_final_does_not():
     # web server cùng /24 với S2: chặn /24 của S2 sẽ "suýt chạm" web server
-    s = make_shield(lambda sp: (sp["addresses"].update({"WEB": "10.0.2.250"}),
-                                sp.update({"protected_hosts": ["10.0.2.250"]})))
+    s = make_shield(topo_mutator=lambda t: t["hosts"].update({"WEB": "10.10.1.250"}))
     d = s.decide(15)
     assert (d.decision, d.final_id, d.reason_codes) == ("SUBSTITUTE", 8, ("RC-201",))
     assert d.overlap_protected is True            # không DENY oan: /32 của S2 không chạm web server
@@ -218,7 +219,7 @@ def test_overlap_flag_false_when_only_the_sibling_hits_protected():
 
 
 def test_protected_host_is_a_source_itself_precedence_of_codes():
-    s = make_shield(lambda sp: sp.update({"protected_hosts": ["10.0.2.21"]}))   # S2 (A1) được bảo vệ
+    s = make_shield(lambda sp: sp.update({"protected_hosts": ["S2"]}))   # S2 (A1) được bảo vệ
     assert s.decide(8).reason_codes == ("RC-101",)
     assert s.decide(15).reason_codes == ("RC-201", "RC-101")
     assert s.decide(19).reason_codes == ("RC-301", "RC-101")
