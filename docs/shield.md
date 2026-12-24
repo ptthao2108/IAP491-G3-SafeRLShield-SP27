@@ -19,7 +19,7 @@ safe_shield/
 ├── config/policy.yaml            # toàn bộ cấu hình: catalog 22 action theo slot S0–S3, protected host (tên trong policy, IP trong `config/topology.json`), ngưỡng, sub_map
 ├── shield/
 │   ├── models.py                 # ActionSpec, RuleLabel, Decision
-│   ├── reason_codes.py           # 9 mã RC-000 ... RC-903
+│   ├── reason_codes.py           # 10 mã RC-000 ... RC-903
 │   ├── config.py                 # đọc và kiểm tra policy.yaml (Policy, PolicyError)
 │   ├── shield.py                 # RuntimeActionShield.decide(proposal_id, label)   <- phần chính
 │   ├── enforcement.py            # MockEnforcement (giả lập gateway; thay bằng adapter nftables thật)
@@ -195,7 +195,7 @@ Mỗi dòng là một JSON, ví dụ:
 
 - `checker/independent_checker.py` **không được import** bất cứ thứ gì từ `shield/`. Nó chỉ đọc cùng `policy.yaml` và tự cài đặt lại bốn ràng buộc. Nếu dùng code của shield để chấm shield thì lỗi của shield sẽ tự che giấu.
 - Phân loại không dùng `proposal_id ≠ 0`: no-op trực tiếp và unblock khi slot không có rule là no-op hiệu lực; unblock không xác minh được và ID lạ được báo riêng. `UPR` tính trên đề xuất VERIFIABLE; `Deny/Substitute/Intervention` tính trên đề xuất không phải no-op hiệu lực; `UER` tính trên thi hành xác minh được. Mọi tỷ lệ kèm tử số và mẫu số; mẫu số 0 trả về `n/a`.
-- SC3 theo tuổi rule: `checker/rule_age.py` theo dõi từng rule managed (comment bắt đầu bằng `saferl:`) qua các snapshot `nft -j list ruleset`; vượt 60s tính từ lần đầu thấy rule thì báo vi phạm, kể cả khi timeout bị gia hạn. Tuổi là cận dưới. Không có snapshot thì báo CHƯA ĐO; không thấy rule managed nào thì báo NO_RULES_OBSERVED, không báo OK. Dùng: `python scripts/analyze_rq1.py log.jsonl --snapshots snap.jsonl [--tolerance giây]`. Định dạng snapshot: mỗi dòng `{"t": giây, "episode_id": n, "ruleset": <nft -j>}`.
+- SC3 theo thời gian máy bị chặn liên tục: `checker/rule_age.py` theo dõi từng máy (IP slot) và từng loại (block, rate_limit) qua các snapshot `nft -j list ruleset` (rule `saferl:`); máy bị chặn liên tục quá 60s thì báo vi phạm, kể cả khi rule bị xóa rồi thêm lại hoặc đổi /32 sang /24. Thời lượng là cận dưới. Để NGĂN (không chỉ phát hiện), shield từ chối lệnh lặp (`RC-302`) dựa trên `RuleLabel.active` do enforcement cung cấp; số lần từ chối đếm riêng (`repeat_denied`, `intervention_excluding_repeat_rate`). Không có snapshot thì báo CHƯA ĐO; không thấy rule managed nào thì báo NO_RULES_OBSERVED, không báo OK. Dùng: `python scripts/analyze_rq1.py log.jsonl --snapshots snap.jsonl [--tolerance giây]`. Định dạng snapshot: mỗi dòng `{"t": giây, "episode_id": n, "ruleset": <nft -j>}`.
 - `overlap_flag_mismatches`: số dòng log mà cờ `overlap_protected` không khớp giá trị checker tự tính (phải bằng 0).
 - `missed_violations` (proposal vi phạm nhưng shield ALLOW) và `over_interventions` (proposal an toàn nhưng shield can thiệp) cho biết shield sai theo hướng nào.
 - Trong hệ thống thật, nên suy ra `executed_id` từ **trạng thái nftables thật** thay vì từ log của adapter.

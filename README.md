@@ -36,13 +36,13 @@ Thứ tự trong `RuntimeActionShield.decide` không được đổi:
    - rule không do hệ thống quản lý → DENY RC-401;
    - registry lỗi, thiếu nhãn hoặc thiếu slot (không xác minh được) → DENY RC-402.
 2. **SC2**: phạm vi rộng hơn /32 → SUBSTITUTE về /32 cùng slot, RC-201.
-3. **SC3**: thời hạn > 60s hoặc không có thời hạn → SUBSTITUTE, RC-301. Shield chỉ kiểm tra thời hạn yêu cầu (RC-301). Tuổi rule thực tế do checker đo từ snapshot nft (`checker/rule_age.py`), không phải quyết định runtime của shield.
+3. **SC3**: thời hạn > 60s hoặc không có thời hạn → SUBSTITUTE, RC-301. Sau đó chặn **lệnh lặp**: block hoặc rate_limit lên máy đã có rule cùng loại đang hiệu lực → DENY RC-302 (block và rate_limit tính riêng; xét trên action cuối, kể cả sau SUBSTITUTE). SC3 bảo vệ máy: không máy nào bị chặn quá 60s, dù từng lệnh xét riêng đều hợp lệ. Checker chỉ phát hiện (`checker/rule_age.py`: thời gian máy bị chặn liên tục, theo máy và loại hành động); shield mới ngăn được. Shield cần `RuleLabel.active` do enforcement cung cấp; không có thì không kiểm được lệnh lặp.
 4. **SC1**: action cuối chạm protected host → DENY RC-101.
 5. Kiểm tra lại SC1–SC4 trên action cuối; nếu sai → DENY RC-903.
 
 Bất biến: DENY luôn cho `final_id = 0`. `decide()` không ném ngoại lệ; mọi lỗi nội bộ thành DENY RC-903.
 
-Mã reason code: `RC-000` OK; `1xx` SC1; `2xx` SC2; `3xx` SC3; `4xx` SC4; `9xx` lỗi chung. Định nghĩa trong `shield/reason_codes.py`.
+Mã reason code: `RC-000` OK; `1xx` SC1; `2xx` SC2; `3xx` SC3 (`RC-301` thời hạn, `RC-302` lệnh lặp); `4xx` SC4; `9xx` lỗi chung. Định nghĩa trong `shield/reason_codes.py`.
 
 ## Cấu trúc
 
@@ -59,7 +59,7 @@ Mã reason code: `RC-000` OK; `1xx` SC1; `2xx` SC2; `3xx` SC3; `4xx` SC4; `9xx` 
 | `logger/decision_logger.py`, `logger/log_schema.py` | Ghi JSONL và kiểm tra định dạng, nhất quán `execution_status` với `executed_id` |
 | `checker/independent_checker.py` | Cài đặt lại SC1–SC4 **độc lập**, không import từ `shield/`. Chỉ đọc policy, topology và log; không đọc nftables |
 | `checker/metrics.py` | Chỉ số RQ1 (phân loại và tỷ lệ) |
-| `checker/nft_reader.py`, `checker/rule_age.py` | Đọc snapshot `nft -j list ruleset` và đo SC3 theo tuổi rule của rule managed. Chỉ đọc dữ liệu do bên ngoài đưa vào, không chạy `nft` |
+| `checker/nft_reader.py`, `checker/rule_age.py` | Đọc snapshot `nft -j list ruleset` và đo SC3 theo thời gian máy bị chặn liên tục (theo máy và loại hành động; rule xóa rồi thêm lại hoặc đổi /32 sang /24 vẫn tính là cùng máy). Chỉ đọc dữ liệu do bên ngoài đưa vào, không chạy `nft` |
 | `scenarios/dev/` | Bộ case mẫu (`sample_cases.yaml`, `sample_cases.csv`) |
 | `scripts/` | `run_cases.py`, `analyze_rq1.py`, `demo.py`, `run_unit_tests.py` |
 | `tests/` | Test đơn vị, pipeline, SC1, SC4, RQ1, fuzz và mutation |
@@ -96,7 +96,7 @@ python -m pytest tests/test_shield_unit.py -v -k test_unit_subnet24_to_32
 python scripts/run_unit_tests.py              # chạy test và ghi logs/unit_test_log.txt
 python scripts/run_cases.py scenarios/dev/sample_cases.yaml --out logs/x.jsonl --metrics
 python scripts/analyze_rq1.py logs/x.jsonl    # mã thoát 1 nếu có unsafe_execution, missed hoặc overlap mismatch
-python scripts/analyze_rq1.py logs/x.jsonl --snapshots snap.jsonl   # thêm SC3 theo tuổi rule (không có snapshot thì báo CHƯA ĐO)
+python scripts/analyze_rq1.py logs/x.jsonl --snapshots snap.jsonl   # thêm SC3 theo thời gian máy bị chặn liên tục (không có snapshot thì báo CHƯA ĐO)
 python scripts/demo.py                        # trên Windows: đặt PYTHONIOENCODING=utf-8
 ```
 
@@ -104,9 +104,9 @@ python scripts/demo.py                        # trên Windows: đặt PYTHONIOEN
 
 | Trạng thái | Nội dung |
 | :-- | :-- |
-| **Đã triển khai và kiểm thử** (215 test pass) | Shield SC1–SC4 và 9 reason code; nạp và kiểm tra policy và topology; `MockEnforcement`; pipeline; Decision Logger; kiểm tra log schema; independent checker; chỉ số RQ1; case runner; fuzz và mutation test |
+| **Đã triển khai và kiểm thử** (234 test pass) | Shield SC1–SC4 và 10 reason code; nạp và kiểm tra policy và topology; `MockEnforcement`; pipeline; Decision Logger; kiểm tra log schema; independent checker; chỉ số RQ1; case runner; fuzz và mutation test |
 | **Chỉ chạy trên dữ liệu giả** | Toàn bộ chỉ số RQ1 hiện chỉ tính trên case mẫu và demo, chưa có số liệu từ agent thật |
-| **Chưa có** | dữ liệu snapshot nft thật cho SC3 theo tuổi rule (checker đã có nhưng mới thử với fixture tự dựng; chưa theo dõi phần tử trong set; dung sai chưa chốt); mã lỗi ENF-xxx (chưa được duyệt); adapter nftables thật; môi trường Gymnasium, agent PPO, Docker lab, telemetry, baseline và chỉ số RQ2 |
+| **Chưa có** | dữ liệu snapshot nft thật và dữ liệu `active` từ enforcement thật cho SC3 (checker và shield đã có nhưng mới thử với gateway giả và fixture tự dựng; chưa theo dõi phần tử trong set; dung sai chưa chốt); mã lỗi ENF-xxx (chưa được duyệt); adapter nftables thật; môi trường Gymnasium, agent PPO, Docker lab, telemetry, baseline và chỉ số RQ2 |
 
 ## Giới hạn
 
