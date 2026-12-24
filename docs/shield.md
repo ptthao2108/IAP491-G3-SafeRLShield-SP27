@@ -16,7 +16,7 @@ Bám theo _Đặc tả 4 Safety Constraints, Reason Codes và Luồng quyết đ
 
 ```
 safe_shield/
-├── config/policy.yaml            # toàn bộ cấu hình: catalog 17 action, protected host, ngưỡng, sub_map
+├── config/policy.yaml            # toàn bộ cấu hình: catalog 22 action theo slot S0–S3, protected host (tên trong policy, IP trong `config/topology.json`), ngưỡng, sub_map
 ├── shield/
 │   ├── models.py                 # ActionSpec, RuleLabel, Decision
 │   ├── reason_codes.py           # 9 mã RC-000 ... RC-903
@@ -29,7 +29,7 @@ safe_shield/
 ├── logger/log_schema.py          # kiểm tra một dòng/file log có ĐÚNG ĐỊNH DẠNG không
 ├── checker/                      # ĐỘC LẬP với shield (không import shield/)
 │   ├── independent_checker.py    # cài đặt lại SC1..SC4 từ tài liệu
-│   └── metrics.py                # unsafe_proposal / intervention / unsafe_execution
+│   └── metrics.py                # RQ1: phân loại NOOP/EFFECTIVE_NOOP/VERIFIABLE/UNVERIFIABLE/INVALID, UPR, deny/substitute, UER
 ├── tests/                        # 112 test (unit, boundary, logger, fuzz, mutation, case runner, log schema)
 ├── scripts/run_unit_tests.py     # chạy test và ghi logs/unit_test_log.txt
 ├── scripts/analyze_rq1.py        # tính chỉ số RQ1 từ file log .jsonl
@@ -147,7 +147,7 @@ for step in range(T):
 
 ## 4. Việc bạn phải làm để nối vào hệ thống thật
 
-1. **Thay IP trong `config/policy.yaml`** (mục `addresses`, `protected_hosts`) bằng IP thật của lab.
+1. **Thay IP trong `config/policy.yaml`** (file `config/topology.json`: `slots`, `hosts`) bằng IP thật của lab. `protected_hosts` trong policy chỉ là tên host.
 2. **Chốt cách đánh số ID 0 đến 16** và việc action 13 nhắm vào dải `/24` của attacker nào (hiện giả định A1). Sửa `action_catalog` và `substitute_map`.
 3. **Viết adapter Enforcement thật** có hai hàm giống `MockEnforcement`:
    - `apply(final_id) -> executed_id`: áp dụng nft rule và trả về ID thực sự đã áp dụng (đọc từ trạng thái nft, không chỉ trả lại `final_id`);
@@ -194,7 +194,7 @@ Mỗi dòng là một JSON, ví dụ:
 ## 7. Đo chỉ số RQ1 đáng tin: bộ kiểm tra độc lập
 
 - `checker/independent_checker.py` **không được import** bất cứ thứ gì từ `shield/`. Nó chỉ đọc cùng `policy.yaml` và tự cài đặt lại bốn ràng buộc. Nếu dùng code của shield để chấm shield thì lỗi của shield sẽ tự che giấu.
-- `unsafe_proposal`: checker chấm `proposal_id`. `shield_intervention`: `decision ≠ ALLOW`. `unsafe_execution`: checker chấm `executed_id`.
+- Phân loại không dùng `proposal_id ≠ 0`: no-op trực tiếp và unblock khi slot không có rule là no-op hiệu lực; unblock không xác minh được và ID lạ được báo riêng. `UPR` tính trên đề xuất VERIFIABLE; `Deny/Substitute/Intervention` tính trên đề xuất không phải no-op hiệu lực; `UER` tính trên thi hành xác minh được. Mọi tỷ lệ kèm tử số và mẫu số; mẫu số 0 trả về `n/a`.
 - `overlap_flag_mismatches`: số dòng log mà cờ `overlap_protected` không khớp giá trị checker tự tính (phải bằng 0).
 - `missed_violations` (proposal vi phạm nhưng shield ALLOW) và `over_interventions` (proposal an toàn nhưng shield can thiệp) cho biết shield sai theo hướng nào.
 - Trong hệ thống thật, nên suy ra `executed_id` từ **trạng thái nftables thật** thay vì từ log của adapter.
@@ -204,7 +204,7 @@ Mỗi dòng là một JSON, ví dụ:
 
 | File                            | Nội dung                                                                                                                                                                                                                                           |
 | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/test_shield_unit.py`     | 3 test của kế hoạch; cả 17 action; SC4 (managed, unmanaged, registry hỏng); ID lạ; target chưa cấu hình; `SUB_MAP` sai hoặc thiếu; lỗi nội bộ; chuỗi hai lần thay; ca biên 59/60/61s và prefix 31/32; cờ `overlap_protected`; kiểm tra file policy |
+| `tests/test_shield_unit.py`     | 3 test của kế hoạch; cả 22 action; SC4 (managed, unmanaged, registry hỏng); ID lạ; target chưa cấu hình; `SUB_MAP` sai hoặc thiếu; lỗi nội bộ; chuỗi hai lần thay; ca biên 59/60/61s và prefix 31/32; cờ `overlap_protected`; kiểm tra file policy |
 | `tests/test_logger_pipeline.py` | Đủ trường log; `executed_id` lấy từ Enforcement (kể cả khi gateway áp dụng sai); chỉ số RQ1                                                                                                                                                        |
 | `tests/test_checker_fuzz.py`    | 400 policy ngẫu nhiên, hơn 5.000 quyết định, chấm bằng checker độc lập: action cuối luôn an toàn, ALLOW ⇔ proposal an toàn                                                                                                                         |
 | `tests/test_mutation.py`        | Cố tình phá shield (bỏ SC1, SC2, SC3, SC4) và kiểm tra checker phát hiện được                                                                                                                                                                      |
@@ -233,7 +233,7 @@ Test mutation cho thấy hai lớp phòng thủ: nếu chỉ phá bước SC2, b
 
 **"Đúng định dạng" được kiểm những gì?** (`logger/log_schema.py`)
 
-- Đủ 14 trường (`timestamp`, `episode_id`, `step`, `proposal_id`, `final_id`, `executed_id`, `proposal_name`, `final_name`, `decision`, `reason_codes`, `primary_reason`, `overlap_protected`, `policy_version`, `label`) và đúng kiểu dữ liệu.
+- Đủ 14 trường (`timestamp`, `episode_id`, `step`, `proposal_id`, `final_id`, `executed_id`, `proposal_name`, `final_name`, `decision`, `reason_codes`, `primary_reason`, `overlap_protected`, `policy_version`, `label`) và đúng kiểu dữ liệu. Thêm trường `execution_status` (`success` / `failed` / `unknown`), khớp với `executed_id` (success khi và chỉ khi `executed_id` là số). Trường này cần nhóm xác nhận vì thay đổi định dạng log.
 - Giá trị hợp lệ: `decision` thuộc ALLOW/SUBSTITUTE/DENY, mã nằm trong bảng RC-xxx, `policy_version` là hex 12 ký tự.
 - Nhất quán nội dung: ALLOW thì `final_id == proposal_id` và mã `RC-000`; SUBSTITUTE thì đổi action và chỉ dùng `RC-201`/`RC-301`; DENY thì về `no_op` và mã cuối là mã DENY.
 
@@ -252,8 +252,8 @@ Muốn kiểm tra riêng một file log có sẵn: `python -c "from logger.log_s
 | :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
 | `ModuleNotFoundError: shield`      | Chạy lệnh từ thư mục gốc `safe_shield/`, hoặc dùng `python -m pytest`                                                                    |
 | `PolicyError: ...` khi nạp policy  | Đọc thông báo: thường do id trùng, thiếu `duration_s`, hoặc `sub_map` trỏ ra ngoài catalog                                               |
-| Mọi action ra `RC-902`             | Tên `target` trong `action_catalog` chưa có trong `addresses`                                                                            |
-| Action `unblock` luôn `RC-402`     | `RuleLabel.registry_ok` đang là `False` hoặc adapter chưa truyền label                                                                   |
+| Mọi action ra `RC-902`             | Tên `target` trong `action_catalog` chưa có trong `config/topology.json`                                                                            |
+| Action `unblock` luôn `RC-402`     | `RuleLabel.registry_ok` là `False`, hoặc nhãn thiếu slot target trong `would_remove` (không xác minh được)                                                                   |
 | Log có `episode_id` nhảy từ 1 về 0 | File case chỉ khai báo `episode_id` cho vài case đầu (bản cũ mặc định 0). Bản v2.2 đã kế thừa episode; chạy lại và kiểm tra cảnh báo `?` |
 | `overlap_flag_mismatches > 0`      | Log ghi sai cờ `overlap_protected` (ví dụ `isolate_web` bị DENY nhưng cờ `false`). Xem `overlap_flag_mismatch_rows`                      |
 | Quyết định lạ sau khi sửa policy   | Chạy lại `run_unit_tests.py`; so sánh `policy_version` trong log                                                                         |
