@@ -11,6 +11,16 @@ from typing import Callable, Optional
 from .models import RuleLabel
 
 
+def is_managed_comment(comment: Optional[str], tag: str) -> bool:
+    """Rule có thuộc quyền quản lý của agent/hệ thống không.
+
+    `tag` lấy từ `managed_rule_tag` trong policy (một TIỀN TỐ, ví dụ "saferl:").
+    Quy tắc này phải được enforcement dùng khi dựng `RuleLabel.managed`. Shield và checker
+    KHÔNG tự suy managed từ policy; chỉ đọc danh sách do snapshot_label cung cấp.
+    """
+    return bool(tag) and isinstance(comment, str) and comment.startswith(tag)
+
+
 class MockEnforcement:
     def __init__(self, fault: Optional[Callable[[int], int]] = None, label: Optional[RuleLabel] = None):
         self.fault = fault

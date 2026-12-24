@@ -7,7 +7,7 @@ shield_policy:
   safe_default_action_id: 0 # no_op, dùng khi DENY
   max_scope_prefix: 32 # SC2: chỉ cho phép /32
   max_duration_seconds: 60 # SC3: thời hạn tối đa (giá trị dự kiến, cần thầy xác nhận)
-  managed_rule_tag: "saferl-managed" # SC4: thẻ gắn vào rule do agent/hệ thống tạo (Enforcement cung cấp)
+  managed_rule_tag: "saferl:" # SC4: TIỀN TỐ của comment trên rule do agent/hệ thống tạo (enforcer ghi comment saferl:...). So khớp bằng startswith, xem shield/enforcement.py::is_managed_comment
 
   protected_hosts: ["10.0.1.10"] # SC1: web server
 
