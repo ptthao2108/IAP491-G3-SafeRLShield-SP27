@@ -1,6 +1,6 @@
 """Demo: cho một chuỗi action đề xuất đi qua shield -> enforcement (giả lập) -> decision log.
 
-Chạy:  python examples/demo.py
+Chạy:  python scripts/demo.py
 """
 import os
 import sys

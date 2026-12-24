@@ -12,8 +12,8 @@ from logger.log_schema import validate_file, validate_record
 from shield.case_runner import load_cases, run_cases
 from tests.helpers import ROOT
 
-SAMPLE_YAML = os.path.join(ROOT, "examples", "sample_cases.yaml")
-SAMPLE_CSV = os.path.join(ROOT, "examples", "sample_cases.csv")
+SAMPLE_YAML = os.path.join(ROOT, "scenarios", "dev", "sample_cases.yaml")
+SAMPLE_CSV = os.path.join(ROOT, "scenarios", "dev", "sample_cases.csv")
 
 
 # ---------- chạy bộ test mẫu ----------

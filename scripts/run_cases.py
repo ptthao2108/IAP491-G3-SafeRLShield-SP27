@@ -1,7 +1,7 @@
 """Chạy bộ test mẫu qua shield, ghi decision log đúng định dạng và kiểm tra định dạng log.
 
 Cách dùng:
-  python scripts/run_cases.py examples/sample_cases.yaml
+  python scripts/run_cases.py scenarios/dev/sample_cases.yaml
   python scripts/run_cases.py my_cases.csv --out logs/my_run.jsonl --policy config/policy.yaml --metrics
 
 Mã thoát: 0 nếu mọi case khớp kỳ vọng VÀ log đúng định dạng; 1 nếu có lỗi.

@@ -135,6 +135,10 @@ Ghi quyết định và ngày vào cột cuối khi chốt. Nếu quyết địn
 
 Định dạng: `ngày (YYYY-MM-DD) | việc đã làm | file chính | kiểm`.
 
+### minanh
+
+- 2026-12-24 | Làm `docs/merge-guide.md` mục 3 (minanh): commit sửa `managed_rule_tag` thành tiền tố `saferl:` + `is_managed_comment` (a59d71f); gỡ `.pyc` và `logs/` khỏi git; merge `origin/dev`; chuyển `README.md`→`docs/shield.md`, `examples/`→`scenarios/dev/`, `examples/demo.py`→`scripts/demo.py`; sửa 3 đường dẫn trong test và script. Chưa làm: catalog 22 ID, R1–R3 (hạng mục 3). `docs/shield.md` còn lệnh cũ ghi `examples/` | `shield/enforcement.py`, `config/policy.yaml`, `tests/test_run_cases.py`, `scripts/run_cases.py`, `scripts/demo.py`, `docs/shield.md` | `pytest -q`: 121 passed; `run_cases.py scenarios/dev/sample_cases.yaml`: 11/11 khớp, log 0 lỗi
+
 ### thảo
 
 - 2026-12-23 | Thêm `docs/merge-guide.md`: hướng dẫn minanh, minh, mạnh `merge origin/dev` vào nhánh mình, chuyển file theo `structure.md` (trả `README.md` về bản của `dev`; `shield.py` và `ppo_pilot_v4/` của mạnh để tạm ở `sim/legacy_pilot/`), rồi làm tiếp trên nhánh mình, merge vào `dev` sau (minanh trước); kèm danh sách đọc SPEC/review theo người. Chạy thử trên clone tạm (không đụng repo): làm đúng các bước cho cả ba nhánh rồi gộp vào `dev`, 0 conflict; `pytest -q` ở `minanh` sau khi chuyển: 112 passed | `docs/merge-guide.md`, `docs/structure.md`, `docs/progress.md` | chưa chạy `docker compose` hay lab (cần Docker host Linux); các sửa mount trong compose của `minh` ghi trong note là chưa kiểm
