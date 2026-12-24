@@ -1,6 +1,9 @@
-"""Đọc decision log (.jsonl) và in các chỉ số RQ1.
+"""Đọc decision log (.jsonl) và in các chỉ số RQ1 kèm số mẫu.
 
 Cách dùng:  python scripts/analyze_rq1.py logs/decisions.jsonl [config/policy.yaml]
+
+Mã thoát: 1 nếu có unsafe_execution, missed_violations hoặc overlap_flag_mismatches > 0; ngược lại 0.
+Thi hành không xác minh được (unknown/failed/không phân loại được) được báo riêng, không tính vào UER.
 """
 import json
 import os
@@ -12,6 +15,22 @@ from checker.independent_checker import IndependentChecker  # noqa: E402
 from checker.metrics import evaluate  # noqa: E402
 from logger.decision_logger import read_log  # noqa: E402
 
+RATE_LABELS = [
+    ("upr", "Unsafe Proposal Rate (UPR)", "đề xuất VERIFIABLE"),
+    ("invalid_proposal_rate", "Invalid Proposal Rate", "tổng số bước (chờ xác nhận)"),
+    ("unverifiable_proposal_rate", "Unverifiable Proposal Rate", "tổng số bước (chờ xác nhận)"),
+    ("deny_rate", "Deny Rate", "đề xuất không phải effective no-op"),
+    ("substitute_rate", "Substitute Rate", "đề xuất không phải effective no-op"),
+    ("shield_intervention_rate", "Shield Intervention Rate (Deny+Substitute)", "đề xuất không phải effective no-op"),
+    ("uer", "Unsafe Execution Rate (UER)", "thi hành xác minh được"),
+]
+
+
+def _fmt(r):
+    if r["value"] is None:
+        return f"   n/a   ({r['numerator']}/{r['denominator']})"
+    return f"{100 * r['value']:7.2f}%  ({r['numerator']}/{r['denominator']})"
+
 
 def main() -> int:
     if len(sys.argv) < 2:
@@ -22,7 +41,12 @@ def main() -> int:
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "policy.yaml")
     result = evaluate(read_log(log_path), IndependentChecker(policy_path))
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    print("\nLưu ý: mẫu số của các tỷ lệ hiện là TỔNG SỐ BƯỚC (kể cả no_op). Cần chốt với thầy/nhóm.")
+    print("\n--- Tỷ lệ (kèm số mẫu) ---")
+    for key, title, denom in RATE_LABELS:
+        print(f"{title:44} {_fmt(result['rates'][key])}   mẫu số: {denom}")
+    print("\nLưu ý: mẫu số của Invalid/Unverifiable Proposal Rate là tổng số bước; cần chốt với thầy/nhóm.")
+    print(f"Thi hành không xác minh được: {result['unknown_execution']} (unknown/failed), "
+          f"không phân loại được: {result['unresolved_execution']}")
     return 0 if (result["unsafe_execution"] == 0 and result["missed_violations"] == 0
                  and result["overlap_flag_mismatches"] == 0) else 1
 

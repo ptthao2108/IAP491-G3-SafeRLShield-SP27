@@ -28,7 +28,13 @@ class ShieldPipeline:
         if label is None and hasattr(self.enforcement, "snapshot_label"):
             label = self.enforcement.snapshot_label()          # ảnh chụp rule thật từ enforcement
         decision = self.shield.decide(proposal_id, label)
-        executed_id = self.enforcement.apply(decision.final_id)
+        try:
+            executed_id = self.enforcement.apply(decision.final_id)
+        except Exception:                 # enforcement lỗi: không biết action nào đã được áp dụng
+            executed_id, status = None, "failed"
+        else:
+            status = "unknown" if executed_id is None else "success"
         if self.logger is not None:
-            self.logger.log(decision, executed_id=executed_id, episode_id=episode_id, step=step, label=label)
+            self.logger.log(decision, executed_id=executed_id, episode_id=episode_id, step=step,
+                            label=label, execution_status=status)
         return decision, executed_id

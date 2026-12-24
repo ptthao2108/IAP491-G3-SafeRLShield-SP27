@@ -21,6 +21,9 @@ REQUIRED_FIELDS = (
     "overlap_protected", "policy_version", "label",
 )
 DECISIONS = ("ALLOW", "SUBSTITUTE", "DENY")
+# Trạng thái thi hành (trường tùy chọn, bản ghi cũ có thể không có):
+#   success: enforcement trả executed_id (số nguyên); failed: enforcement lỗi; unknown: không biết.
+EXECUTION_STATUSES = ("success", "failed", "unknown")
 DENY_CODES = {c for c, (_, d, _) in REASON_CODES.items() if d == "DENY"}
 SUBSTITUTE_CODES = {c for c, (_, d, _) in REASON_CODES.items() if d == "SUBSTITUTE"}
 
@@ -50,6 +53,12 @@ def validate_record(rec: Mapping[str, Any], safe_default_action_id: Optional[int
         errs.append("final_id phải là số nguyên")
     if rec["executed_id"] is not None and not _is_int(rec["executed_id"]):
         errs.append("executed_id phải là số nguyên hoặc null")
+    es = rec.get("execution_status")
+    if es is not None:
+        if es not in EXECUTION_STATUSES:
+            errs.append(f"execution_status '{es}' không thuộc {EXECUTION_STATUSES}")
+        elif (es == "success") != (rec["executed_id"] is not None):
+            errs.append("execution_status phải là success khi và chỉ khi executed_id là số nguyên")
     for f in ("proposal_name", "final_name"):
         if rec[f] is not None and not isinstance(rec[f], str):
             errs.append(f"{f} phải là chuỗi hoặc null")

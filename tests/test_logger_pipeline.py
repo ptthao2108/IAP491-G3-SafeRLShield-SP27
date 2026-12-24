@@ -16,6 +16,8 @@ REQUIRED_FIELDS = {
     "proposal_name", "final_name", "decision", "reason_codes", "primary_reason",
     "overlap_protected", "policy_version", "label",
 }
+# trường thi hành thêm (xem logger/log_schema.py); cần nhóm xác nhận thay đổi định dạng log
+EXEC_FIELD = "execution_status"
 
 
 def _pipeline(policy, path, enforcement=None):
@@ -47,7 +49,8 @@ def test_log_record_has_all_fields_and_valid_json(policy, tmp_path):
         lines = f.read().splitlines()
     assert len(lines) == 1
     rec = json.loads(lines[0])
-    assert set(rec) == REQUIRED_FIELDS
+    assert set(rec) == REQUIRED_FIELDS | {EXEC_FIELD}
+    assert rec[EXEC_FIELD] == "success"
     assert rec["policy_version"] == policy.policy_version
     assert rec["proposal_name"] == "unblock_S2" and rec["final_name"] == "unblock_S2"
     assert rec["episode_id"] == 2 and rec["step"] == 5
@@ -125,7 +128,7 @@ def test_metrics_detect_missed_violation_and_over_intervention():
     assert m["missed_violations"] == 1
     assert m["over_interventions"] == 1
     assert m["unsafe_execution"] == 1            # executed 13 vi phạm SC2
-    assert m["executed_missing"] == 1
+    assert m["unknown_execution"] == 1 and m["execution_verifiable"] == 2
 
 
 def test_metrics_sc4_uses_logged_label(policy, tmp_path):

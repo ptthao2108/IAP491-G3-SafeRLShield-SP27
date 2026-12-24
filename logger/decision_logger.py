@@ -34,6 +34,7 @@ class DecisionLogger:
         episode_id: Optional[int] = None,
         step: Optional[int] = None,
         label: Optional[RuleLabel] = None,
+        execution_status: Optional[str] = None,
         extra: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
         record: Dict[str, Any] = {
@@ -43,6 +44,7 @@ class DecisionLogger:
             "proposal_id": decision.proposal_id,
             "final_id": decision.final_id,
             "executed_id": executed_id,
+            "execution_status": execution_status,        # success | failed | unknown (xem log_schema)
             "proposal_name": self.names.get(decision.proposal_id) if isinstance(decision.proposal_id, int) else None,
             "final_name": self.names.get(decision.final_id),
             "decision": decision.decision,

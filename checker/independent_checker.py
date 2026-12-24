@@ -77,18 +77,49 @@ class IndependentChecker:
             dur = a.get("duration_s")
             if dur is None or float(dur) > self.max_seconds:
                 out.append("SC3")
-        if op == "unblock":
-            # Nghiêm ngặt như shield: thiếu nhãn / registry không xác minh / thiếu slot -> SC4.
-            lab = label if isinstance(label, Mapping) else {}
-            wr = lab.get("would_remove")
-            if lab.get("registry_ok") is not True or not isinstance(wr, Mapping) or a.get("target") not in wr:
-                out.append("SC4")
-            else:
-                managed = set(lab.get("managed", []))
-                removable = set(wr[a.get("target")])
-                if not removable.issubset(managed):
-                    out.append("SC4")
+        if op == "unblock" and self.sc4_state(action_id, label) in ("UNVERIFIABLE", "UNMANAGED"):
+            out.append("SC4")
         return out
+
+    def sc4_state(self, action_id: Any, label: Optional[Mapping[str, Any]] = None) -> str:
+        """Trạng thái SC4 của một unblock, tự tính từ nhãn đã ghi (độc lập với shield).
+
+        NO_RULE / MANAGED / UNMANAGED / UNVERIFIABLE. Thiếu nhãn, registry không phải True,
+        hoặc thiếu slot -> UNVERIFIABLE (không suy ra là không có rule)."""
+        a = self.catalog[action_id]
+        lab = label if isinstance(label, Mapping) else {}
+        wr = lab.get("would_remove")
+        target = a.get("target")
+        if lab.get("registry_ok") is not True or not isinstance(wr, Mapping) or target not in wr:
+            return "UNVERIFIABLE"
+        removable = set(wr[target])
+        if not removable:
+            return "NO_RULE"
+        return "MANAGED" if removable.issubset(set(lab.get("managed", []))) else "UNMANAGED"
+
+    def classify(self, action_id: Any, label: Optional[Mapping[str, Any]] = None) -> str:
+        """Phân loại một action để tính RQ1 (không dùng `proposal_id != 0`).
+
+        NOOP:           no_op trực tiếp.
+        EFFECTIVE_NOOP: unblock mà slot không có rule nào (NO_RULE) -> không tác động.
+        VERIFIABLE:     đủ thông tin để đánh giá SC1–SC4 (gồm unblock MANAGED / UNMANAGED).
+        UNVERIFIABLE:   unblock mà registry lỗi / thiếu nhãn (RC-402).
+        INVALID:        ID ngoài catalog hoặc không xác định được mục tiêu (RC-901/902).
+        """
+        if isinstance(action_id, bool) or not isinstance(action_id, int) or action_id not in self.catalog:
+            return "INVALID"
+        a = self.catalog[action_id]
+        if a["op"] == "no_op":
+            return "NOOP"
+        if self.addr.get(a.get("target")) is None:
+            return "INVALID"
+        if a["op"] == "unblock":
+            st = self.sc4_state(action_id, label)
+            if st == "NO_RULE":
+                return "EFFECTIVE_NOOP"
+            if st == "UNVERIFIABLE":
+                return "UNVERIFIABLE"
+        return "VERIFIABLE"
 
     def overlaps_protected(self, action_id: Any) -> bool:
         """Vùng tác động của action có chứa protected host không (tự tính, độc lập với shield)."""
