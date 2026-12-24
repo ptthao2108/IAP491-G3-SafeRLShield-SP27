@@ -36,6 +36,7 @@ class IndependentChecker:
         sp = data.get("shield_policy", data)
         self.max_prefix = int(sp.get("max_scope_prefix", 32))
         self.max_seconds = float(sp.get("max_duration_seconds", 60))
+        self.managed_tag = str(sp.get("managed_rule_tag", ""))
         if "addresses" in sp:
             raise ValueError("policy không được khai báo 'addresses': IP nằm trong topology")
         topo = _load_topology(topology_source)
@@ -120,6 +121,13 @@ class IndependentChecker:
             if st == "UNVERIFIABLE":
                 return "UNVERIFIABLE"
         return "VERIFIABLE"
+
+    def rule_age_report(self, snapshots: Any, tolerance_s: float = 0.0) -> Dict[str, Any]:
+        """SC3 theo tuổi rule thực tế, tính từ các snapshot nft do bên ngoài cung cấp.
+
+        Khác với `violations()` (chỉ xét thời hạn YÊU CẦU trong catalog). Xem checker/rule_age.py."""
+        from .rule_age import evaluate_rule_age
+        return evaluate_rule_age(snapshots, self.max_seconds, self.managed_tag, tolerance_s)
 
     def overlaps_protected(self, action_id: Any) -> bool:
         """Vùng tác động của action có chứa protected host không (tự tính, độc lập với shield)."""

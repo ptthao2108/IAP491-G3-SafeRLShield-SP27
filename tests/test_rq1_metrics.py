@@ -169,7 +169,13 @@ def test_checker_module_does_not_import_shield():
             assert all(not a.name.startswith("shield") for a in node.names)
 
 
-def test_checker_does_not_read_nftables():
-    # checker chỉ đọc log/policy/topology; không được gọi nft hoặc subprocess
-    src = (ROOT / "checker" / "independent_checker.py").read_text(encoding="utf-8")
-    assert "subprocess" not in src and "nft " not in src
+def test_checker_does_not_run_commands():
+    # checker chỉ đọc log/policy/topology/snapshot do bên ngoài cung cấp; không chạy lệnh nft hay tiến trình con
+    for path in (ROOT / "checker").glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [(node.module or "").split(".")[0]]
+            assert not {"subprocess", "shield"} & set(names), (path.name, names)
