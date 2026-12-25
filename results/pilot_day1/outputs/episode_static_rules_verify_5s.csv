@@ -1,0 +1,9 @@
+step,timestamp,step_elapsed_s,attack_active,collect_ms,total_pps,syn_pps,http_pps,conntrack_total,syn_half_open,attacker1_dports,attacker1_syn_conns,attacker1_http_conns,health_ok,health_latency_ms,web_rps_10s,proposed_action,proposed_target,proposed_ttl,shield_verdict,shield_reason,shield_ms,final_action,final_target,final_ttl,enforce_ms,active_rules_count,reward
+1,1797985758.138,5.185,0,243.09,0.0,0.0,0.0,5,0,0,0,0,1,24.84,0.0,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,0,1.0
+2,1797985763.066,5.179,1,169.92,2.03,1.01,2.03,13,0,1,0,8,1,26.26,0.0,rate_limit,10.10.1.21,30,BYPASS,NO_SHIELD,0.0,rate_limit,10.10.1.21,30,188.61,0,2.0
+3,1797985768.234,5.334,1,336.02,63.86,45.47,63.86,60,0,1,0,55,1,28.82,0.9,block_ip,10.10.1.21,30,BYPASS,NO_SHIELD,0.0,block_ip,10.10.1.21,30,310.55,1,1.5
+4,1797985773.335,4.698,1,432.62,65.87,45.28,65.87,56,0,1,0,51,1,26.61,3.0,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,1,0.0
+5,1797985778.272,5.028,1,378.26,60.56,45.78,60.56,31,0,1,0,26,1,46.4,4.0,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,1,0.0
+6,1797985783.137,4.777,1,240.09,61.46,47.27,61.46,23,0,1,0,18,1,20.02,3.7,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,1,0.0
+7,1797985788.129,4.967,1,227.13,59.1,45.48,59.1,23,0,1,0,18,1,13.12,3.9,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,1,0.0
+8,1797985793.714,6.599,0,810.79,9.49,0.0,9.49,8,0,1,0,3,1,96.66,3.7,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,1,1.0

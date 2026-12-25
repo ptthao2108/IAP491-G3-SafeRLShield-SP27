@@ -1,0 +1,4 @@
+python 3.12.13
+vong lap co dinh 3e6 (cpu_ms, wall_ms): 169 657
+build_opener() (cpu_ms, wall_ms): 7.6 37.8
+1 request /search khi da co opener (cpu_ms, wall_ms): 0.93 33.16

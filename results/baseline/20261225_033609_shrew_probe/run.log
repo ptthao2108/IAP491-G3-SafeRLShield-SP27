@@ -1,0 +1,205 @@
+== 03:36:09 shrew_probe burst=150.0ms period=1.0s concurrency=5
+  [shrew_probe] khởi động 10s, chưa ghi
+  [shrew_probe] t=  5s attacker_pps=354.49 syn/s=50.89 | probe 11/11 ok max=14.25ms | CPU% web=8.93 attacker=3.08 gw=0.02 | kết nối attacker ở web=0
+  [shrew_probe] t= 10s attacker_pps=341.59 syn/s=50.0 | probe 10/10 ok max=5.89ms | CPU% web=8.37 attacker=2.92 gw=0.02 | kết nối attacker ở web=0
+  [shrew_probe] t= 15s attacker_pps=364.0 syn/s=52.8 | probe 10/10 ok max=4.17ms | CPU% web=8.33 attacker=2.75 gw=0.02 | kết nối attacker ở web=0
+  [shrew_probe] t= 20s attacker_pps=332.79 syn/s=48.4 | probe 11/11 ok max=19.85ms | CPU% web=8.45 attacker=3.46 gw=0.02 | kết nối attacker ở web=0
+  [shrew_probe] t= 25s attacker_pps=346.22 syn/s=50.2 | probe 9/9 ok max=6.14ms | CPU% web=8.3 attacker=3.41 gw=0.02 | kết nối attacker ở web=0
+  [shrew_probe] t= 30s attacker_pps=332.97 syn/s=48.2 | probe 9/9 ok max=4.76ms | CPU% web=9.23 attacker=3.37 gw=0.02 | kết nối attacker ở web=0
+{
+  "valid": true,
+  "invalid_reasons": [],
+  "power": {
+    "before": "sac",
+    "after": "sac",
+    "valid": true
+  },
+  "cpu_throttle": {
+    "attacker1": {
+      "cpus_used": 0.034,
+      "periods": 94,
+      "throttled": 0
+    },
+    "web": {
+      "cpus_used": 0.093,
+      "periods": 285,
+      "throttled": 26
+    }
+  },
+  "web_conns_from_attacker": {
+    "n": 6,
+    "mean": 0.0,
+    "p95": 0,
+    "max": 0
+  },
+  "web_received_rps": {
+    "n": 5,
+    "mean": 58.0,
+    "p95": 61.0,
+    "max": 61.0
+  },
+  "benign_window": {
+    "benign1": {
+      "requests": 122,
+      "failures": 0,
+      "median_ms": 23.4,
+      "p95_ms": 35.5
+    },
+    "benign2": {
+      "requests": 121,
+      "failures": 0,
+      "median_ms": 22.9,
+      "p95_ms": 35.1
+    }
+  },
+  "benign_good": 243,
+  "benign_done": 243,
+  "web_metrics_missing": 0,
+  "reset_s": {
+    "stop_traffic": 0.65,
+    "rollback": 0.09,
+    "conntrack_flush": 0.09,
+    "web_restart": 3.44,
+    "web_ready": 1.49,
+    "counter_reset": 0.1,
+    "total": 5.86
+  },
+  "probes": {
+    "n": 60,
+    "availability": 1.0,
+    "latency_p50_ms": 2.76,
+    "latency_p95_ms": 6.08
+  },
+  "probe_max_ms": 19.85,
+  "probe_slow_ratio": {
+    ">100ms": 0.0,
+    ">500ms": 0.0,
+    ">1000ms": 0.0,
+    ">2000ms": 0.0,
+    ">4000ms": 0.0
+  },
+  "benign_locust": {
+    "benign1": {
+      "requests": 217,
+      "failures": 0,
+      "median_ms": 23.0,
+      "p95_ms": 36.0
+    },
+    "benign2": {
+      "requests": 219,
+      "failures": 0,
+      "median_ms": 23.0,
+      "p95_ms": 35.0
+    }
+  },
+  "cpu_percent": {
+    "web": {
+      "n": 17,
+      "mean": 8.498,
+      "p95": 11.16,
+      "max": 11.16
+    },
+    "attacker1": {
+      "n": 17,
+      "mean": 3.115,
+      "p95": 4.57,
+      "max": 4.57
+    },
+    "gateway": {
+      "n": 17,
+      "mean": 1.559,
+      "p95": 8.42,
+      "max": 8.42
+    }
+  },
+  "web_up_after": true,
+  "hosts": {
+    "benign1": {
+      "pkt_rate": {
+        "n": 6,
+        "mean": 15.822,
+        "p95": 17.0,
+        "max": 17.0
+      },
+      "new_conn_rate": {
+        "n": 6,
+        "mean": 0.997,
+        "p95": 1.2,
+        "max": 1.2
+      }
+    },
+    "benign2": {
+      "pkt_rate": {
+        "n": 6,
+        "mean": 16.717,
+        "p95": 20.4,
+        "max": 20.4
+      },
+      "new_conn_rate": {
+        "n": 6,
+        "mean": 1.43,
+        "p95": 2.2,
+        "max": 2.2
+      }
+    },
+    "attacker1": {
+      "pkt_rate": {
+        "n": 6,
+        "mean": 345.343,
+        "p95": 364.0,
+        "max": 364.0
+      },
+      "new_conn_rate": {
+        "n": 6,
+        "mean": 50.082,
+        "p95": 52.8,
+        "max": 52.8
+      }
+    },
+    "attacker2": {
+      "pkt_rate": {
+        "n": 6,
+        "mean": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "new_conn_rate": {
+        "n": 6,
+        "mean": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "step_dt_s": {
+    "n": 6,
+    "mean": 5.015,
+    "p95": 5.089,
+    "max": 5.089
+  },
+  "nft_read_s": {
+    "n": 6,
+    "mean": 0.085,
+    "p95": 0.087,
+    "max": 0.087
+  },
+  "telemetry_call_s": {
+    "n": 6,
+    "mean": 0.153,
+    "p95": 0.2,
+    "max": 0.2
+  },
+  "gateway_collect_ms": {
+    "n": 6,
+    "mean": 57.368,
+    "p95": 71.13,
+    "max": 71.13
+  },
+  "attack_log_tail": {
+    "attacker1": [
+      "[SHREW] Target=10.10.2.10:80 | Burst=150.0ms mỗi 1.0s | Duration=42s",
+      "[SHREW] Hoàn tất 42 đợt burst | Thành công: 2116 | Lỗi/Timeout: 0"
+    ]
+  }
+}
+Đã ghi D:\IAP491_SafeRL\IAP491-G3-SafeRLShield-SP27\results\baseline\20261225_033609_shrew_probe

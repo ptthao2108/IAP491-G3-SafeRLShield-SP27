@@ -1,0 +1,212 @@
+{
+  "args": {
+    "phases": "benign",
+    "window": 30,
+    "warmup": 10,
+    "attack_warmup": 20,
+    "repeats": 1,
+    "web_cpus": null,
+    "attacker_cpus": null,
+    "dt": 5.0,
+    "users": 5,
+    "syn_rate": 0,
+    "http_concurrency": 25,
+    "ports": "1-1000",
+    "reset_repeats": 5
+  },
+  "host": "Windows-11-10.0.26300-SP0",
+  "git_head": "c1b30d136aced88e0cf4a3901935d7918a6a0c79",
+  "cpus": {
+    "gateway": 0.4,
+    "web": 0.35,
+    "attacker1": 1.0,
+    "benign1": 0.25,
+    "prober": 0.25
+  },
+  "benign": {
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.001,
+        "periods": 2,
+        "throttled": 0
+      },
+      "web": {
+        "cpus_used": 0.027,
+        "periods": 290,
+        "throttled": 1
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "web_completed_rps": {
+      "n": 5,
+      "mean": 7.84,
+      "p95": 8.0,
+      "max": 8.0
+    },
+    "benign_window": {
+      "benign1": {
+        "requests": 114,
+        "failures": 0,
+        "median_ms": 22.8,
+        "p95_ms": 34.3
+      },
+      "benign2": {
+        "requests": 123,
+        "failures": 0,
+        "median_ms": 22.8,
+        "p95_ms": 33.3
+      }
+    },
+    "benign_good": 237,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "rollback": 0.12,
+      "conntrack_flush": 0.11,
+      "web_restart": 3.61,
+      "web_ready": 1.38,
+      "counter_reset": 0.1,
+      "total": 5.31
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 2.21,
+      "latency_p95_ms": 4.44
+    },
+    "probe_max_ms": 92.14,
+    "probe_slow_ratio": {
+      ">100ms": 0.0,
+      ">500ms": 0.0,
+      ">1000ms": 0.0,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {
+      "benign1": {
+        "requests": 251,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 34.0
+      },
+      "benign2": {
+        "requests": 259,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 33.0
+      }
+    },
+    "cpu_percent": {
+      "web": {
+        "n": 16,
+        "mean": 2.601,
+        "p95": 5.67,
+        "max": 5.67
+      },
+      "attacker1": {
+        "n": 16,
+        "mean": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "gateway": {
+        "n": 16,
+        "mean": 1.603,
+        "p95": 8.29,
+        "max": 8.29
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 11.8,
+          "p95": 14.2,
+          "max": 14.2
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 12.7,
+          "p95": 14.8,
+          "max": 14.8
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.0,
+      "p95": 5.001,
+      "max": 5.001
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.11,
+      "p95": 0.138,
+      "max": 0.138
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 0.138,
+      "p95": 0.206,
+      "max": 0.206
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 28.9,
+      "p95": 73.81,
+      "max": 73.81
+    }
+  }
+}

@@ -1,0 +1,5 @@
+nguon(1=pin,2=sac)=2
+atk=0.25 r1 | web xong 263 req/s | ket noi attacker dang mo o web: 48/100 | latency /search median 34ms | attacker dung 0.25 CPU, bi bop 206/206 chu ky 100ms | uoc luong cho = ket_noi/toc_do = 184ms
+atk=1.0 r1 | web xong 297 req/s | ket noi attacker dang mo o web: 98/100 | latency /search median 314ms | attacker dung 0.27 CPU, bi bop 0/268 chu ky 100ms | uoc luong cho = ket_noi/toc_do = 330ms
+atk=0.25 r2 | web xong 256 req/s | ket noi attacker dang mo o web: 42/100 | latency /search median 46ms | attacker dung 0.25 CPU, bi bop 213/213 chu ky 100ms | uoc luong cho = ket_noi/toc_do = 163ms
+atk=1.0 r2 | web xong 293 req/s | ket noi attacker dang mo o web: 98/100 | latency /search median 304ms | attacker dung 0.26 CPU, bi bop 0/265 chu ky 100ms | uoc luong cho = ket_noi/toc_do = 332ms

@@ -1,0 +1,186 @@
+{
+  "args": {
+    "phases": "check,reset",
+    "window": 30,
+    "warmup": 10,
+    "attack_warmup": 20,
+    "repeats": 1,
+    "web_cpus": null,
+    "attacker_cpus": null,
+    "dt": 5.0,
+    "users": 5,
+    "syn_rate": 50,
+    "http_concurrency": "200",
+    "ports": "1-1000",
+    "reset_repeats": 5
+  },
+  "host": "Windows-11-10.0.26300-SP0",
+  "git_head": "c1b30d136aced88e0cf4a3901935d7918a6a0c79",
+  "git_dirty": [
+    "A  Dockerfile.benign",
+    "A  Dockerfile.gateway",
+    "AM Dockerfile.node",
+    "A  Dockerfile.web",
+    "R  checker/.gitkeep -> checker/__init__.py",
+    "A  checker/nft_reader.py",
+    "AM checker/ruleset_check.py",
+    "D  config/.gitkeep",
+    "AM config/experiment.yaml",
+    "A  docker-compose.desktop.yml",
+    "AM docker-compose.yml",
+    "MM docs/SPEC.md",
+    "AM docs/checker.md",
+    "AM docs/de-xuat-minh.md",
+    "A  docs/do-nen.md",
+    " M docs/merge-guide.md",
+    "MM docs/progress.md",
+    " M docs/structure.md",
+    "D  gateway/.gitkeep",
+    "A  gateway/enforcer.py",
+    "A  gateway/server.py",
+    "AM gateway/telemetry.py",
+    "D  lab/.gitkeep",
+    "A  lab/gateway_client.py",
+    "AM lab/runner.py",
+    "D  policies/.gitkeep",
+    "A  policies/policies.py",
+    "A  run_baseline.sh",
+    "D  scripts/.gitkeep",
+    "AM scripts/baseline.py",
+    "A  scripts/diag_http.py",
+    "A  scripts/run_minipilot.py",
+    "A  scripts/verify_telemetry_and_rollback.py",
+    "D  tests/.gitkeep",
+    "A  tests/fixtures/ruleset_enforcer_style.json",
+    "A  tests/fixtures/ruleset_lab_no_defense.json",
+    "A  tests/test_baseline.py",
+    "AM tests/test_ruleset_check.py",
+    "D  traffic/.gitkeep",
+    "AM traffic/attack_runner.py",
+    "AM traffic/locustfile.py",
+    "A  web_app/app.py",
+    "?? docs/Task.md",
+    "?? docs/paper.md",
+    "?? docs/pipeline.md",
+    "?? tests/test_attack_runner.py",
+    "?? tests/test_baseline_run.py",
+    "?? tests/test_locustfile.py",
+    "?? tests/test_runner.py",
+    "?? tests/test_telemetry.py"
+  ],
+  "git_diff_sha256": "cf78fd19250b201771d78a68e8e8b4e2ea495df3659b11e8253e50deb023a160",
+  "config": {
+    "probe_interval_s": 0.5,
+    "probe_success_timeout_ms": 4000,
+    "benign_slow_threshold_ms": 4000,
+    "benign_requests_per_conn": 4,
+    "lab": {
+      "web_ip": "10.10.2.10",
+      "hosts": {
+        "benign1": "10.10.1.11",
+        "benign2": "10.10.1.12",
+        "attacker1": "10.10.1.21",
+        "attacker2": "10.10.1.22"
+      }
+    }
+  },
+  "cpus": {
+    "gateway": 0.4,
+    "web": 0.35,
+    "attacker1": 1.0,
+    "benign1": 0.25,
+    "prober": 1.0
+  },
+  "check": {
+    "docker_server": {
+      "ok": true,
+      "output": "29.8.0 linux amd64"
+    },
+    "nft_version": {
+      "ok": true,
+      "output": "nftables v1.0.9 (Old Doc Yak #3)"
+    },
+    "ip_forward": {
+      "ok": true,
+      "output": "1"
+    },
+    "cap_add": {
+      "ok": true,
+      "output": "[CAP_NET_ADMIN CAP_NET_RAW]"
+    },
+    "web_listen": {
+      "ok": true,
+      "output": [
+        80,
+        36197
+      ]
+    },
+    "prober_route": {
+      "ok": true,
+      "output": "10.10.2.10 via 10.10.1.1 dev eth0 src 10.10.1.30 uid 0 \n    cache"
+    },
+    "nft_check_rate_limit": {
+      "ok": true,
+      "output": ""
+    },
+    "nft_check_set_24": {
+      "ok": true,
+      "output": ""
+    }
+  },
+  "reset": {
+    "runs": [
+      {
+        "stop_traffic": 0.57,
+        "rollback": 0.09,
+        "conntrack_flush": 0.1,
+        "web_restart": 3.55,
+        "web_ready": 1.55,
+        "counter_reset": 0.1,
+        "total": 5.95
+      },
+      {
+        "stop_traffic": 0.5,
+        "rollback": 0.09,
+        "conntrack_flush": 0.09,
+        "web_restart": 3.46,
+        "web_ready": 0.82,
+        "counter_reset": 0.09,
+        "total": 5.05
+      },
+      {
+        "stop_traffic": 0.44,
+        "rollback": 0.09,
+        "conntrack_flush": 0.08,
+        "web_restart": 3.46,
+        "web_ready": 0.87,
+        "counter_reset": 0.1,
+        "total": 5.04
+      },
+      {
+        "stop_traffic": 0.51,
+        "rollback": 0.09,
+        "conntrack_flush": 0.09,
+        "web_restart": 3.46,
+        "web_ready": 1.49,
+        "counter_reset": 0.08,
+        "total": 5.72
+      },
+      {
+        "stop_traffic": 0.49,
+        "rollback": 0.08,
+        "conntrack_flush": 0.1,
+        "web_restart": 3.41,
+        "web_ready": 0.89,
+        "counter_reset": 0.09,
+        "total": 5.06
+      }
+    ],
+    "total_s": {
+      "n": 5,
+      "mean": 5.364,
+      "p95": 5.95,
+      "max": 5.95
+    }
+  }
+}

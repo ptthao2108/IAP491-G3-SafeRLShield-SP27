@@ -1,0 +1,752 @@
+{
+ "phase": "syn_flood",
+ "reset": {
+  "rollback": 0.08,
+  "conntrack_flush": 0.09,
+  "web_restart": 3.5,
+  "web_ready": 1.14,
+  "counter_reset": 0.09,
+  "total": 4.91
+ },
+ "samples": [
+  {
+   "step": 1,
+   "web_conns_from_attacker": 0,
+   "dt_s": 5.0,
+   "nft_read_s": 0.086,
+   "telemetry_call_s": 0.629,
+   "gateway_collect_ms": 534.8,
+   "web_total_requests": 284,
+   "conntrack_total": 13396,
+   "counters": {
+    "total_cnt": 77163,
+    "syn_cnt": 38127,
+    "http_cnt": 77163,
+    "ip_11_tot": 447,
+    "ip_11_syn": 5,
+    "ip_11_http": 447,
+    "ip_11_scan": 0,
+    "ip_12_tot": 441,
+    "ip_12_syn": 5,
+    "ip_12_http": 441,
+    "ip_12_scan": 0,
+    "ip_21_tot": 76214,
+    "ip_21_syn": 38107,
+    "ip_21_http": 76214,
+    "ip_21_scan": 0,
+    "ip_22_tot": 0,
+    "ip_22_syn": 0,
+    "ip_22_http": 0,
+    "ip_22_scan": 0
+   },
+   "pps": {
+    "total_cnt": 3077.72,
+    "syn_cnt": 1522.26,
+    "http_cnt": 3077.72,
+    "ip_11_tot": 13.2,
+    "ip_11_syn": 0.0,
+    "ip_11_http": 13.2,
+    "ip_11_scan": 0.0,
+    "ip_12_tot": 11.8,
+    "ip_12_syn": 0.0,
+    "ip_12_http": 11.8,
+    "ip_12_scan": 0.0,
+    "ip_21_tot": 3040.52,
+    "ip_21_syn": 1520.26,
+    "ip_21_http": 3040.52,
+    "ip_21_scan": 0.0,
+    "ip_22_tot": 0.0,
+    "ip_22_syn": 0.0,
+    "ip_22_http": 0.0,
+    "ip_22_scan": 0.0
+   }
+  },
+  {
+   "step": 2,
+   "web_conns_from_attacker": 0,
+   "dt_s": 5.0,
+   "nft_read_s": 0.086,
+   "telemetry_call_s": 0.614,
+   "gateway_collect_ms": 526.51,
+   "web_total_requests": 320,
+   "conntrack_total": 13642,
+   "counters": {
+    "total_cnt": 92903,
+    "syn_cnt": 45919,
+    "http_cnt": 92903,
+    "ip_11_tot": 502,
+    "ip_11_syn": 5,
+    "ip_11_http": 502,
+    "ip_11_scan": 0,
+    "ip_12_tot": 502,
+    "ip_12_syn": 5,
+    "ip_12_http": 502,
+    "ip_12_scan": 0,
+    "ip_21_tot": 91778,
+    "ip_21_syn": 45889,
+    "ip_21_http": 91778,
+    "ip_21_scan": 0,
+    "ip_22_tot": 0,
+    "ip_22_syn": 0,
+    "ip_22_http": 0,
+    "ip_22_scan": 0
+   },
+   "pps": {
+    "total_cnt": 3148.09,
+    "syn_cnt": 1558.44,
+    "http_cnt": 3148.09,
+    "ip_11_tot": 11.0,
+    "ip_11_syn": 0.0,
+    "ip_11_http": 11.0,
+    "ip_11_scan": 0.0,
+    "ip_12_tot": 12.2,
+    "ip_12_syn": 0.0,
+    "ip_12_http": 12.2,
+    "ip_12_scan": 0.0,
+    "ip_21_tot": 3112.88,
+    "ip_21_syn": 1556.44,
+    "ip_21_http": 3112.88,
+    "ip_21_scan": 0.0,
+    "ip_22_tot": 0.0,
+    "ip_22_syn": 0.0,
+    "ip_22_http": 0.0,
+    "ip_22_scan": 0.0
+   }
+  },
+  {
+   "step": 3,
+   "web_conns_from_attacker": 0,
+   "dt_s": 5.0,
+   "nft_read_s": 0.087,
+   "telemetry_call_s": 0.624,
+   "gateway_collect_ms": 533.91,
+   "web_total_requests": 359,
+   "conntrack_total": 13702,
+   "counters": {
+    "total_cnt": 108152,
+    "syn_cnt": 53466,
+    "http_cnt": 108152,
+    "ip_11_tot": 563,
+    "ip_11_syn": 5,
+    "ip_11_http": 563,
+    "ip_11_scan": 0,
+    "ip_12_tot": 555,
+    "ip_12_syn": 5,
+    "ip_12_http": 555,
+    "ip_12_scan": 0,
+    "ip_21_tot": 106852,
+    "ip_21_syn": 53426,
+    "ip_21_http": 106852,
+    "ip_21_scan": 0,
+    "ip_22_tot": 0,
+    "ip_22_syn": 0,
+    "ip_22_http": 0,
+    "ip_22_scan": 0
+   },
+   "pps": {
+    "total_cnt": 3049.75,
+    "syn_cnt": 1509.38,
+    "http_cnt": 3049.75,
+    "ip_11_tot": 12.2,
+    "ip_11_syn": 0.0,
+    "ip_11_http": 12.2,
+    "ip_11_scan": 0.0,
+    "ip_12_tot": 10.6,
+    "ip_12_syn": 0.0,
+    "ip_12_http": 10.6,
+    "ip_12_scan": 0.0,
+    "ip_21_tot": 3014.75,
+    "ip_21_syn": 1507.38,
+    "ip_21_http": 3014.75,
+    "ip_21_scan": 0.0,
+    "ip_22_tot": 0.0,
+    "ip_22_syn": 0.0,
+    "ip_22_http": 0.0,
+    "ip_22_scan": 0.0
+   }
+  },
+  {
+   "step": 4,
+   "web_conns_from_attacker": 0,
+   "dt_s": 5.0,
+   "nft_read_s": 0.083,
+   "telemetry_call_s": 0.615,
+   "gateway_collect_ms": 527.0,
+   "web_total_requests": 398,
+   "conntrack_total": 13555,
+   "counters": {
+    "total_cnt": 123533,
+    "syn_cnt": 61075,
+    "http_cnt": 123533,
+    "ip_11_tot": 621,
+    "ip_11_syn": 5,
+    "ip_11_http": 621,
+    "ip_11_scan": 0,
+    "ip_12_tot": 619,
+    "ip_12_syn": 5,
+    "ip_12_http": 619,
+    "ip_12_scan": 0,
+    "ip_21_tot": 122050,
+    "ip_21_syn": 61025,
+    "ip_21_http": 122050,
+    "ip_21_scan": 0,
+    "ip_22_tot": 0,
+    "ip_22_syn": 0,
+    "ip_22_http": 0,
+    "ip_22_scan": 0
+   },
+   "pps": {
+    "total_cnt": 3076.15,
+    "syn_cnt": 1521.77,
+    "http_cnt": 3076.15,
+    "ip_11_tot": 11.6,
+    "ip_11_syn": 0.0,
+    "ip_11_http": 11.6,
+    "ip_11_scan": 0.0,
+    "ip_12_tot": 12.8,
+    "ip_12_syn": 0.0,
+    "ip_12_http": 12.8,
+    "ip_12_scan": 0.0,
+    "ip_21_tot": 3039.55,
+    "ip_21_syn": 1519.77,
+    "ip_21_http": 3039.55,
+    "ip_21_scan": 0.0,
+    "ip_22_tot": 0.0,
+    "ip_22_syn": 0.0,
+    "ip_22_http": 0.0,
+    "ip_22_scan": 0.0
+   }
+  },
+  {
+   "step": 5,
+   "web_conns_from_attacker": 0,
+   "dt_s": 5.0,
+   "nft_read_s": 0.083,
+   "telemetry_call_s": 0.618,
+   "gateway_collect_ms": 529.47,
+   "web_total_requests": 441,
+   "conntrack_total": 13533,
+   "counters": {
+    "total_cnt": 138766,
+    "syn_cnt": 68609,
+    "http_cnt": 138766,
+    "ip_11_tot": 685,
+    "ip_11_syn": 5,
+    "ip_11_http": 685,
+    "ip_11_scan": 0,
+    "ip_12_tot": 678,
+    "ip_12_syn": 5,
+    "ip_12_http": 678,
+    "ip_12_scan": 0,
+    "ip_21_tot": 137098,
+    "ip_21_syn": 68549,
+    "ip_21_http": 137098,
+    "ip_21_scan": 0,
+    "ip_22_tot": 0,
+    "ip_22_syn": 0,
+    "ip_22_http": 0,
+    "ip_22_scan": 0
+   },
+   "pps": {
+    "total_cnt": 3046.55,
+    "syn_cnt": 1506.78,
+    "http_cnt": 3046.55,
+    "ip_11_tot": 12.8,
+    "ip_11_syn": 0.0,
+    "ip_11_http": 12.8,
+    "ip_11_scan": 0.0,
+    "ip_12_tot": 11.8,
+    "ip_12_syn": 0.0,
+    "ip_12_http": 11.8,
+    "ip_12_scan": 0.0,
+    "ip_21_tot": 3009.55,
+    "ip_21_syn": 1504.78,
+    "ip_21_http": 3009.55,
+    "ip_21_scan": 0.0,
+    "ip_22_tot": 0.0,
+    "ip_22_syn": 0.0,
+    "ip_22_http": 0.0,
+    "ip_22_scan": 0.0
+   }
+  },
+  {
+   "step": 6,
+   "web_conns_from_attacker": 0,
+   "dt_s": 5.0,
+   "nft_read_s": 0.084,
+   "telemetry_call_s": 0.616,
+   "gateway_collect_ms": 521.39,
+   "web_total_requests": 478,
+   "conntrack_total": 13553,
+   "counters": {
+    "total_cnt": 154173,
+    "syn_cnt": 76229,
+    "http_cnt": 154173,
+    "ip_11_tot": 744,
+    "ip_11_syn": 5,
+    "ip_11_http": 744,
+    "ip_11_scan": 0,
+    "ip_12_tot": 742,
+    "ip_12_syn": 5,
+    "ip_12_http": 742,
+    "ip_12_scan": 0,
+    "ip_21_tot": 152318,
+    "ip_21_syn": 76159,
+    "ip_21_http": 152318,
+    "ip_21_scan": 0,
+    "ip_22_tot": 0,
+    "ip_22_syn": 0,
+    "ip_22_http": 0,
+    "ip_22_scan": 0
+   },
+   "pps": {
+    "total_cnt": 3081.42,
+    "syn_cnt": 1524.01,
+    "http_cnt": 3081.42,
+    "ip_11_tot": 11.8,
+    "ip_11_syn": 0.0,
+    "ip_11_http": 11.8,
+    "ip_11_scan": 0.0,
+    "ip_12_tot": 12.8,
+    "ip_12_syn": 0.0,
+    "ip_12_http": 12.8,
+    "ip_12_scan": 0.0,
+    "ip_21_tot": 3044.02,
+    "ip_21_syn": 1522.01,
+    "ip_21_http": 3044.02,
+    "ip_21_scan": 0.0,
+    "ip_22_tot": 0.0,
+    "ip_22_syn": 0.0,
+    "ip_22_http": 0.0,
+    "ip_22_scan": 0.0
+   }
+  }
+ ],
+ "probes": [
+  {
+   "t": 1798109955.331,
+   "ok": true,
+   "ms": 88.39
+  },
+  {
+   "t": 1798109955.832,
+   "ok": true,
+   "ms": 1.87
+  },
+  {
+   "t": 1798109956.332,
+   "ok": true,
+   "ms": 1.73
+  },
+  {
+   "t": 1798109956.833,
+   "ok": true,
+   "ms": 1.56
+  },
+  {
+   "t": 1798109957.334,
+   "ok": true,
+   "ms": 1.64
+  },
+  {
+   "t": 1798109957.835,
+   "ok": true,
+   "ms": 1.82
+  },
+  {
+   "t": 1798109958.335,
+   "ok": true,
+   "ms": 1.82
+  },
+  {
+   "t": 1798109958.836,
+   "ok": true,
+   "ms": 1.67
+  },
+  {
+   "t": 1798109959.337,
+   "ok": true,
+   "ms": 1.59
+  },
+  {
+   "t": 1798109959.837,
+   "ok": true,
+   "ms": 2.07
+  },
+  {
+   "t": 1798109960.338,
+   "ok": true,
+   "ms": 1.78
+  },
+  {
+   "t": 1798109960.839,
+   "ok": true,
+   "ms": 1.94
+  },
+  {
+   "t": 1798109961.339,
+   "ok": true,
+   "ms": 1.63
+  },
+  {
+   "t": 1798109961.84,
+   "ok": true,
+   "ms": 1.69
+  },
+  {
+   "t": 1798109962.34,
+   "ok": true,
+   "ms": 1.57
+  },
+  {
+   "t": 1798109962.841,
+   "ok": true,
+   "ms": 1.71
+  },
+  {
+   "t": 1798109963.342,
+   "ok": true,
+   "ms": 1.87
+  },
+  {
+   "t": 1798109963.843,
+   "ok": true,
+   "ms": 2.1
+  },
+  {
+   "t": 1798109964.343,
+   "ok": true,
+   "ms": 1.83
+  },
+  {
+   "t": 1798109964.844,
+   "ok": true,
+   "ms": 2.06
+  },
+  {
+   "t": 1798109965.345,
+   "ok": true,
+   "ms": 2.01
+  },
+  {
+   "t": 1798109965.845,
+   "ok": true,
+   "ms": 2.05
+  },
+  {
+   "t": 1798109966.346,
+   "ok": true,
+   "ms": 1.62
+  },
+  {
+   "t": 1798109966.847,
+   "ok": true,
+   "ms": 1.77
+  },
+  {
+   "t": 1798109967.347,
+   "ok": true,
+   "ms": 1.69
+  },
+  {
+   "t": 1798109967.848,
+   "ok": true,
+   "ms": 1.55
+  },
+  {
+   "t": 1798109968.349,
+   "ok": true,
+   "ms": 1.49
+  },
+  {
+   "t": 1798109968.849,
+   "ok": true,
+   "ms": 1.55
+  },
+  {
+   "t": 1798109969.35,
+   "ok": true,
+   "ms": 1.31
+  },
+  {
+   "t": 1798109969.851,
+   "ok": true,
+   "ms": 2.31
+  },
+  {
+   "t": 1798109970.351,
+   "ok": true,
+   "ms": 2.06
+  },
+  {
+   "t": 1798109970.852,
+   "ok": true,
+   "ms": 1.83
+  },
+  {
+   "t": 1798109971.353,
+   "ok": true,
+   "ms": 2.15
+  },
+  {
+   "t": 1798109971.854,
+   "ok": true,
+   "ms": 1.7
+  },
+  {
+   "t": 1798109972.354,
+   "ok": true,
+   "ms": 2.01
+  },
+  {
+   "t": 1798109972.855,
+   "ok": true,
+   "ms": 1.78
+  },
+  {
+   "t": 1798109973.356,
+   "ok": true,
+   "ms": 1.62
+  },
+  {
+   "t": 1798109973.856,
+   "ok": true,
+   "ms": 1.96
+  },
+  {
+   "t": 1798109974.357,
+   "ok": true,
+   "ms": 1.86
+  },
+  {
+   "t": 1798109974.858,
+   "ok": true,
+   "ms": 1.78
+  },
+  {
+   "t": 1798109975.358,
+   "ok": true,
+   "ms": 1.68
+  },
+  {
+   "t": 1798109975.859,
+   "ok": true,
+   "ms": 1.59
+  },
+  {
+   "t": 1798109976.36,
+   "ok": true,
+   "ms": 1.75
+  },
+  {
+   "t": 1798109976.86,
+   "ok": true,
+   "ms": 1.43
+  },
+  {
+   "t": 1798109977.361,
+   "ok": true,
+   "ms": 1.47
+  },
+  {
+   "t": 1798109977.862,
+   "ok": true,
+   "ms": 2.45
+  },
+  {
+   "t": 1798109978.362,
+   "ok": true,
+   "ms": 1.36
+  },
+  {
+   "t": 1798109978.863,
+   "ok": true,
+   "ms": 1.48
+  },
+  {
+   "t": 1798109979.363,
+   "ok": true,
+   "ms": 1.52
+  },
+  {
+   "t": 1798109979.864,
+   "ok": true,
+   "ms": 1.71
+  },
+  {
+   "t": 1798109980.365,
+   "ok": true,
+   "ms": 2.06
+  },
+  {
+   "t": 1798109980.865,
+   "ok": true,
+   "ms": 1.56
+  },
+  {
+   "t": 1798109981.366,
+   "ok": true,
+   "ms": 1.7
+  },
+  {
+   "t": 1798109981.867,
+   "ok": true,
+   "ms": 1.58
+  },
+  {
+   "t": 1798109982.367,
+   "ok": true,
+   "ms": 1.65
+  },
+  {
+   "t": 1798109982.868,
+   "ok": true,
+   "ms": 1.81
+  },
+  {
+   "t": 1798109983.368,
+   "ok": true,
+   "ms": 1.34
+  },
+  {
+   "t": 1798109983.869,
+   "ok": true,
+   "ms": 1.97
+  },
+  {
+   "t": 1798109984.37,
+   "ok": true,
+   "ms": 2.29
+  },
+  {
+   "t": 1798109984.869,
+   "ok": true,
+   "ms": 1.45
+  }
+ ],
+ "attack_log": "[SYN_FLOOD] Target=10.10.2.10:80 | Rate~2000 pkt/s | Duration=52s\n[SYN_FLOOD] \u0110\u00e3 g\u1eedi t\u1ed5ng c\u1ed9ng 78752 g\u00f3i SYN.\n",
+ "cpu": [
+  {
+   "web": 3.87,
+   "attacker1": 12.41,
+   "gateway": 5.16
+  },
+  {
+   "web": 1.49,
+   "attacker1": 12.91,
+   "gateway": 0.01
+  },
+  {
+   "web": 2.0,
+   "attacker1": 12.28,
+   "gateway": 28.28
+  },
+  {
+   "web": 1.39,
+   "attacker1": 11.77,
+   "gateway": 0.01
+  },
+  {
+   "web": 1.85,
+   "attacker1": 12.14,
+   "gateway": 0.01
+  },
+  {
+   "web": 1.47,
+   "attacker1": 12.74,
+   "gateway": 0.01
+  },
+  {
+   "web": 1.26,
+   "attacker1": 12.1,
+   "gateway": 0.01
+  },
+  {
+   "web": 3.53,
+   "attacker1": 12.31,
+   "gateway": 27.68
+  },
+  {
+   "web": 1.47,
+   "attacker1": 12.19,
+   "gateway": 0.01
+  },
+  {
+   "web": 0.97,
+   "attacker1": 12.17,
+   "gateway": 0.01
+  },
+  {
+   "web": 1.46,
+   "attacker1": 12.31,
+   "gateway": 0.01
+  },
+  {
+   "web": 1.97,
+   "attacker1": 12.7,
+   "gateway": 0.01
+  },
+  {
+   "web": 4.07,
+   "attacker1": 12.28,
+   "gateway": 27.17
+  },
+  {
+   "web": 1.69,
+   "attacker1": 12.01,
+   "gateway": 0.01
+  },
+  {
+   "web": 1.54,
+   "attacker1": 11.97,
+   "gateway": 0.01
+  },
+  {
+   "web": 3.84,
+   "attacker1": 11.24,
+   "gateway": 2.27
+  }
+ ],
+ "counters_before": {
+  "total_cnt": 61773,
+  "syn_cnt": 30515,
+  "http_cnt": 61773,
+  "ip_11_tot": 381,
+  "ip_11_syn": 5,
+  "ip_11_http": 381,
+  "ip_11_scan": 0,
+  "ip_12_tot": 382,
+  "ip_12_syn": 5,
+  "ip_12_http": 382,
+  "ip_12_scan": 0,
+  "ip_21_tot": 61010,
+  "ip_21_syn": 30505,
+  "ip_21_http": 61010,
+  "ip_21_scan": 0,
+  "ip_22_tot": 0,
+  "ip_22_syn": 0,
+  "ip_22_http": 0,
+  "ip_22_scan": 0
+ },
+ "counters_after": {
+  "total_cnt": 159406,
+  "syn_cnt": 78822,
+  "http_cnt": 159406,
+  "ip_11_tot": 769,
+  "ip_11_syn": 5,
+  "ip_11_http": 769,
+  "ip_11_scan": 0,
+  "ip_12_tot": 764,
+  "ip_12_syn": 5,
+  "ip_12_http": 764,
+  "ip_12_scan": 0,
+  "ip_21_tot": 157504,
+  "ip_21_syn": 78752,
+  "ip_21_http": 157504,
+  "ip_21_scan": 0,
+  "ip_22_tot": 0,
+  "ip_22_syn": 0,
+  "ip_22_http": 0,
+  "ip_22_scan": 0
+ }
+}

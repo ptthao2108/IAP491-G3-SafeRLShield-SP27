@@ -1,0 +1,27 @@
+[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=30s
+t=  1.1s req/s=   0.0 avg_ms=      0 threads= 24 cpu= 25.3% bi_bop=  6626ms/s
+t=  2.6s req/s=   0.0 avg_ms=      0 threads= 30 cpu= 24.5% bi_bop=  7323ms/s
+t=  3.9s req/s=  11.5 avg_ms=    945 threads= 34 cpu= 25.6% bi_bop=  6517ms/s
+t=  5.3s req/s=  61.4 avg_ms=    936 threads= 45 cpu= 31.8% bi_bop=  7776ms/s
+t=  6.7s req/s= 200.5 avg_ms=    413 threads= 69 cpu= 20.3% bi_bop=  4108ms/s
+t=  7.9s req/s= 282.1 avg_ms=    250 threads= 84 cpu= 25.2% bi_bop=  5935ms/s
+t=  9.2s req/s= 223.5 avg_ms=    315 threads= 94 cpu= 22.0% bi_bop=  5422ms/s
+t= 10.3s req/s= 259.5 avg_ms=    349 threads=100 cpu= 24.9% bi_bop=  5297ms/s
+t= 11.4s req/s= 282.3 avg_ms=    329 threads=100 cpu= 27.9% bi_bop=  6708ms/s
+t= 12.6s req/s= 297.0 avg_ms=    356 threads=100 cpu= 24.8% bi_bop=  5689ms/s
+t= 13.9s req/s= 244.0 avg_ms=    340 threads=100 cpu= 25.7% bi_bop=  6168ms/s
+t= 15.1s req/s= 246.3 avg_ms=    356 threads=100 cpu= 25.4% bi_bop=  6187ms/s
+t= 16.5s req/s= 248.1 avg_ms=    370 threads=100 cpu= 23.7% bi_bop=  5894ms/s
+t= 17.7s req/s= 315.5 avg_ms=    318 threads=100 cpu= 27.8% bi_bop=  6798ms/s
+t= 19.2s req/s= 268.3 avg_ms=    302 threads=100 cpu= 22.3% bi_bop=  4705ms/s
+t= 20.3s req/s= 256.6 avg_ms=    359 threads=100 cpu= 25.2% bi_bop=  5866ms/s
+t= 21.4s req/s= 266.1 avg_ms=    346 threads=100 cpu= 24.9% bi_bop=  5844ms/s
+t= 22.5s req/s= 302.6 avg_ms=    324 threads=100 cpu= 27.1% bi_bop=  6317ms/s
+t= 23.7s req/s= 356.4 avg_ms=    334 threads=100 cpu= 28.6% bi_bop=  7115ms/s
+t= 25.2s req/s= 199.6 avg_ms=    337 threads=100 cpu= 21.4% bi_bop=  5334ms/s
+t= 26.5s req/s= 336.7 avg_ms=    313 threads=100 cpu= 29.2% bi_bop=  7072ms/s
+t= 27.8s req/s= 264.2 avg_ms=    316 threads=100 cpu= 22.4% bi_bop=  5529ms/s
+t= 29.0s req/s= 289.0 avg_ms=    327 threads=100 cpu= 22.2% bi_bop=  5310ms/s
+t= 30.3s req/s= 252.5 avg_ms=    319 threads=  5 cpu= 23.4% bi_bop=  5538ms/s
+[HTTP_FLOOD] Hoàn tất | Thành công: 6794 | Lỗi/Timeout: 0
+t= 31.3s req/s=   0.0 avg_ms=      0 threads= -1 cpu=  0.2% bi_bop=     0ms/s

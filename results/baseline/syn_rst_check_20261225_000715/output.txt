@@ -1,0 +1,21 @@
+reset: {'stop_traffic': 0.58, 'rollback': 0.1, 'conntrack_flush': 0.1, 'web_restart': 3.49, 'web_ready': 1.64, 'counter_reset': 0.12, 'total': 6.03} | nguon: sac
+t= 0.0s do_dang=    0 syncookies=     0 listen_drops=    0 attacker_goi=     0 attacker_syn=     0 probe_ok=1 ms=13.4
+t= 1.5s do_dang=  614 syncookies=     0 listen_drops=    0 attacker_goi=   711 attacker_syn=   711 probe_ok=1 ms=13.48
+t= 3.5s do_dang= 1506 syncookies=     0 listen_drops=    0 attacker_goi=  1599 attacker_syn=  1599 probe_ok=1 ms=15.25
+t= 5.4s do_dang= 2049 syncookies=   339 listen_drops=    0 attacker_goi=  2471 attacker_syn=  2471 probe_ok=1 ms=12.74
+t= 7.3s do_dang= 2049 syncookies=  1167 listen_drops=    0 attacker_goi=  3343 attacker_syn=  3343 probe_ok=1 ms=14.23
+t= 9.3s do_dang= 1973 syncookies=  1419 listen_drops=    0 attacker_goi=  4244 attacker_syn=  4244 probe_ok=1 ms=15.35
+t=11.3s do_dang= 1955 syncookies=  1849 listen_drops=    0 attacker_goi=  5124 attacker_syn=  5124 probe_ok=1 ms=15.47
+t=13.2s do_dang= 2049 syncookies=  2397 listen_drops=    0 attacker_goi=  5977 attacker_syn=  5977 probe_ok=1 ms=13.56
+t=15.1s do_dang= 1969 syncookies=  3046 listen_drops=    0 attacker_goi=  6851 attacker_syn=  6851 probe_ok=1 ms=11.81
+t=17.0s do_dang= 2000 syncookies=  3286 listen_drops=    0 attacker_goi=  7718 attacker_syn=  7718 probe_ok=1 ms=12.45
+t=19.0s do_dang= 1848 syncookies=  3764 listen_drops=    0 attacker_goi=  8602 attacker_syn=  8602 probe_ok=1 ms=17.4
+t=20.9s do_dang= 1623 syncookies=  3926 listen_drops=    0 attacker_goi=  9570 attacker_syn=  9066 probe_ok=1 ms=11.67
+Traceback (most recent call last):
+  File "D:\IAP491_SafeRL\IAP491-G3-SafeRLShield-SP27\results\baseline\syn_rst_check_20261225_000715\check.py", line 35, in <module>
+    print(out.strip(), "| ma thoat", atk.returncode)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u0110' in position 78: character maps to <undefined>

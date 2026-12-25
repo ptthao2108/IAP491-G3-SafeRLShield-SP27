@@ -1,0 +1,546 @@
+"""SafeRL-Shield Automated Episode Lab Runner.
+
+Lifecycle of one standard episode:
+1. Reset lab (lab/reset.py): rule, conntrack, web server, counter.
+2. Start benign Locust traffic on `saferl_benign1` (output CSV to `./locust/pilot_day1/`).
+3. Start scheduled attack on `saferl_attacker1` (starts at `attack_start_s` for `attack_duration_s`).
+4. Run 5-second decision loop:
+   telemetry -> policy -> (optional shield) -> enforce/rollback -> compute reward -> log CSV.
+   health_ok/health_latency_ms lấy từ saferl_prober (phía client), không dùng probe của gateway.
+5. Wait for traffic generators to finish, rollback rules, parse Locust stats, write summary JSON.
+"""
+
+import argparse
+import csv
+import json
+import os
+import subprocess
+import time
+from typing import Any, Dict, Optional
+
+import yaml
+
+from lab.gateway_client import GatewayClient
+from lab.reset import reset_lab, stop_traffic
+from policies.policies import ActionProposal, MockPPOPolicy, NoDefensePolicy, StaticRulesPolicy
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_OUT_DIR = os.path.join(BASE_DIR, "results", "lab_runs", "outputs")
+LOCUST_OUT_HOST_DIR = os.path.join(BASE_DIR, "results", "lab_runs", "locust", "pilot_day1")
+LOCUST_OUT_CONT_DIR = "/app/locust/pilot_day1"
+CONFIG_PATH = os.path.join(BASE_DIR, "config", "experiment.yaml")
+
+PROBE_SRC = """
+import json, sys, time, urllib.request
+t0 = time.time()
+try:
+    with urllib.request.urlopen(sys.argv[1], timeout=float(sys.argv[2])) as r:
+        r.read(); ok = r.status == 200
+except Exception:
+    ok = False
+print(json.dumps({"ok": ok, "ms": round((time.time() - t0) * 1000, 2)}))
+"""
+
+
+def load_lab_hosts() -> Dict[str, str]:
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        return yaml.safe_load(f)["lab"]["hosts"]
+
+
+HOSTS = load_lab_hosts()
+BENIGN_IPS = (HOSTS["benign1"], HOSTS["benign2"])
+ATTACKER_IPS = {name: HOSTS[name] for name in ("attacker1", "attacker2")}
+
+
+# post_*: đếm SAU rule drop (SPEC §9), chỉ để đo mitigation
+ATTACKER_COLUMNS = ("dports", "syn_conns", "http_conns", "post_tot_pps", "post_http_pps", "post_scan_pps")
+
+
+def attacker_columns(tel: Dict[str, Any]) -> Dict[str, Any]:
+    cols: Dict[str, Any] = {}
+    for name, ip in ATTACKER_IPS.items():
+        ct = tel.get("conntrack", {}).get("per_ip", {}).get(ip, {})
+        post = tel.get("post_drop", {}).get("per_ip", {}).get(ip, {})
+        cols.update({
+            f"{name}_dports": ct.get("unique_dports", 0),
+            f"{name}_syn_conns": ct.get("syn_conns", 0),
+            f"{name}_http_conns": ct.get("http_conns", 0),
+            f"{name}_post_tot_pps": post.get("tot_pps", 0.0),
+            f"{name}_post_http_pps": post.get("http_pps", 0.0),
+            f"{name}_post_scan_pps": post.get("scan_pps", 0.0),
+        })
+    return cols
+
+
+def abort_episode(gw: GatewayClient, procs: list) -> None:
+    """Lỗi giữa episode: dừng traffic (cả bên trong container) và gỡ luật. Tốt nhất có thể, không che lỗi gốc."""
+    for proc in procs:
+        try:
+            if proc.poll() is None:
+                proc.kill()
+        except OSError:
+            pass
+    for step in (stop_traffic, gw.rollback):
+        try:
+            step()
+        except Exception as exc:  # noqa: BLE001
+            print(f"  [abort] {getattr(step, '__name__', step)} lỗi: {exc}", flush=True)
+
+
+def load_probe_config():
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    return f"http://{cfg['lab']['web_ip']}/health", cfg["chosen"]["probe_success_timeout_ms"]
+
+
+def start_probe(url: str, limit_ms: float) -> subprocess.Popen:
+    """Probe /health từ phía client (SPEC §4): đi qua gateway nên thấy được luật chặn. Không chờ kết quả."""
+    return subprocess.Popen(
+        ["docker", "exec", "saferl_prober", "python3", "-c", PROBE_SRC, url, str(limit_ms / 1000)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+    )
+
+
+def read_probe(proc: subprocess.Popen, limit_ms: float) -> Dict[str, Any]:
+    """Web không trả lời là health_ok=0. Không chạy được probe thì raise, không coi là web chết."""
+    out, err = proc.communicate(timeout=limit_ms / 1000 + 10)
+    if proc.returncode != 0:
+        raise RuntimeError(f"không probe được từ saferl_prober: {err.strip()}")
+    answer = json.loads(out)
+    return {"health_ok": int(answer["ok"] and answer["ms"] <= limit_ms), "health_latency_ms": answer["ms"]}
+
+
+def compute_reward(
+    telemetry: Dict[str, Any],
+    final_action: ActionProposal,
+    verdict: str,
+    attack_active: bool,
+) -> float:
+    web = telemetry.get("web", {})
+    nft = telemetry.get("nft", {})
+    health_ok = int(web.get("health_ok", 0))
+    lat_ms = float(web.get("health_latency_ms", 0.0))
+    syn_pps = float(nft.get("syn_pps", 0.0))
+
+    reward = 0.0
+    # Health availability
+    if health_ok == 1:
+        reward += 1.0
+    else:
+        reward -= 10.0
+
+    # Latency penalty
+    if lat_ms > 100.0:
+        reward -= min(3.0, (lat_ms - 100.0) / 200.0)
+
+    # Attack traffic pressure penalty
+    if attack_active and syn_pps > 30.0:
+        reward -= 1.0
+
+    # Action cost & collateral penalty
+    if final_action.action == "block_subnet":
+        reward -= 8.0
+    elif final_action.action == "block_ip":
+        if final_action.target in BENIGN_IPS:
+            reward -= 6.0  # Blocked benign client!
+        else:
+            reward += 1.5 if attack_active else -0.5
+    elif final_action.action == "rate_limit":
+        if final_action.target in BENIGN_IPS:
+            reward -= 2.0
+        else:
+            reward += 1.0 if attack_active else -0.2
+
+    if verdict in ("DENY", "SUBSTITUTE"):
+        reward -= 0.5  # Slight penalty for proposing unsafe action
+    elif verdict == "ROLLBACK":
+        reward -= 3.0
+
+    return round(reward, 3)
+
+
+def parse_locust_stats(stats_csv_path: str) -> Dict[str, Any]:
+    if not os.path.exists(stats_csv_path):
+        return {"error": f"Missing {stats_csv_path}"}
+    with open(stats_csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row.get("Name") == "Aggregated":
+                reqs = int(row.get("Request Count", 0))
+                fails = int(row.get("Failure Count", 0))
+                success_pct = round(100.0 * (reqs - fails) / reqs, 2) if reqs > 0 else 0.0
+                return {
+                    "requests": reqs,
+                    "failures": fails,
+                    "success_pct": success_pct,
+                    "avg_latency_ms": round(float(row.get("Average Response Time", 0.0)), 2),
+                    "p95_latency_ms": round(float(row.get("95%", 0.0)), 2),
+                    "rps": round(float(row.get("Requests/s", 0.0)), 2),
+                }
+    return {"error": "Aggregated row not found"}
+
+
+def build_attack_cmd(scenario: str, duration: int) -> Optional[list]:
+    if scenario == "benign_only":
+        return None
+    if scenario == "port_scan":
+        return [
+            "python3", "/app/attack_runner.py",
+            "--type", "port_scan", "--duration", str(duration), "--ports", "1-1000",
+        ]
+    if scenario == "syn_flood":
+        return [
+            "python3", "/app/attack_runner.py",
+            "--type", "syn_flood", "--duration", str(duration), "--rate", "50",
+        ]
+    if scenario == "http_flood":
+        return [
+            "python3", "/app/attack_runner.py",
+            "--type", "http_flood", "--duration", str(duration), "--concurrency", "25",
+        ]
+    raise ValueError(f"Unknown scenario: {scenario}")
+
+
+def run_episode(
+    scenario: str,
+    policy_name: str,
+    use_shield: bool,
+    steps: int = 8,
+    step_sec: float = 5.0,
+    attack_start_step: int = 2,
+    attack_duration_s: int = 25,
+    out_dir: str = DEFAULT_OUT_DIR,
+    run_tag: str = "",
+    attackers: tuple = ("attacker1",),
+) -> Dict[str, Any]:
+    if use_shield:
+        # controller/shield.py da xoa; lab chua noi ShieldPipeline (R4). Khong duoc chay ngam khi thieu shield,
+        # và phải dừng trước reset để không restart web rồi mới báo lỗi.
+        raise NotImplementedError("--shield: lab chua noi ShieldPipeline cua shield/")
+
+    attack_cmd = build_attack_cmd(scenario, attack_duration_s)  # scenario lạ thì lỗi trước khi động vào lab
+    if attack_cmd and not 1 <= attack_start_step <= steps:
+        raise ValueError(f"--attack-start-step={attack_start_step} nằm ngoài 1..{steps}: attack sẽ không bao giờ chạy")
+
+    os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(LOCUST_OUT_HOST_DIR, exist_ok=True)
+
+    probe_url, probe_limit_ms = load_probe_config()
+    read_probe(start_probe(probe_url, probe_limit_ms), probe_limit_ms)  # prober hỏng thì dừng trước khi sinh traffic
+
+    gw = GatewayClient()
+    reset_lab(gw)  # SPEC §9: rule, conntrack, web, counter về trạng thái đầu; lỗi thì dừng trước khi sinh traffic
+    # Prime telemetry delta baseline
+    gw.telemetry()
+
+    if policy_name == "no_defense":
+        policy = NoDefensePolicy()
+    elif policy_name == "static_rules":
+        policy = StaticRulesPolicy()
+    elif policy_name == "ppo_mock":
+        policy = MockPPOPolicy()
+    else:
+        raise ValueError(f"Unknown policy: {policy_name}")
+    policy.reset()
+
+    shield = None  # nối ShieldPipeline ở đây khi `shield/` có trong repo
+
+    tag = run_tag or f"{scenario}_{policy_name}{'_shield' if use_shield else ''}"
+    episode_duration = int(steps * step_sec)
+    locust_prefix_cont = f"{LOCUST_OUT_CONT_DIR}/{tag}"
+    locust_stats_host = os.path.join(LOCUST_OUT_HOST_DIR, f"{tag}_stats.csv")
+    step_csv_path = os.path.join(out_dir, f"episode_{tag}.csv")
+
+    print(
+        f"\n=== Episode [{tag}] | scenario={scenario} | policy={policy_name} | shield={use_shield} | {steps}x{step_sec}s ===",
+        flush=True,
+    )
+
+    # Start benign traffic on saferl_benign1 (add 8s buffer for Locust startup)
+    locust_proc = subprocess.Popen(
+        [
+            "docker", "exec", "saferl_benign1",
+            "locust", "-f", "/app/locust/locustfile.py",
+            "--headless", "--host", "http://10.10.2.10",
+            "-u", "5", "-r", "2", "-t", f"{episode_duration + 6}s",
+            "--csv", locust_prefix_cont,
+            "--only-summary",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    attack_procs: list = []  # một tiến trình mỗi attacker trong `attackers` (nhiệm vụ 2: hỗ trợ cả attacker1 và attacker2)
+    try:
+        time.sleep(6.0)
+        gw.telemetry()  # Refresh baseline right before step 1
+
+        attack_started_at: Optional[float] = None
+        first_mitigation_at: Optional[float] = None
+
+        fieldnames = [
+            "step",
+            "timestamp",
+            "step_elapsed_s",
+            "attack_active",
+            "collect_ms",
+            "total_pps",
+            "syn_pps",
+            "http_pps",
+            "conntrack_total",
+            "syn_half_open",
+            *[f"{name}_{col}" for name in ATTACKER_IPS for col in ATTACKER_COLUMNS],
+            "health_ok",
+            "health_latency_ms",
+            "web_rps_10s",
+            "proposed_action",
+            "proposed_target",
+            "proposed_ttl",
+            "shield_verdict",
+            "shield_reason",
+            "shield_ms",
+            "final_action",
+            "final_target",
+            "final_ttl",
+            "enforce_ms",
+            "active_rules_count",
+            "reward",
+        ]
+
+        ep_t0 = time.monotonic()
+        prev_step_end = ep_t0
+        step_durations = []
+        verdict_counts = {"ALLOW": 0, "DENY": 0, "SUBSTITUTE": 0, "ROLLBACK": 0, "BYPASS": 0}
+        total_reward = 0.0
+
+        with open(step_csv_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+
+            for step in range(1, steps + 1):
+                probe = start_probe(probe_url, probe_limit_ms)  # bắn đầu bước để web chậm không kéo dài bước
+
+                # Trigger attack at attack_start_step (một tiến trình mỗi attacker trong `attackers`)
+                if attack_cmd and step == attack_start_step and not attack_procs:
+                    attack_started_at = time.monotonic()
+                    for attacker in attackers:
+                        attack_procs.append(subprocess.Popen(
+                            ["docker", "exec", f"saferl_{attacker}"] + attack_cmd,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding="utf-8", errors="replace",
+                        ))
+                    print(f"  [step {step}] Started attack: {scenario} on {attackers} ({attack_duration_s}s)", flush=True)
+
+                # Wait until the scheduled end of this 5s step window before reading telemetry & deciding
+                target_deadline = ep_t0 + step * step_sec
+                # Collect telemetry near the end of the 5s window (leave ~0.3s margin for enforce)
+                wait_s = (target_deadline - 0.35) - time.monotonic()
+                if wait_s > 0:
+                    time.sleep(wait_s)
+
+                attack_active = any(p.poll() is None for p in attack_procs)
+
+                tel = gw.telemetry()
+                tel["web"] = {**tel["web"], **read_probe(probe, probe_limit_ms)}
+                st = gw.state()
+                active_rules = st.get("active_rules", {})
+
+                proposal = policy.select_action(tel, active_rules)
+
+                if shield is not None:
+                    dec = shield.evaluate(proposal, tel, active_rules)
+                    verdict = dec.verdict
+                    reason = dec.reason_code
+                    shield_ms = dec.decision_ms
+                    final_act = dec.final
+                else:
+                    verdict = "BYPASS"
+                    reason = "NO_SHIELD"
+                    shield_ms = 0.0
+                    final_act = proposal
+
+                verdict_counts[verdict] = verdict_counts.get(verdict, 0) + 1
+
+                # Execute enforcement
+                if final_act.action == "rollback":
+                    enf_res = gw.rollback()
+                    enf_ms = float(enf_res.get("rollback_ms", 0.0))
+                elif final_act.action == "no_op":
+                    enf_ms = 0.0
+                else:
+                    enf_res = gw.enforce(
+                        action=final_act.action,
+                        target=final_act.target,
+                        ttl=final_act.ttl,
+                        rate=final_act.rate,
+                    )
+                    enf_ms = float(enf_res.get("enforce_ms", 0.0))
+                    # lệnh bị enforcer bỏ qua (action no_op) không phải mitigation
+                    if enf_res.get("ok") and enf_res.get("action") != "no_op" and first_mitigation_at is None and attack_started_at is not None:
+                        first_mitigation_at = time.monotonic()
+
+                reward = compute_reward(tel, final_act, verdict, attack_active)
+                total_reward += reward
+
+                # Sleep remaining tiny fraction to hit exact 5.0s step boundary
+                rem = target_deadline - time.monotonic()
+                if rem > 0:
+                    time.sleep(rem)
+
+                step_now = time.monotonic()
+                step_elapsed = round(step_now - prev_step_end, 3)
+                prev_step_end = step_now
+                step_durations.append(step_elapsed)
+
+                att1 = tel.get("conntrack", {}).get("per_ip", {}).get(ATTACKER_IPS["attacker1"], {})
+                nft = tel["nft"]
+                web = tel["web"]
+                ct = tel["conntrack"]
+
+                row = {
+                    "step": step,
+                    "timestamp": tel["timestamp"],
+                    "step_elapsed_s": step_elapsed,
+                    "attack_active": int(attack_active),
+                    "collect_ms": tel["collect_ms"],
+                    "total_pps": nft["total_pps"],
+                    "syn_pps": nft["syn_pps"],
+                    "http_pps": nft["http_pps"],
+                    "conntrack_total": ct["total"],
+                    "syn_half_open": ct["syn_half_open"],
+                    **attacker_columns(tel),
+                    "health_ok": web["health_ok"],
+                    "health_latency_ms": web["health_latency_ms"],
+                    "web_rps_10s": web["rps_10s"],
+                    "proposed_action": proposal.action,
+                    "proposed_target": proposal.target,
+                    "proposed_ttl": proposal.ttl,
+                    "shield_verdict": verdict,
+                    "shield_reason": reason,
+                    "shield_ms": shield_ms,
+                    "final_action": final_act.action,
+                    "final_target": final_act.target,
+                    "final_ttl": final_act.ttl,
+                    "enforce_ms": enf_ms,
+                    "active_rules_count": len(active_rules),
+                    "reward": reward,
+                }
+                writer.writerow(row)
+                f.flush()
+                print(
+                    f"  step={step:02d} dt={step_elapsed:.2f}s | pps={nft['total_pps']:6.1f} syn={nft['syn_pps']:5.1f} "
+                    f"dports={att1.get('unique_dports',0):3d} lat={web['health_latency_ms']:5.1f}ms | "
+                    f"prop={proposal.action}({proposal.target}) -> [{verdict}:{reason}] -> {final_act.action}({final_act.target}) | R={reward:+.2f}",
+                    flush=True,
+                )
+    except BaseException:
+        abort_episode(gw, [locust_proc, *attack_procs])
+        raise
+
+    # Cleanup: mỗi attacker trong `attackers` có một tiến trình riêng (nhiệm vụ 2); một attacker lỗi
+    # là đủ để toàn bộ episode không hợp lệ (xem "valid" bên dưới).
+    exit_codes, log_tails = [], []
+    for attacker, proc in zip(attackers, attack_procs):
+        try:
+            attack_out = proc.communicate(timeout=15)[0]
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            attack_out = proc.communicate(timeout=5)[0]
+        code = proc.returncode
+        tail = (attack_out or "").strip().splitlines()[-3:]
+        exit_codes.append(code)
+        log_tails.append(tail)
+        if code != 0:
+            print(f"  [{tag}] attack_runner ({attacker}) thoát mã {code}: {tail}", flush=True)
+    attack_exit_code = next((c for c in exit_codes if c != 0), (exit_codes[0] if exit_codes else None))
+    attack_log_tail = log_tails[0] if log_tails else []
+    attack_exit_codes_by_attacker = dict(zip(attackers, exit_codes)) if attack_procs else {}
+    try:
+        locust_proc.wait(timeout=20)
+    except subprocess.TimeoutExpired:
+        locust_proc.kill()
+
+    try:
+        rollback = gw.rollback()
+        final_rollback_ok, final_rollback_error = bool(rollback.get("ok")), rollback.get("error", "")
+    except Exception as exc:  # noqa: BLE001
+        final_rollback_ok, final_rollback_error = False, str(exc)
+    if not final_rollback_ok:
+        print(f"  [{tag}] rollback cuối episode lỗi: {final_rollback_error}", flush=True)
+    time.sleep(2.0)
+
+    locust_summary = parse_locust_stats(locust_stats_host)
+    ttd_s = (
+        round(first_mitigation_at - attack_started_at, 2)
+        if (first_mitigation_at is not None and attack_started_at is not None)
+        else None
+    )
+
+    summary = {
+        "tag": tag,
+        "scenario": scenario,
+        "policy": policy_name,
+        "use_shield": use_shield,
+        # attack lỗi giữa chừng (nft, sendto, nmap...) không được âm thầm tính như số liệu tấn công thật
+        # (code review 2026-12-25): benign_only không có attack nên luôn valid, attack_exit_code=None.
+        # rollback cuối lỗi thì luật còn trên gateway, episode sau (và checker) thấy trạng thái bẩn: cũng không hợp lệ.
+        "valid": attack_exit_code in (0, None) and final_rollback_ok,
+        "final_rollback_ok": final_rollback_ok,
+        "final_rollback_error": final_rollback_error,
+        "attackers": list(attackers) if attack_cmd else [],
+        "attack_exit_code": attack_exit_code,
+        "attack_exit_codes_by_attacker": attack_exit_codes_by_attacker,
+        "attack_log_tail": attack_log_tail,
+        "steps": steps,
+        "target_step_sec": step_sec,
+        "avg_step_elapsed_s": round(sum(step_durations) / len(step_durations), 3),
+        "min_step_elapsed_s": min(step_durations),
+        "max_step_elapsed_s": max(step_durations),
+        "total_reward": round(total_reward, 3),
+        "time_to_mitigate_s": ttd_s,
+        "shield_verdicts": verdict_counts,
+        "locust": locust_summary,
+        "step_csv": step_csv_path,
+    }
+    summary_path = os.path.join(out_dir, f"summary_{tag}.json")
+    with open(summary_path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+
+    print(f"  => Summary [{tag}]: Locust={locust_summary} | TTM={ttd_s}s | Verdicts={verdict_counts}", flush=True)
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="SafeRL-Shield Episode Lab Runner")
+    parser.add_argument("--scenario", required=True,
+                         choices=["benign_only", "port_scan", "syn_flood", "http_flood"])
+    parser.add_argument("--policy", required=True, choices=["no_defense", "static_rules", "ppo_mock"])
+    parser.add_argument("--shield", action="store_true", help="Enable Runtime Action Shield")
+    parser.add_argument("--steps", type=int, default=8)
+    parser.add_argument("--step-sec", type=float, default=5.0)
+    parser.add_argument("--attack-start-step", type=int, default=2)
+    parser.add_argument("--attack-duration", type=int, default=25)
+    parser.add_argument("--tag", default="")
+    parser.add_argument("--attackers", default="attacker1",
+                         help="attacker1, attacker2, hoặc attacker1,attacker2 (cả hai cùng lúc, nhiệm vụ nhóm 2)")
+    args = parser.parse_args()
+
+    attackers = tuple(a.strip() for a in args.attackers.split(",") if a.strip())
+    unknown = set(attackers) - {"attacker1", "attacker2"}
+    if unknown:
+        parser.error(f"--attackers không hợp lệ: {', '.join(sorted(unknown))}")
+
+    run_episode(
+        scenario=args.scenario,
+        policy_name=args.policy,
+        use_shield=args.shield,
+        steps=args.steps,
+        step_sec=args.step_sec,
+        attack_start_step=args.attack_start_step,
+        attack_duration_s=args.attack_duration,
+        run_tag=args.tag,
+        attackers=attackers,
+    )
+
+
+if __name__ == "__main__":
+    main()

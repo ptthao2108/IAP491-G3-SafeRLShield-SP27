@@ -1,0 +1,26 @@
+== episode 1 ==
+episode 1: exit=0 thoi_gian=24.48s
+
+=== Episode [reset_check_ep1] | scenario=http_flood | policy=no_defense | shield=False | 3x5.0s ===
+  [step 1] Started attack: http_flood on ('attacker1',) (5s)
+  step=01 dt=5.00s | pps=1682.2 syn=247.6 dports=  1 lat= 20.8ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=02 dt=5.00s | pps= 261.0 syn= 34.2 dports=  1 lat= 54.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=03 dt=5.00s | pps=  17.2 syn=  1.4 dports=  1 lat= 13.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  => Summary [reset_check_ep1]: Locust={'requests': 85, 'failures': 0, 'success_pct': 100.0, 'avg_latency_ms': 36.32, 'p95_latency_ms': 83.0, 'rps': 4.28} | TTM=Nones | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 3}
+
+== reset_lab() ==
+reset_steps = {"stop_traffic": 0.66, "rollback": 0.09, "conntrack_flush": 0.1, "web_restart": 3.49, "web_ready": 1.55, "counter_reset": 0.1, "total": 5.99}
+== episode 2 ==
+episode 2: exit=0 thoi_gian=24.41s
+
+=== Episode [reset_check_ep2] | scenario=http_flood | policy=no_defense | shield=False | 3x5.0s ===
+  [step 1] Started attack: http_flood on ('attacker1',) (5s)
+  step=01 dt=5.00s | pps=1887.6 syn=276.4 dports=  1 lat= 14.3ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=02 dt=5.00s | pps= 183.7 syn= 22.9 dports=  1 lat= 31.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=03 dt=5.00s | pps=  17.5 syn=  2.0 dports=  1 lat= 12.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  => Summary [reset_check_ep2]: Locust={'requests': 77, 'failures': 0, 'success_pct': 100.0, 'avg_latency_ms': 29.78, 'p95_latency_ms': 92.0, 'rps': 3.8} | TTM=Nones | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 3}
+
+== TONG KET ==
+episode1=24.48s reset=5.99s episode2=24.41s
+reset_steps_chi_tiet = {"stop_traffic": 0.66, "rollback": 0.09, "conntrack_flush": 0.1, "web_restart": 3.49, "web_ready": 1.55, "counter_reset": 0.1, "total": 5.99}
+DONE_EXIT=0

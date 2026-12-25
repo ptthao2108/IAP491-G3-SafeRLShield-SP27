@@ -1,0 +1,12 @@
+nguồn điện: sac
+lượt 1 benign1: kết nối mới/s=0.9 | request=119 (4.0/s) | request/kết nối=4.4
+lượt 1 benign2: kết nối mới/s=0.967 | request=117 (3.9/s) | request/kết nối=4.0
+lượt 1: valid=True availability=1.0 benign_good=236 p95=[34.1, 33.3]
+lượt 2 benign1: kết nối mới/s=1.1 | request=119 (4.0/s) | request/kết nối=3.6
+lượt 2 benign2: kết nối mới/s=0.767 | request=118 (3.9/s) | request/kết nối=5.1
+lượt 2: valid=True availability=1.0 benign_good=237 p95=[33.7, 34.5]
+lượt 3 benign1: kết nối mới/s=0.767 | request=112 (3.7/s) | request/kết nối=4.9
+lượt 3 benign2: kết nối mới/s=0.833 | request=116 (3.9/s) | request/kết nối=4.6
+lượt 3: valid=True availability=1.0 benign_good=228 p95=[34.4, 34.3]
+
+[exited with code 0]

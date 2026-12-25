@@ -1,0 +1,15 @@
+# web_cpus attacker_cpus phase rep thu_muc (window=30s, attack-warmup=20s, 100 luong)
+0.35 0.25 benign 1 results/baseline/20261224_162940
+0.35 0.25 http_flood 1 results/baseline/20261224_163053
+0.35 1.0 http_flood 1 results/baseline/20261224_163206
+0.35 2.0 http_flood 1 results/baseline/20261224_163320
+1.0 0.25 benign 1 results/baseline/20261224_163433
+1.0 1.0 http_flood 1 results/baseline/20261224_163546
+1.0 2.0 http_flood 1 results/baseline/20261224_163659
+0.35 0.25 benign 2 results/baseline/20261224_163812
+0.35 0.25 http_flood 2 results/baseline/20261224_163927
+0.35 1.0 http_flood 2 results/baseline/20261224_164042
+0.35 2.0 http_flood 2 results/baseline/20261224_164201
+1.0 0.25 benign 2 results/baseline/20261224_164320
+1.0 1.0 http_flood 2 results/baseline/20261224_164434
+1.0 2.0 http_flood 2 results/baseline/20261224_164547
