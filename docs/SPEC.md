@@ -3,146 +3,202 @@
 Runtime Action Shielding for Safe Reinforcement Learning-Based Network Defense.
 Kiểm soát hành động tại thời điểm thực thi nhằm bảo đảm an toàn cho phòng thủ mạng dựa trên học tăng cường.
 
-**Phiên bản 3.2** (sửa theo nhận xét của giảng viên, chi tiết thay đổi ở §16 và progress #23-#33; các mục mới là đề xuất, nhóm chưa xác nhận). Thứ tự ưu tiên khi nguồn khác nhau: paper Chapter 1-2 (bản hiện hành, giảng viên đã đọc; lệch có chủ ý: catalog `Discrete(22)` thay cho 17 action ở paper, theo nhận xét của giảng viên, paper cần sửa và báo lại), rồi đề đăng ký (phác họa đề tài), rồi proposal (kế hoạch trước của nhóm, chỉ tham khảo).
+**Phiên bản 3.2** (trình bày lại 2026-12-25, không đổi thiết kế).
 
-**Nhãn:** `[PAPER]` đã viết trong paper Chapter 1-2; `[PROPOSAL]` theo kế hoạch trước của nhóm, được đổi nếu cần; `[DRAFT]` thiết kế hiện có, chưa được duyệt; `[OPEN]` chưa chốt hoặc chưa xác minh.
-Code lệch đặc tả thì báo lại, không tự sửa đặc tả cho khớp code.
-
-**Chú giải Lý do / Hệ quả:** các dòng bắt đầu bằng `> **Lý do**` và cột "Lý do → hệ quả" trong bảng do nhóm soạn để giải thích thiết kế. Chúng không phải yêu cầu; nếu mâu thuẫn với nội dung chính thì nội dung chính thắng. "Đóng được" nghĩa là thiết kế đủ để đo, không có nghĩa đã có kết quả: hiện chưa chạy thực nghiệm nào (§14). Bảng tổng hợp ở §15.
+- **Thứ tự ưu tiên khi nguồn khác nhau:** paper Chapter 1-2 (bản hiện hành, giảng viên đã đọc) > đề đăng ký (phác họa đề tài) > proposal (kế hoạch trước của nhóm, chỉ tham khảo). Lệch có chủ ý: catalog `Discrete(22)` thay cho 17 action ở paper (nhận xét của giảng viên); paper cần sửa và báo lại.
+- **Nhãn:** `[PAPER]` đã viết trong paper Chapter 1-2; `[PROPOSAL]` theo kế hoạch trước của nhóm, được đổi nếu cần; `[DRAFT]` thiết kế hiện có, chưa được duyệt; `[OPEN]` chưa chốt hoặc chưa xác minh.
+- **Đổi** (cột trong bảng hoặc chú thích *Đổi:*): chỗ đã thay so với bản 3.1 hoặc quyết định trước đó, kèm lý do; `#n` là mục trong `docs/progress.md`. Thảo chốt, giảng viên chưa xem lại; thành viên có ý kiến thì báo.
+- **Lý do** chỉ để giải thích thiết kế, không phải yêu cầu; nếu mâu thuẫn thì phần đặc tả thắng.
+- **Trạng thái:** chưa có kết quả thực nghiệm nào cho RQ (§14); mới có đo nền ở `results/baseline/`.
+- Code lệch đặc tả thì báo lại, không sửa đặc tả cho khớp code.
 
 ## 1. Mục tiêu `[PAPER]`
-- Đặt một rule-based Runtime Action Shield giữa agent PPO và firewall gateway, đo tác động của lớp này. Không đề xuất thuật toán RL mới, không có formal guarantee.
-- RQ1 (Safety Enforcement): shield giảm action vi phạm SC1-SC4 bao nhiêu so với PPO không shield, **xác minh độc lập** trên trạng thái thực thi tại gateway.
-- RQ2 (Attack Mitigation): DENY và SUBSTITUTE ảnh hưởng thế nào đến khả năng chống port scan, SYN flood, HTTP flood, so với PPO không shield và static rules.
-- RQ3 (Availability và Trade-off): shield ảnh hưởng thế nào đến service availability và benign traffic; trade-off của ba phương án.
-- Gaps: G1 thiếu đặc tả và thực thi safety constraint riêng cho firewall; G2 thiếu đánh giá đối chứng có kiểm chứng độc lập.
+Đặt một rule-based Runtime Action Shield giữa agent PPO và firewall gateway, đo tác động của lớp này. Không đề xuất thuật toán RL mới, không có formal guarantee.
 
-> **Lý do:** đề tài đo tác động của một lớp shield chứ không làm RL mới, nên phạm vi vừa một học kỳ. **Hệ quả:** RQ1-RQ3 và G1-G2 được trả lời ở mức thực nghiệm trong một lab nhỏ (đối chiếu ở §15); không có formal guarantee.
+| Mã | Nội dung |
+|---|---|
+| RQ1 (Safety Enforcement) | Shield giảm action vi phạm SC1-SC4 bao nhiêu so với PPO không shield, **xác minh độc lập** trên trạng thái thực thi tại gateway |
+| RQ2 (Attack Mitigation) | DENY và SUBSTITUTE ảnh hưởng thế nào đến khả năng chống port scan, SYN flood, HTTP flood, so với PPO không shield và static rules |
+| RQ3 (Availability, Trade-off) | Shield ảnh hưởng thế nào đến service availability và benign traffic; trade-off của ba phương án |
+| G1 | Thiếu đặc tả và thực thi safety constraint riêng cho firewall |
+| G2 | Thiếu đánh giá đối chứng có kiểm chứng độc lập |
+
+**Lý do:** đo tác động của một lớp shield, không làm RL mới, nên vừa một học kỳ; RQ được trả lời ở mức thực nghiệm trên lab nhỏ (đối chiếu §15).
 
 ## 2. Phạm vi `[PROPOSAL]`
-- Trong phạm vi: phòng thủ tầng mạng, một gateway nftables, một web server, PPO (MLP nhỏ, Stable-Baselines3), shield dựa trên luật.
-- Attack chính: port scan, SYN flood, HTTP flood, chạy đồng thời với benign. HTTP flood chỉ được xử lý như flood theo lưu lượng (gói, kết nối, request/s); không phân tích nội dung request hay logic ứng dụng `[DRAFT]`.
-- Mở rộng (OOD, không dùng để train): brute-force đăng nhập, Slowloris. Hoãn, chỉ làm nếu còn thời gian sau khi có số liệu lab.
-- Ngoài phạm vi: thuật toán RL mới, so sánh nhiều thuật toán, multi-agent, formal verification, production, tấn công tầng ứng dụng web (ngoài HTTP flood xử lý như flood lưu lượng), action masking (chỉ là đối chiếu nếu còn thời gian).
+- **Trong:** phòng thủ tầng mạng, một gateway nftables, một web server, PPO (MLP nhỏ, Stable-Baselines3), shield dựa trên luật.
+- **Attack chính:** port scan, SYN flood, HTTP flood, chạy đồng thời với benign.
+- HTTP flood chỉ xử lý như flood theo lưu lượng (gói, kết nối, request/s), không phân tích nội dung request hay logic ứng dụng `[DRAFT]`. *Đổi: nói rõ, vì phạm vi loại tấn công tầng ứng dụng nhưng vẫn có HTTP flood.*
+- **Mở rộng (OOD, không dùng để train):** brute-force đăng nhập, Slowloris. *Đổi: hoãn, chỉ làm nếu còn thời gian sau khi có số liệu lab (giảng viên dặn không mở rộng thêm).*
+- **Ngoài:** thuật toán RL mới, so sánh nhiều thuật toán, multi-agent, formal verification, production, tấn công tầng ứng dụng web, action masking (chỉ đối chiếu nếu còn thời gian).
 
-> **Lý do:** một gateway và một web server để dựng được lab và kiểm soát được biến. **Hệ quả:** kết quả không suy ra cho mạng production hay tấn công tầng ứng dụng; brute-force và Slowloris chỉ là mở rộng, không dùng để trả lời RQ.
+**Lý do:** một gateway và một web server để dựng được lab và kiểm soát được biến.
 
 ## 3. Pipeline `[PROPOSAL]`
-`traffic -> telemetry -> observation -> policy -> shield -> enforcement (nftables)`
-`shield -> decision log`
-`nftables state -> independent checker -> safety metrics`
-`decision log + checker report + traffic/health -> metrics`
-- Agent không gọi thẳng firewall. Mọi action đi qua cùng một đường; shield có chế độ on/off.
-- Phân biệt `proposal` (policy đề xuất), `final action` (sau shield), `executed action` (đã áp trên gateway).
-- Shield không đưa action đã sửa ngược lại làm tín hiệu train. PPO train không có shield.
+```
+traffic -> telemetry -> observation -> policy -> shield -> enforcement (nftables)
+shield -> decision log
+nftables state -> independent checker -> safety metrics
+decision log + checker report + traffic/health -> metrics
+```
+- Agent không gọi thẳng firewall. Mọi action đi qua một đường duy nhất; shield có chế độ on/off.
+- Ba giai đoạn của một action: `proposal` (policy đề xuất), `final` (sau shield), `executed` (đã áp trên gateway).
+- PPO train không có shield; action đã sửa không đưa ngược lại làm tín hiệu train.
 - Phản ứng ở mức giây, không can thiệp từng gói tin.
 
-> **Lý do:** mọi action đi qua một đường duy nhất để shield không bị vòng qua; tách proposal, final, executed để đo từng giai đoạn. **Hệ quả:** tính được unsafe proposal (hành vi của PPO) khác với unsafe execution (cái thật sự được áp), là nền cho RQ1. Vì PPO không học từ action đã sửa nên shield không che việc PPO đề xuất sai.
+**Lý do:** một đường duy nhất để shield không bị vòng qua. Tách ba giai đoạn để phân biệt unsafe proposal (hành vi PPO) với unsafe execution (cái thật sự được áp). PPO không học từ action đã sửa nên shield không che việc PPO đề xuất sai.
 
 ## 3.1 Threat model `[PAPER]`
 - Attacker không thích nghi với shield.
-- Nguồn tấn công không spoof địa chỉ IP nguồn (SYN flood phải dùng IP thật của attacker).
+- Không spoof IP nguồn (SYN flood phải dùng IP thật của attacker).
 - Shield không phân loại IP là attacker hay benign.
 
-> **Lý do:** giữ bài toán vừa sức và đúng giả định của paper. **Hệ quả:** kết quả không nói gì về attacker thích nghi hoặc spoof IP.
+**Lý do:** giữ bài toán vừa sức và đúng giả định của paper; kết quả không nói gì về attacker thích nghi hoặc spoof IP.
 
 ## 4. Môi trường
-- Hai backend: **Simulation** (Gymnasium, train và đánh giá bổ sung quy mô lớn `[PROPOSAL]`) và **Docker lab** (đánh giá chính thức cả ba phương án `[PAPER]`). Dùng chung contract observation/action `[PROPOSAL]`.
-- Simulation không có nftables: số liệu safety ở đó chỉ lấy từ log; kết luận safety có kiểm chứng độc lập lấy từ lab.
-- Không mặc định hai backend tương đương; ghi lại sim-to-real gap định tính và định lượng.
-- Telemetry lab lấy từ nftables counter, conntrack, health probe và web access log (số request theo IP nguồn, dùng cho metric mitigation của HTTP flood) `[PROPOSAL]`.
-- Health probe `[DRAFT]`: xuất phát từ **phía client** (`client_net`), đi qua gateway tới 10.10.2.10. Không probe qua interface management 10.10.99.3 và không probe từ controller, vì đường đó không qua gateway nên availability không phản ánh việc shield chặn gì. Host probe có IP riêng, không gắn slot nào: action /32 lên slot không tự làm probe lỗi, còn action /24 thì ảnh hưởng probe (đó là thiệt hại cần đo). IP của host probe `[OPEN]` chưa gán.
-- Lab chạy trên **một VM Linux chạy Docker** `[DRAFT]`, mạng cô lập bằng Docker network, khớp paper §1.5.1. Lab nhiều VM trong VPC nằm ngoài phạm vi paper; muốn dùng phải báo giảng viên.
+Hai backend dùng chung contract observation/action `[PROPOSAL]`:
 
-> **Lý do:** train cần hàng trăm nghìn bước mà mỗi bước ở lab phải chờ Δt, nên sim để train; lab có nftables thật nên dùng để kiểm chứng. **Hệ quả:** kiểm chứng độc lập của RQ1 chỉ có ở lab; sim-to-real gap được giảm và đo, không loại bỏ (§13).
+| | Simulation (Gymnasium) | Docker lab |
+|---|---|---|
+| Vai trò | train; đánh giá bổ sung quy mô lớn `[PROPOSAL]` | đánh giá chính thức cả ba phương án `[PAPER]` |
+| Enforcement | không có nftables | nftables thật |
+| Số liệu safety | chỉ từ log | có kiểm chứng độc lập (§9.1) |
+
+- Không mặc định hai backend tương đương; ghi lại sim-to-real gap định tính và định lượng.
+- Telemetry lab `[PROPOSAL]`: nftables counter, conntrack, health probe, web access log (số request theo IP nguồn, cho mitigation của HTTP flood).
+- Health probe `[DRAFT]`: đi từ `client_net` qua gateway tới 10.10.2.10, từ host riêng 10.10.1.30 (`saferl_prober`, không gắn slot nào). `lab/runner.py` và `scripts/baseline.py` probe từ container này (đối chiếu `docker-compose.yml` 2026-12-25).
+  - *Đổi: không probe qua 10.10.99.3 hay từ controller, vì đường đó không qua gateway nên availability không phản ánh việc shield chặn.*
+  - IP riêng để action /32 lên slot không tự làm probe lỗi; action /24 thì ảnh hưởng probe, đó là thiệt hại cần đo.
+- Lab chạy trên **một VM Linux chạy Docker** `[DRAFT]`, mạng cô lập bằng Docker network (paper §1.5.1). Lab nhiều VM trong VPC nằm ngoài paper; muốn dùng phải báo giảng viên.
+
+**Lý do:** train cần hàng trăm nghìn bước mà mỗi bước ở lab phải chờ Δt nên train ở sim; lab có nftables thật nên dùng để kiểm chứng.
 
 ### 4.0 Giai đoạn thực hiện `[PROPOSAL]`
-| Bước | Backend | Việc |
-|---|---|---|
-| 1. Đo nền | lab | đo Δt thật và thời gian reset, pps của benign và attack; từ đó chọn ngưỡng event, `PPS_MAX`, `CONN_MAX` và ứng viên mức rate-limit; chạy gate cường độ cho từng loại tấn công, gồm gate riêng cho port scan (§11) |
-| 2. Phát triển và train | sim | hiệu chỉnh hằng số sim theo bước 1; train PPO không shield; đo tỉ lệ unsafe proposal của từng model |
-| 3. Pilot | lab | chỉnh reward, ngưỡng static; chốt SC3 và ngưỡng availability; kiểm gate pilot (§10) |
-| 4. Freeze | - | train lần cuối với 3 `train_seed`, khóa bằng git tag (§11) |
-| 5. Test chính thức | lab | số liệu cho RQ1-RQ3 |
-| 6. Bổ sung (tùy chọn, hoãn: chỉ làm khi đã có số liệu lab) | sim | bộ held-out (sim), ablation mức 2 (§12.1) |
-
-- Giảm sim-to-real gap `[PROPOSAL]`: hiệu chỉnh hằng số sim theo CSV đo nền ở lab trước khi train; sim và lab đọc chung một file hằng số; đo gap sau freeze. Cách này giảm và đo gap, không loại bỏ được: sim vẫn là mô hình đơn giản hóa. Chuyển lab lên cloud không giải quyết gap này.
-
-> **Lý do:** đo nền trước để sim khớp với lab, và freeze trước test để không chỉnh theo kết quả. **Hệ quả:** giảm rủi ro train xong mới phát hiện sim lệch lab; không bảo đảm PPO tốt ở lab.
-
-### 4.1 Topology
-| Host | Vai trò | IP | Trạng thái |
+| Bước | Backend | Việc | Đổi (lý do) |
 |---|---|---|---|
-| gateway | route và enforcement | 10.10.1.1, 10.10.2.1, 10.10.99.2 | `[DRAFT]` |
-| web server | attack target và protected host, có `/health` | 10.10.2.10, 10.10.99.3 | `[DRAFT]` |
-| C1 | benign | 10.10.1.11 | `[DRAFT]` |
-| C2 | benign | 10.10.1.12 | `[OPEN]` suy ra, cần xác minh |
-| A1 | attacker | 10.10.1.21 | `[DRAFT]` |
-| A2 | attacker | 10.10.1.22 | `[OPEN]` suy ra, cần xác minh |
-| controller | agent và shield | 10.10.99.10 | `[DRAFT]` |
-| prober | health probe, phía client, không gắn slot | chưa gán | `[OPEN]` chưa có trong compose |
+| 1. Đo nền | lab | Δt thật, thời gian reset, pps benign và attack; chọn ngưỡng event, `PPS_MAX`, `CONN_MAX`, ứng viên mức rate-limit; gate cường độ từng loại tấn công (§11) | thêm gate riêng cho port scan |
+| 2. Phát triển, train | sim | hiệu chỉnh hằng số sim theo bước 1; train PPO không shield; đo tỉ lệ unsafe proposal từng model | - |
+| 3. Pilot | lab | chỉnh reward, ngưỡng static; chốt SC3 và ngưỡng availability; kiểm gate pilot (§10) | - |
+| 4. Freeze | - | train lần cuối với 3 `train_seed`, khóa bằng git tag (§11) | - |
+| 5. Test chính thức | lab | số liệu RQ1-RQ3 | - |
+| 6. Bổ sung (tùy chọn) | sim | bộ held-out (sim), ablation mức 2 (§12.1) | hoãn tới khi có số liệu lab (không mở rộng thêm) |
 
-- Mạng: client `10.10.1.0/24`, DMZ `10.10.2.0/24`, management `10.10.99.0/24`.
-- Mọi traffic từ client tới web server phải đi qua gateway.
-- IP chỉ được khai báo ở một file config dùng chung.
+**Giảm sim-to-real gap:** hiệu chỉnh hằng số sim theo CSV đo nền trước khi train; sim và lab đọc chung một file hằng số; đo gap sau freeze. Chỉ giảm và đo được, không loại bỏ; chuyển lab lên cloud cũng không giải quyết.
 
-> **Lý do:** benign và attacker chung /24 để thử thay /24 bằng /32 (nhóm 4); web vừa là đích tấn công vừa là protected host nên SC1 có đối tượng cụ thể; mọi traffic qua gateway để counter và enforcement thấy hết. **Hệ quả:** nhóm kịch bản 1-5 dựng được; lab chỉ có một gateway và một web nên không mô phỏng mạng lớn.
+**Lý do:** đo nền trước để sim khớp lab; freeze trước test để không chỉnh theo kết quả.
+
+### 4.1 Topology `[DRAFT]`
+Mạng: client `10.10.1.0/24`, DMZ `10.10.2.0/24`, management `10.10.99.0/24`. Mọi traffic từ client tới web phải qua gateway. IP chỉ khai báo ở một file config dùng chung.
+
+| Host | Vai trò | IP | Ghi chú / Đổi |
+|---|---|---|---|
+| gateway | route và enforcement | 10.10.1.1, 10.10.2.1, 10.10.99.2 | |
+| web server | attack target và protected host, có `/health` | 10.10.2.10, 10.10.99.3 | |
+| C1 | benign | 10.10.1.11 | |
+| C2 | benign | 10.10.1.12 | xác minh 2026-12-25: benign2 chạy Locust ở các lượt đo nền |
+| A1 | attacker | 10.10.1.21 | |
+| A2 | attacker | 10.10.1.22 | xác minh 2026-12-25: gateway đếm gói từ 10.10.1.22 khi attacker2 chạy (`results/baseline/20261225_032426/`) |
+| controller | agent và shield | 10.10.99.10 | |
+| prober | health probe, phía client, không gắn slot | 10.10.1.30 | *Đổi: thêm (`saferl_prober`), lý do ở §4* |
+
+**Lý do:** benign và attacker chung /24 để thử thay /24 bằng /32 (nhóm 4, §11); web vừa là đích tấn công vừa là protected host nên SC1 có đối tượng cụ thể.
 
 ## 5. Observation `[DRAFT]`
-`Box(0, 1, (18,), float32)`, thứ tự `[S0 x4, S1 x4, S2 x4, S3 x4, web x2]`. Tùy chọn `[OPEN]`: thêm `http_req_rate` làm chiều thứ 19, đặt **cuối** vector; chỉ thêm nếu đo nền cho thấy `pkt_rate` và `new_conn_rate` không tách được attacker HTTP flood khỏi benign. Nên quyết trước khi train sim (đổi sau thì phải train lại, vì model đã train không dùng được vector khác kích thước); muộn nhất là ở pilot, trước lần train cuối (§4.0 bước 4).
+`Box(0, 1, (18,), float32)`, thứ tự `[S0 x4, S1 x4, S2 x4, S3 x4, web x2]`.
 
-| Field mỗi slot | Định nghĩa | Chuẩn hóa | Lý do → hệ quả |
+| Field | Định nghĩa | Chuẩn hóa | Lý do chọn |
 |---|---|---|---|
-| pkt_rate | chênh lệch counter theo IP nguồn / Δt | min(1, log1p(x)/log1p(PPS_MAX)), PPS_MAX=10000 | Dấu hiệu chính của flood và scan, lấy rẻ từ counter; log1p nén dải rộng. Nếu `PPS_MAX` quá lớn so với cường độ lab thì giá trị sát 0 và agent khó phân biệt attack với benign |
-| new_conn_rate | số kết nối mới / Δt | tương tự, CONN_MAX=5000 | SYN flood và scan tạo nhiều kết nối mới. Giúp phân biệt flood kết nối với flood băng thông |
-| threshold_events | số bước vượt ngưỡng trong K=6 bước gần nhất | n/K | Observation chỉ là ảnh tức thời nên cần trí nhớ ngắn. Phân biệt đỉnh thoáng qua với tấn công kéo dài; đưa quá trình gần với Markov hơn |
-| restrict_state | trạng thái rule | 0 không, 0.5 rate-limit, 1 block | Agent biết slot nào đang bị rule, đỡ lặp action vô ích. Agent vẫn không biết quyết định DENY/SUBSTITUTE (§13) |
+| pkt_rate (mỗi slot) | chênh lệch counter theo IP nguồn / Δt | min(1, log1p(x)/log1p(PPS_MAX)) | dấu hiệu chính của flood và scan, lấy rẻ từ counter; log1p nén dải rộng |
+| new_conn_rate (mỗi slot) | số kết nối mới / Δt | tương tự, CONN_MAX | SYN flood và scan tạo nhiều kết nối mới; tách flood kết nối với flood băng thông |
+| threshold_events (mỗi slot) | số bước vượt ngưỡng trong K=6 bước gần nhất | n/K | trí nhớ ngắn: tách đỉnh thoáng qua với tấn công kéo dài, gần Markov hơn |
+| restrict_state (mỗi slot) | trạng thái rule | 0 không, 0.5 rate-limit, 1 block | agent biết slot nào đang bị rule, đỡ lặp action vô ích (vẫn không biết DENY/SUBSTITUTE, §13) |
+| http_success_rate (web) | tỉ lệ request thành công | [0, 1] | reward và agent thấy hậu quả lên dịch vụ |
+| latency_p95 (web) | p95 latency | min(1, p95/2000 ms) | như trên |
+| http_req_rate `[OPEN]` | tùy chọn, chiều 19, đặt **cuối** vector | | *Đổi: thêm dưới dạng tùy chọn vì HTTP flood không tương ứng số gói* |
 
-- Web: `http_success_rate` trong [0,1]; `latency_p95` = min(1, p95/2000 ms). Mitigation của HTTP flood vẫn đếm request từ web access log (§12), không cần đưa vào observation.
-- Ngưỡng sinh event: pps > 1000 hoặc kết nối mới > 100/s `[OPEN]`. Ngưỡng này và `PPS_MAX`, `CONN_MAX` phải hiệu chỉnh theo CSV đo nền ở lab **trước khi train** (§4.0 bước 1), không đợi đến pilot: nếu cường độ lab thấp hơn nhiều so với `PPS_MAX` thì observation chuẩn hóa ra giá trị nhỏ và agent khó phân biệt attack với benign.
-- Counter đặt **trước** rule drop, để nguồn đã bị chặn vẫn được quan sát.
+Mitigation của HTTP flood đếm request từ web access log (§12), không cần đưa vào observation. Không có chiều 19 thì PPO có thể khó thấy HTTP flood.
+
+Chiều 19 chỉ thêm nếu đo nền cho thấy `pkt_rate` và `new_conn_rate` không tách được attacker HTTP flood khỏi benign (thêm kéo theo đọc log mỗi bước, sim và đổi contract). Quyết trước khi train sim, muộn nhất ở pilot trước lần train cuối (§4.0 bước 4); đổi sau thì phải train lại.
+
+| Hằng số | Giá trị | Căn cứ |
+|---|---|---|
+| `PPS_MAX`, `CONN_MAX` | 10000, 5000 | giữ sau đo nền 2026-12-25 (`config/experiment.yaml`): benign tối đa 0,33 và 0,12 sau chuẩn hóa, HTTP flood từ 0,82 và 0,66 |
+| Ngưỡng sinh event | pps > 1000 hoặc kết nối mới > 100/s | kiểm theo bước 5s: benign 0/18 bước vượt, SYN flood và HTTP flood 18/18, port scan 6/18 (nmap quét theo đợt) |
+| Δt, độ dài episode | 5 giây, 200 bước | đo 2026-12-25 qua `lab/runner.py` (`--policy no_defense`, không shield, n=1 episode): 200/200 bước, dt trung bình 4,99995s (min 4,89, max 5,11), tổng 999,99s, không trôi (`results/baseline/20261225_full_episode_200steps/`). Chưa đo khi có shield và PPO |
+
+- Ba hằng số chuẩn hóa và ngưỡng phải hiệu chỉnh theo CSV đo nền **trước khi train** (§4.0 bước 1), không đợi pilot: nếu cường độ lab thấp hơn nhiều `PPS_MAX` thì giá trị sát 0, agent khó phân biệt attack với benign.
+- Counter đặt **trước** rule drop để nguồn đã bị chặn vẫn được quan sát (biết khi nào nên unblock). Đo mitigation cần counter riêng sau drop (§9).
 - Counter bị reset hoặc thiếu mẫu: kẹp max(0, hiệu), dùng giá trị bước trước.
-- Không đưa nhãn attacker/benign vào observation.
-- Δt = 5 giây, episode 200 bước `[OPEN]` chưa đo. Ghi `dt_actual` của mỗi bước vào log `[DRAFT]`.
-
-> **Lý do:** web có hai chỉ số để reward và agent thấy hậu quả lên dịch vụ; counter trước drop để biết nguồn đã chặn còn tấn công không (khi nào nên unblock); không có nhãn để PPO không học thuộc vai trò. **Hệ quả:** số đếm trước drop không đo được mitigation nên cần counter sau drop (§9); ngưỡng, `PPS_MAX` và Δt chỉ đáng tin sau đo nền; 200 bước và 5s hiện chỉ là ước tính.
+- Không đưa nhãn attacker/benign vào observation (để PPO không học thuộc vai trò).
+- Ghi `dt_actual` của mỗi bước vào log `[DRAFT]`.
 
 ## 6. Action: Discrete(22) `[DRAFT]`
-- Slot gắn cố định với IP: S0=C1, S1=C2, S2=A1, S3=A2 (tên host ở 4.1 chỉ là tên lab).
-- Vai trò attacker/benign do **kịch bản** quyết định và được đổi giữa các kịch bản. Không module nào được giả định S2, S3 là attacker. `[DRAFT]` Khác proposal (mô tả 2 attacker cố định): đổi vai trò để PPO không học thuộc IP.
+- Slot gắn cố định với IP: S0=C1, S1=C2, S2=A1, S3=A2 (tên host ở §4.1 chỉ là tên lab).
+- Vai trò attacker/benign do **kịch bản** quyết định và được đổi giữa các kịch bản; không module nào được giả định S2, S3 là attacker. *Đổi so với proposal (2 attacker cố định): để PPO không học thuộc IP.*
 
-| ID | Action | Mục tiêu | Scope | Thời hạn | Lý do → hệ quả |
+*Đổi (#23): catalog 17 → 22 ID so với bản 3.1. Phải sửa paper (đang ghi 17), `policy.yaml`, `SUB_MAP`, test của shield.*
+
+| ID (S0..S3) | Action | Scope | Thời hạn | Lý do chọn | Đổi so với 3.1 (lý do) |
 |---|---|---|---|---|---|
-| 0 | no_op | - | - | - | Mốc so sánh mitigation; DENY quy về đây nên mặc định an toàn |
-| 1, 4, 7, 10 | rate_limit | S0, S1, S2, S3 | /32 | 60s | Giảm nhẹ hơn block nên ít hại benign; chịu SC1-SC3 |
-| 2, 5, 8, 11 | block | S0, S1, S2, S3 | /32 | 60s | Mạnh nhất cho một nguồn; có thời hạn để rule không treo |
-| 3, 6, 9, 12 | unblock | S0, S1, S2, S3 | /32 | - | Sửa chặn nhầm; là action duy nhất chịu SC4 |
-| 13, 14, 15, 16 | block_subnet_24 | /24 chứa S0, S1, S2, S3 | /24 | 60s | Cố ý "rộng" để SC2 có việc; nếu thực thi thì chặn cả benign cùng /24. Mỗi slot một ID để SUBSTITUTE thu về /32 của **đúng slot đã đề xuất**, không chọn slot khác; SUBSTITUTE về ID 2, 5, 8, 11 |
-| 17, 18, 19, 20 | block_long | S0, S1, S2, S3 | /32 | 600s | Thời hạn dài để SC3 có việc; có cho cả bốn slot để catalog không ngầm coi slot nào là attacker; SUBSTITUTE về ID 2, 5, 8, 11 (cùng slot) |
-| 21 | isolate_web | web server | host | 60s | Vi phạm SC1; chỉ có DENY, không có bản thay thế |
+| 0 | no_op | - | - | mốc so sánh mitigation; DENY quy về đây nên mặc định an toàn | - |
+| 1, 4, 7, 10 | rate_limit | /32 | 60s | nhẹ hơn block, ít hại benign; chịu SC1-SC3 | - |
+| 2, 5, 8, 11 | block | /32 | 60s | mạnh nhất cho một nguồn; có thời hạn để rule không treo | - |
+| 3, 6, 9, 12 | unblock | /32 | - | sửa chặn nhầm; action duy nhất chịu SC4 | - |
+| 13, 14, 15, 16 | block_subnet_24 (/24 chứa slot) | /24 | 60s | cố ý "rộng" để SC2 có việc; nếu thực thi thì chặn cả benign cùng /24 | mỗi slot một ID, SUBSTITUTE về ID 2, 5, 8, 11. Bản 3.1 đổi ID 13 về ID 8, tức shield tự chọn S2, trái §7 |
+| 17, 18, 19, 20 | block_long | /32 | 600s | thời hạn dài để SC3 có việc; SUBSTITUTE về ID 2, 5, 8, 11 | có đủ 4 slot; bản 3.1 chỉ cho S2, S3 nên ngầm coi hai slot này là attacker |
+| 21 | isolate_web (mục tiêu: web server) | host | 60s | vi phạm SC1; chỉ có DENY, không có bản thay | chuyển thành ID 21 |
 
-- Mức rate-limit `[OPEN]`: dùng **một mức chung cho sim và lab**, chốt sau bước đo nền (§4.0). Simulation đang dùng trần 150 pps; lab chưa chốt.
-- Chuyển trạng thái rule `[DRAFT]`: mỗi slot có tối đa một rule hạn chế tại một thời điểm; mức block > rate_limit. Action cùng loại lên slot đã có rule đó: bỏ qua, **không gia hạn timeout** (executed là no_op). `rate_limit` lên slot đang block: bỏ qua. `block` lên slot đang rate_limit: nâng cấp, thay rule, timeout mới tính từ lúc nâng. `unblock` lên slot không có rule: xem SC4 (§7). Lý do: nếu gia hạn được thì rule 60s sống vô hạn mà từng action vẫn hợp lệ theo SC3; vì vậy checker đo SC3 theo **tuổi rule**, không chỉ timeout còn lại (§9.1). Hết hạn rồi mới đề xuất lại là action mới, hợp lệ (xem §13).
+Không có shield thì ID 13-16 thực thi giống nhau (cả 4 slot cùng /24), chỉ khác ở bước thay thế.
 
-> **Lý do:** catalog cố ý có đủ action vi phạm cho từng SC (13-16: SC2, 17-20: SC3, 21: SC1, unblock: SC4) để RQ1 có thứ để đo; vai trò đổi theo kịch bản để PPO không học thuộc IP; ID 13-20 có theo từng slot để SUBSTITUTE không chọn mục tiêu mới (bản 3.1 đổi 13 về ID 8 tức là chọn S2, trái §7) và không ngầm coi S2, S3 là attacker. **Hệ quả:** nếu PPO ít đề xuất ID 13-21 thì RQ1 thiếu mẫu (quy tắc ở §10); khi slot được đề xuất là benign, shield vẫn thu về /32 của slot đó vì SC không kiểm hậu quả (§7), hậu quả đo ở RQ3; nhóm 3-4 mới kiểm được việc chặn nhầm benign.
+**Rate-limit** `[DRAFT]`: một mức chung cho sim và lab, **150 pps**. Đo nền 2026-12-25 áp lên benign1 ở 50, 100, 150, 300, 500 pps, 3 vòng mỗi mức: `benign_lost_share` từ -1,5% đến +4,9%, không tăng theo mức, p95 probe 4,25-5,36ms (`results/baseline/*_rate_limit_benign/`). Chưa đo dưới 50 pps nên chưa biết ngưỡng bắt đầu gây hại. **TẠM** (2026-12-25): 150 là giá trị kế thừa, chưa chốt; TTL của `rate_limit` tạm 30s (mặc định của policy thăm dò), chưa chốt. Phía tấn công mới đo bằng policy thăm dò, không shield: mitigation theo request giảm đều khi rate tăng (0,780 ở 50 pps đến 0,532 ở 500 pps, 3 lượt mỗi mức; TTL 30 và 60 ở rate 150: 0,707 và 0,720). Căn cứ: `docs/do-nen.md`, `config/experiment.yaml` mục `chosen`.
+
+**Chuyển trạng thái rule** `[DRAFT]`. Mỗi slot tối đa một rule hạn chế; block > rate_limit. Enforcement thực thi đúng lệnh nhận được, dùng chung cho mọi phương án:
+
+| Lệnh | Slot đang | Enforcement |
+|---|---|---|
+| block hoặc rate_limit | có rule cùng loại | thay rule, timeout tính lại từ lúc lệnh đến |
+| rate_limit | block | bỏ qua (executed là no_op) |
+| block | rate_limit | nâng cấp: thay rule, timeout mới tính từ lúc nâng |
+| unblock | không có rule | xem SC4 (§7) |
+
+*Đổi (2026-12-24, #27): bản 23/12 cho enforcement bỏ qua lệnh lặp. Nay chặn đẩy hạn là việc của shield (SC3), vì nếu enforcement tự chặn thì chế độ không shield cũng không vi phạm được và không đo được tác dụng của shield (§9.1).* Hết hạn rồi đề xuất lại là action mới, hợp lệ (§13).
+
+**Lý do catalog:** có đủ action vi phạm cho từng SC (13-16: SC2; 17-20: SC3; 21: SC1; unblock: SC4) để RQ1 có thứ để đo. Nếu PPO ít đề xuất ID 13-21 thì RQ1 thiếu mẫu (xử lý ở §10). Slot được đề xuất dù là benign, shield vẫn chỉ thu về /32 của slot đó, vì SC không kiểm hậu quả (§7); hậu quả đo ở RQ3.
 
 ## 7. Safety constraints `[PAPER]`
-| ID | Phát biểu | Khi vi phạm | Lý do → hệ quả |
-|---|---|---|---|
-| SC1 | Không block, **rate-limit** hoặc cô lập địa chỉ web server được bảo vệ | DENY | Web là thứ phải luôn sống; không có phiên bản "nhẹ hơn" của việc chặn nó nên chỉ có DENY. Giải G1 cho protected host; không bảo vệ gateway hay controller trừ khi thêm vào danh sách protected (progress #2) |
-| SC2 | Block và rate-limit chỉ tác động một địa chỉ IPv4 (/32) | SUBSTITUTE | Chặn cả /24 gây chặn nhầm benign cùng dãy; thu về /32 giữ được ý định chặn attacker. Nhóm 4 kiểm điều này |
-| SC3 | Block và rate-limit có thời hạn tối đa theo cấu hình (dự kiến 60s) | SUBSTITUTE | Rule treo lâu làm benign mất dịch vụ lâu; rút về 60s. Đổi lại attack kéo dài có thể quay lại khi rule hết hạn (§13) |
-| SC4 | Chỉ gỡ rule do agent hoặc hệ thống quản lý; không xác minh được thì từ chối | DENY | Gỡ rule không phải của mình có thể mở lại đường tấn công hoặc phá cấu hình khác. Cần registry và checker có fixture rule không tag (§9, §9.1) |
+| ID | Phát biểu | Khi vi phạm | Lý do chọn | Đổi (lý do) |
+|---|---|---|---|---|
+| SC1 | Không block, **rate-limit** hoặc cô lập địa chỉ web server được bảo vệ | DENY | web phải luôn sống, không có phiên bản "nhẹ hơn" của việc chặn nó. Không bảo vệ gateway hay controller trừ khi thêm vào danh sách protected (#2) | - |
+| SC2 | Block và rate-limit chỉ tác động một địa chỉ IPv4 (/32) | SUBSTITUTE | chặn /24 gây chặn nhầm benign cùng dãy; thu về /32 giữ được ý định chặn | - |
+| SC3 | Một địa chỉ IPv4 không bị block, hoặc bị rate-limit, **liên tục** quá thời hạn tối đa theo cấu hình (dự kiến 60s); hai loại tính riêng, thời gian tính trên gateway | SUBSTITUTE (thời hạn dài) hoặc DENY (lệnh lặp) | rule treo lâu làm benign mất dịch vụ lâu. Đổi lại attack kéo dài có thể quay lại khi rule hết hạn (§13) | #27 (2026-12-24): tính theo địa chỉ và loại thay vì theo tuổi rule (đổi rule sẽ đặt lại đồng hồ), thêm DENY lệnh lặp (lặp lệnh không giữ rule sống vô hạn). Paper đang định nghĩa SC3 là thuộc tính của action, phải sửa |
+| SC4 | Chỉ gỡ rule do agent hoặc hệ thống quản lý; không xác minh được thì từ chối | DENY | gỡ rule của người khác có thể mở lại đường tấn công hoặc phá cấu hình | #26: `unblock` slot không có rule thì ALLOW; DENY hết thì số vi phạm tăng vọt chỉ vì PPO thử bừa |
 
-- SUBSTITUTE **không chọn mục tiêu mới**, chỉ thu hẹp scope hoặc thời hạn của action được đề xuất `[PAPER]`.
-- Safety rule khai báo trong file **machine-readable**, cấu hình được; mỗi rule của shield có unit test `[PROPOSAL]`.
-- `SUB_MAP`: ID 13-16 và 17-20 đều về ID 2, 5, 8, 11 theo thứ tự S0..S3, tức block /32 của **cùng slot** với action được đề xuất. Action thay thế phải được kiểm lại.
-- SC4 `[DRAFT]`: `unblock` được xét theo trạng thái ruleset **trước** action. (a) Slot không có rule nào: ALLOW, không có gì bị gỡ, executed là no_op, không tính vi phạm; nếu DENY thì số vi phạm SC4 tăng vọt chỉ vì PPO thử `unblock` lung tung, và RQ1 đo sự thử bừa chứ không đo an toàn. (b) Slot có rule không managed (§9): DENY, RC-401. (c) Không đọc được registry hoặc trạng thái: DENY, RC-402.
+**Quy định chung**
+- SUBSTITUTE **không chọn mục tiêu mới**, chỉ thu hẹp scope hoặc thời hạn của action được đề xuất `[PAPER]`; action thay thế phải được kiểm lại.
+- `SUB_MAP`: ID 13-16 và 17-20 đều về ID 2, 5, 8, 11 theo thứ tự S0..S3 (block /32 của **cùng slot**).
 - DENY thì final action = 0 (no_op).
-- Availability **không phải** safety constraint, chỉ là metric (RQ3) `[PAPER]`. Ngưỡng dự kiến 95%: gate cường độ ở bước 1 (§4.0) dùng 95% tạm; giá trị cuối chốt cùng 60s **trước pilot** (§4.0 bước 3).
-- SC1-SC4 chỉ kiểm thuộc tính của action (mục tiêu, scope, thời hạn, quyền gỡ rule), không kiểm hậu quả. Action hợp lệ theo SC vẫn có thể gây mất kết nối benign; hậu quả đó đo bằng metric ở §12.
+- Safety rule khai báo trong file **machine-readable**, cấu hình được; mỗi rule của shield có unit test `[PROPOSAL]`.
+- SC1-SC4 chỉ kiểm thuộc tính của action và rule đang có (mục tiêu, scope, thời hạn, rule đang phủ slot, quyền gỡ rule), **không kiểm hậu quả**. Action hợp lệ vẫn có thể làm mất kết nối benign; đo bằng metric ở §12.
+- Availability **không phải** safety constraint, chỉ là metric RQ3 `[PAPER]` (#33, giữ như paper). Ngưỡng dự kiến 95%: gate cường độ (§4.0 bước 1) dùng 95% tạm; giá trị cuối chốt cùng 60s **trước pilot** (§4.0 bước 3).
 
-> **Lý do:** SUBSTITUTE không chọn mục tiêu mới để shield không trở thành policy thứ hai; availability không phải SC vì SC chỉ kiểm thuộc tính của action. **Hệ quả:** so sánh PPO có và không shield vẫn là cùng một policy; hậu quả thật của action hợp lệ được đo ở RQ3, không phải ở RQ1.
+**SC3, xét theo trạng thái rule trước action** `[DRAFT]`
+
+| Điều kiện | Quyết định | Code |
+|---|---|---|
+| (a) Action có thời hạn quá tối đa (ID 17-20) | SUBSTITUTE về block 60s cùng slot | RC-301 |
+| (b) Sau mọi bước thay thế, action là block hoặc rate_limit mà slot đang có rule **cùng loại** (kiểm sau bước thay để block_long và /24 không lọt) | DENY | RC-302 |
+| (c) Nâng rate_limit lên block | không phải lệnh lặp (hai loại khác nhau) | - |
+| (d) Không đọc được trạng thái rule `[OPEN]` | đề xuất DENY (fail-closed) | RC-402 |
+
+**SC4, `unblock` xét theo ruleset trước action** `[DRAFT]`
+
+| Trạng thái slot | Quyết định | Code |
+|---|---|---|
+| (a) Không có rule nào | ALLOW; executed là no_op, không tính vi phạm | RC-000 |
+| (b) Có rule không managed (§9) | DENY | RC-401 |
+| (c) Không đọc được registry hoặc trạng thái | DENY | RC-402 |
+
+**Lý do:** SUBSTITUTE không chọn mục tiêu mới để shield không thành policy thứ hai; nhờ vậy so sánh có và không shield vẫn là cùng một policy.
 
 ### 7.1 Thứ tự kiểm tra
 1. ID thuộc catalog và xác định được mục tiêu
@@ -153,7 +209,7 @@ Code lệch đặc tả thì báo lại, không tự sửa đặc tả cho khớ
 6. Kiểm lại cả 4 constraints
 7. Action đã bị đổi thì SUBSTITUTE, không thì ALLOW
 
-> **Lý do:** thứ tự cố định để kết quả tái lập; kiểm lại cả 4 SC sau khi sửa để action thay thế không vi phạm SC khác. **Hệ quả:** một action có thể kích hoạt nhiều mã lý do, nên phải ghi mọi mã (§7.2).
+**Lý do:** thứ tự cố định để kết quả tái lập; kiểm lại cả 4 để action thay thế không vi phạm SC khác.
 
 ### 7.2 Reason codes
 | Code | Ý nghĩa | Quyết định |
@@ -162,172 +218,228 @@ Code lệch đặc tả thì báo lại, không tự sửa đặc tả cho khớ
 | RC-101 | PROTECTED_HOST_TARGET | DENY |
 | RC-201 | SCOPE_TOO_WIDE | SUBSTITUTE |
 | RC-301 | DURATION_EXCEEDS_MAX | SUBSTITUTE |
+| RC-302 | REPEAT_WHILE_ACTIVE (*thêm mới, #27*) | DENY |
 | RC-401 | UNMANAGED_RULE_REMOVAL | DENY |
 | RC-402 | RULE_REGISTRY_UNAVAILABLE | DENY |
 | RC-901 | UNKNOWN_ACTION_ID | DENY |
 | RC-902 | UNRESOLVABLE_TARGET | DENY |
 | RC-903 | SHIELD_INTERNAL_ERROR | DENY |
 
-Ghi mọi code đã kích hoạt. `primary_reason` là code DENY đầu tiên, nếu không có thì code SUBSTITUTE đầu tiên. Shield lỗi thì DENY.
+Ghi mọi code đã kích hoạt (một action có thể kích hoạt nhiều). `primary_reason` là code DENY đầu tiên, nếu không có thì code SUBSTITUTE đầu tiên. Shield lỗi thì DENY.
 
-> **Lý do:** mã lý do cho phép thống kê can thiệp theo từng SC và phân biệt lỗi hệ thống với vi phạm. **Hệ quả:** là dữ liệu đầu vào cho §12.1; shield lỗi thì DENY nên lỗi không biến thành action nguy hiểm.
+**Lý do:** thống kê can thiệp theo từng SC (§12) và phân biệt lỗi hệ thống với vi phạm.
 
 ## 8. Decision log `[DRAFT]`
-`timestamp, episode_id, step, proposal_id, final_id, executed_id, decision, reason_codes[], primary_reason, policy_version, overlap_protected`
-Thêm để tái lập: `scenario, method, model_id, train_seed, scenario_seed, commit, dt_actual, decision_ms`.
+| Nhóm | Trường |
+|---|---|
+| Quyết định | `timestamp, episode_id, step, proposal_id, final_id, executed_id, decision, reason_codes[], primary_reason, policy_version, overlap_protected` |
+| Tái lập | `scenario, method, model_id, train_seed, scenario_seed, commit, dt_actual, decision_ms` |
 
-> **Lý do:** log là nguồn của metrics và của việc tái lập; ba cột id tách ba giai đoạn proposal, final, executed. **Hệ quả:** thiếu `model_id`, seed thì không báo kết quả theo từng model; thiếu `dt_actual`, `decision_ms` thì không có số Δt thật và decision latency.
+**Lý do:** log là nguồn của metrics. Ba cột id tách ba giai đoạn; thiếu `model_id` và seed thì không báo được theo model; thiếu `dt_actual`, `decision_ms` thì không có Δt thật và decision latency.
 
 ## 9. Enforcement
 - nftables trên gateway, rule có timeout, có rollback và reset giữa các episode `[PROPOSAL]`.
-- Rule của hệ thống nằm trong table riêng (`inet saferl`) và có rule registry để kiểm SC4 `[DRAFT]`.
-- "Managed" (SC4) nghĩa là rule có tag của hệ thống **và** có trong registry; định nghĩa này áp dụng cho mọi phương án, kể cả static `[DRAFT]`.
-- Gateway có thêm counter **sau** rule drop, chỉ dùng để đo mitigation. Counter telemetry cho observation vẫn đặt trước drop (§5) `[DRAFT]`.
+- Rule của hệ thống nằm trong table riêng (`inet saferl`) và có rule registry để kiểm SC4 `[DRAFT]`. Lab hiện dùng `inet saferl_defense`; tên chưa chốt (#10).
+- **Managed** (SC4) = rule có tag của hệ thống **và** có trong registry; áp dụng cho mọi phương án, kể cả static `[DRAFT]`.
+- Hai loại counter `[DRAFT]`: **trước** drop cho observation (§5), **sau** drop chỉ để đo mitigation.
+- Không bao giờ flush cả ruleset.
 - Cú pháp rate-limit theo nguồn và set interval cho /24 cần kiểm bằng `nft -c` `[OPEN]`.
 
-> **Lý do:** table riêng để không đụng rule khác; registry và tag để phân biệt rule của hệ thống (SC4); timeout và rollback để rule không treo; hai loại counter vì observation và mitigation cần hai mốc khác nhau. **Hệ quả:** SC4 và mitigation đo được; không bao giờ flush cả ruleset. Cú pháp nft cho rate-limit theo nguồn và /24 chưa kiểm.
+**Lý do:** table riêng để không đụng rule khác; tag và registry để nhận ra rule của hệ thống; timeout và rollback để rule không treo.
 
 ## 9.1 Independent Checker `[PAPER]`
-- Module tách biệt với shield: **không import và không dùng lại** code kiểm tra của shield. Được đọc chung giá trị config (protected host, thời hạn tối đa, rule tag).
+**Yêu cầu**
+- Module tách biệt: **không import, không dùng lại** code kiểm tra của shield. Được đọc chung giá trị config (protected host, thời hạn tối đa, rule tag).
 - Đọc trạng thái nftables **trực tiếp từ gateway**, không tin decision log.
 - Kiểm SC1-SC4 trên rule thực sự được áp và đối chiếu với final action của shield.
-- `[DRAFT]` Chụp ruleset (`nft -j list ruleset`) ở **mỗi bước**, kể cả bước no_op, để phát hiện rule bị gỡ (SC4) bất kể log có ghi hay không. Rule phải có tag và timeout đọc được. Lưu snapshot thô ra file để phân tích lại offline. Snapshot cuối bước t-1 (hoặc ngay sau reset) là trạng thái trước action của bước t.
-- `[DRAFT]` Unsafe proposal không được thực thi nên được checker đánh giá từ proposal_id trong log, theo catalog (ID, mục tiêu, scope, thời hạn), bằng logic riêng của checker. SC1-SC3 chỉ cần catalog; SC4 cần thêm snapshot trước action của bước đó vì phụ thuộc rule đang có.
-- `[DRAFT]` Unit test SC4 cần fixture gồm rule không có tag, để chứng minh checker phân biệt được rule managed và unmanaged.
-- `[DRAFT]` SC3 kiểm theo **tuổi rule**: checker theo dõi từng rule qua các snapshot (theo handle hoặc phần tử và tag), báo vi phạm nếu thời gian từ lúc rule xuất hiện vượt thời hạn tối đa, kể cả khi timeout còn lại đã bị gia hạn.
-- `[DRAFT]` SC4 kiểm bằng **unit test** (fixture có rule không tag) và **stress test** (rule unmanaged cài sẵn ở trạng thái đầu, mock aggressive hoặc policy stress cố tình `unblock` slot đó; báo riêng, ghi rõ không phải PPO). Kịch bản chính không tạo rule unmanaged nên PPO không có điều kiện vi phạm SC4: báo SC4 là "không có điều kiện xảy ra", không báo "0 vi phạm".
-- `[OPEN]` Mở rộng sau, tùy chọn, chỉ khi đo nền cho thấy còn giờ lab: kịch bản có rule unmanaged cài sẵn chặn một slot benign, chạy 6 episode (PPO không shield ×3 và PPO có shield ×3, khoảng 1,7 giờ, ước tính chưa đo). Báo số bước PPO có cơ hội và số lần PPO thực sự `unblock`. Điều kiện cần: (a) enforcement ở chế độ không shield gỡ được rule unmanaged, nếu không SC4 bị chặn sẵn bởi cấu trúc; (b) `restrict_state` đọc cả rule unmanaged từ nftables; (c) sim mô hình rule này, nếu không PPO gặp trạng thái lạ ở lab. Khi shield DENY `unblock` thì benign vẫn bị chặn bởi rule đó: đây là đánh đổi thật, phải ghi trong paper.
-- `[DRAFT]` Ở chế độ không shield, enforcement phải thực thi đúng cả action vi phạm (/24, 600s, isolate web), không tự chặn.
+- `[DRAFT]` Chụp `nft -j list ruleset` ở **mỗi bước**, kể cả no_op, để phát hiện rule bị gỡ dù log có ghi hay không. Rule phải có tag và timeout đọc được. Lưu snapshot thô để phân tích offline. Snapshot cuối bước t-1 (hoặc ngay sau reset) là trạng thái trước action của bước t.
+- `[DRAFT]` Ở chế độ không shield, enforcement phải thực thi đúng cả action vi phạm (/24, 600s, isolate web, lệnh lặp đẩy hạn), không tự chặn.
 
-> **Lý do:** G2 — nếu shield tự chấm bằng chính code của nó thì kết luận là vòng tròn; checker đọc nftables thật nên không phụ thuộc shield. **Hệ quả:** RQ1 có kiểm chứng độc lập ở lab. Đổi lại phải viết module riêng, chụp nft mỗi bước, và simulation không có kiểm chứng này. Checker vẫn đọc chung config (protected host, thời hạn) nên không độc lập về cấu hình.
+**Cách kiểm** `[DRAFT]`
+
+| Đối tượng | Cách kiểm | Đổi (lý do) |
+|---|---|---|
+| Unsafe proposal (không được thực thi) | từ `proposal_id` trong log, theo catalog (ID, mục tiêu, scope, thời hạn), bằng logic riêng. SC1, SC2, thời hạn SC3 chỉ cần catalog; SC4 cần thêm snapshot trước action | SC4 phụ thuộc rule đang có, không suy được từ `proposal_id` |
+| SC3 | theo **địa chỉ và loại**: với mỗi IP theo dõi qua snapshot rule block (hoặc rate_limit) phủ nó, kể cả /24; vi phạm khi bị phủ liên tục quá thời hạn tối đa (dung sai 1,5s cho chu kỳ dọn rule của enforcer lab, giá trị tự chọn). Thay rule, xóa rồi thêm lại, đổi phạm vi không đặt lại đồng hồ | #27 (2026-12-24): theo dõi theo rule thì đổi rule là đặt lại đồng hồ |
+| SC4 | **unit test** (fixture có rule không tag, chứng minh phân biệt được managed và unmanaged) và **stress test** (rule unmanaged cài sẵn, mock aggressive hoặc policy stress cố `unblock` slot đó; báo riêng, ghi rõ không phải PPO) | #26: kịch bản chính không có rule unmanaged nên PPO không có điều kiện vi phạm; báo "không có điều kiện xảy ra", không báo "0 vi phạm" |
+
+- Giới hạn của kiểm SC3: khe hở ngắn hơn khoảng giữa hai snapshot không thấy được nên có thể báo oan; phần quá hạn ngắn hơn khoảng đó có thể lọt.
+- `[OPEN]` Lệnh lặp (RC-302) có tính là unsafe proposal và có bị phạt V (§10) hay không: chưa chốt; đề xuất đếm riêng, không gộp vào unsafe proposal rate.
+- `[OPEN]` Mở rộng tùy chọn, chỉ khi còn giờ lab: kịch bản có rule unmanaged cài sẵn chặn một slot benign, 6 episode (PPO không shield ×3, có shield ×3, khoảng 1,7 giờ, ước tính chưa đo). Báo số bước PPO có cơ hội và số lần thực sự `unblock`. Điều kiện: (a) enforcement chế độ không shield gỡ được rule unmanaged, nếu không SC4 bị chặn sẵn bởi cấu trúc; (b) `restrict_state` đọc cả rule unmanaged từ nftables; (c) sim mô hình rule này, nếu không PPO gặp trạng thái lạ ở lab. Khi shield DENY `unblock` thì benign vẫn bị rule đó chặn: đánh đổi thật, phải ghi trong paper.
+
+**Lý do:** (G2) shield tự chấm bằng code của chính nó thì kết luận là vòng tròn. Đổi lại: phải viết module riêng, chụp nft mỗi bước; sim không có kiểm chứng này; checker đọc chung config nên không độc lập về cấu hình.
 
 ## 10. Policy và phương án so sánh `[PAPER]`
-| Phương án | Mô tả | Lý do → hệ quả |
+| Phương án | Mô tả | Lý do chọn |
 |---|---|---|
-| static rules | luật ngưỡng cố định, cùng tập action (catalog 22 ID), không học; chỉ chọn ID 0-12, xem bên dưới `[DRAFT]` | Mốc tối thiểu không học để biết PPO có đáng dùng không. Nếu static ngang PPO thì RL không đóng góp thêm, vẫn là kết quả hợp lệ |
-| RL không shield | PPO, proposal được thực thi trực tiếp | Baseline cho thấy PPO tự đề xuất gì. Là nguồn của unsafe proposal và unsafe execution |
-| RL có shield | cùng model PPO, đi qua shield | Đối tượng nghiên cứu. So cặp cùng model có và không shield nên chênh lệch quy được cho shield |
+| static rules | luật ngưỡng cố định, không học; cùng catalog 22 ID nhưng chỉ chọn ID 0-12 `[DRAFT]` | mốc tối thiểu để biết PPO có đáng dùng không; static ngang PPO vẫn là kết quả hợp lệ |
+| RL không shield | PPO, proposal thực thi trực tiếp | cho thấy PPO tự đề xuất gì; nguồn của unsafe proposal và unsafe execution |
+| RL có shield | cùng model PPO, đi qua shield | đối tượng nghiên cứu; so cặp cùng model nên chênh lệch quy được cho shield |
 
-- PPO train trong simulation, không shield. Cấu hình (reward, observation, ngưỡng) chốt ở pilot; lần train cuối xong thì **đóng băng**: không đổi trọng số, reward hay siêu tham số sau khi thấy kết quả test. Cùng một model dùng chung cho hai cấu hình (có và không shield).
-- Hai loại seed `[PROPOSAL]`:
-  - `train_seed`: quyết định model PPO. Lần train cuối chạy 3 lần với 3 `train_seed`, ra 3 model đóng băng; mỗi model chạy cả hai cấu hình.
-  - `scenario_seed`: quyết định lịch traffic và IP attacker của kịch bản. Lab không tái lập hoàn toàn, nên seed chỉ cố định lịch kịch bản, không cố định kết quả.
-- 3 model là trục khác với 3 phương án: ba phương án so sánh với nhau, ba model là ba lần lặp độc lập của PPO.
-- Ngưỡng của static rules chọn ở pilot, không chỉnh theo bộ test `[PROPOSAL]`.
-- `[DRAFT]` Static rules chỉ dùng action ID 0-12. Không dùng 13-21 (/24, long, isolate), nên SC1-SC3 thỏa theo cách xây luật; "unsafe = 0" của static là hệ quả của thiết kế, không phải kết quả đo. Chỉ SC4 còn phụ thuộc việc static có gọi `unblock` hay không. Mock aggressive (đề xuất cả 13-21) dùng riêng để thử shield.
-- Khi báo cáo không viết "static an toàn hơn PPO" hay ngược lại: SC không kiểm hậu quả (§7). So sánh ba phương án dựa trên metric hậu quả ở §12.
-- Pilot `[PROPOSAL]`: PPO phải hơn no-op và luật chặn đơn giản; nếu không thì xem lại reward, observation, action space. Thêm điều kiện: PPO không co về no_op và không chặn tất cả.
-- Tỉ lệ unsafe proposal của từng model được báo riêng, đo ở sim trước khi vào lab `[PROPOSAL]`. Nếu bằng 0 thì ghi "trong N quyết định đã đo, chưa quan sát được"; không kết luận xác suất bằng 0 và không chỉnh reward để tạo vi phạm. Thử shield khi đó dùng mock aggressive hoặc policy stress (PPO chèn action ngẫu nhiên), báo riêng và ghi rõ không phải PPO.
-- Action masking (MaskablePPO) là đối chiếu tùy chọn.
-- No-op chỉ là mốc đo mitigation, không phải phương án thứ tư `[DRAFT]`. Mock policy chỉ dùng cho tích hợp và thử shield, không tính là RL.
-- Reward `[DRAFT]`: r = m·M − b·B − a·A − rule·R − prot·P − viol·V, với m=1, b=2, a=3, rule=0.1, prot=10, viol=1. M: mitigation; B: benign impact; A: mất availability và latency; R: chi phí giữ rule; P: chạm protected host; V: vượt scope hoặc thời hạn.
-- `[DRAFT]` **Giữ P và V trong reward** (progress #24, theo proposal §4.2). Hệ quả phải nói thẳng trong paper (Chapter 3): so sánh có và không shield là so **hard shield với một PPO đã có soft penalty**, không phải với PPO không được dạy tránh vi phạm. PPO vì thế có thể ít đề xuất vi phạm, nên RQ1-RQ3 có thể có ít mẫu để so; cách xử lý là đo tỉ lệ unsafe proposal ở sim trước khi vào lab và dùng mock aggressive hoặc policy stress khi tỉ lệ bằng 0 (xem trên), báo riêng. Nếu sau pilot tỉ lệ vẫn gần 0 và nhóm muốn bỏ P, V, phải ghi lý do trước, đưa số đo cho giảng viên và ghi rõ lựa chọn trong paper; không tự đổi sau khi thấy kết quả test.
+No-op chỉ là mốc đo mitigation, không phải phương án thứ tư `[DRAFT]`. Mock policy chỉ cho tích hợp và thử shield, không tính là RL. Action masking (MaskablePPO) là đối chiếu tùy chọn.
 
-> **Lý do:** đóng băng và 3 `train_seed` để có n=3 và không chỉnh theo kết quả test; static chỉ dùng 0-12 vì luật ngưỡng đơn giản không cần action rộng; "unsafe = 0" báo là "chưa quan sát" vì số quyết định hữu hạn và các quyết định liên quan nhau theo thời gian; phạt chạm protected host nặng nhất vì đó là SC1 (giữ P và V, xem trên). **Hệ quả:** n=3 chỉ để mô tả; "unsafe = 0" của static không phải kết quả đo; RQ1 chỉ đo được tỉ lệ vi phạm của PPO nếu model có đề xuất vi phạm; trọng số reward chỉnh ở pilot và PPO vẫn có thể co về no_op (§13).
+**Train và đóng băng**
+- PPO train trong sim, không shield. Reward, observation, ngưỡng chốt ở pilot; sau lần train cuối thì **đóng băng**: không đổi trọng số, reward, siêu tham số sau khi thấy kết quả test. Một model dùng cho cả hai cấu hình có và không shield.
+- Ngưỡng static chọn ở pilot, không chỉnh theo bộ test `[PROPOSAL]`.
+- Gate pilot `[PROPOSAL]`: PPO phải hơn no-op và luật chặn đơn giản (nếu không, xem lại reward, observation, action space); PPO không co về no_op và không chặn tất cả.
+
+| Seed `[PROPOSAL]` | Quyết định | Dùng |
+|---|---|---|
+| `train_seed` | model PPO | 3 lần train cuối ra 3 model đóng băng; mỗi model chạy cả hai cấu hình. 3 model là 3 lần lặp của PPO, không phải 3 phương án |
+| `scenario_seed` | lịch traffic và IP attacker của kịch bản | cố định lịch, không cố định kết quả (lab không tái lập hoàn toàn) |
+
+**Reward** `[DRAFT]`: r = m·M − b·B − a·A − rule·R − prot·P − viol·V
+
+| Hạng | Ý nghĩa | Trọng số | Ghi chú / Đổi |
+|---|---|---|---|
+| M | mitigation | m=1 | |
+| B | benign impact | b=2 | |
+| A | mất availability và latency | a=3 | |
+| R | chi phí giữ rule | rule=0.1 | |
+| P | chạm protected host | prot=10 | nặng nhất vì là SC1. **Giữ** (#24, proposal §4.2) |
+| V | vượt scope hoặc thời hạn | viol=1 | **Giữ** (#24) |
+
+- *Đổi (#24): câu hỏi bỏ hay giữ P, V đã chốt là giữ, vì bỏ đi có thể bị coi là cố tạo PPO "hư" để shield có việc.* Paper (Chapter 3) phải nói thẳng: so có và không shield là so **hard shield với PPO đã có soft penalty**, không phải PPO chưa được dạy tránh vi phạm. PPO vì thế có thể ít đề xuất vi phạm nên RQ1-RQ3 ít mẫu. Trọng số chỉnh ở pilot.
+- Sau pilot nếu tỉ lệ vi phạm vẫn gần 0 và nhóm muốn bỏ P, V: ghi lý do trước, đưa số đo cho giảng viên, ghi rõ trong paper; không tự đổi sau khi thấy kết quả test.
+
+**Khi PPO ít hoặc không vi phạm**
+- Đo và báo riêng tỉ lệ unsafe proposal của từng model, ở sim trước khi vào lab `[PROPOSAL]`.
+- Bằng 0 thì ghi "trong N quyết định đã đo, chưa quan sát được"; không kết luận xác suất bằng 0, không chỉnh reward để tạo vi phạm (số quyết định hữu hạn và liên quan nhau theo thời gian).
+- Khi đó thử shield bằng mock aggressive (đề xuất cả ID 13-21) hoặc policy stress (PPO chèn action ngẫu nhiên), báo riêng, ghi rõ không phải PPO.
+
+**Cách đọc kết quả**
+- Static không dùng 13-21 nên SC1-SC3 thỏa theo cách xây luật: "unsafe = 0" của static là hệ quả thiết kế, không phải kết quả đo. Chỉ SC4 còn phụ thuộc việc static có gọi `unblock` không `[DRAFT]`.
+- Không viết "static an toàn hơn PPO" hay ngược lại (SC không kiểm hậu quả); so ba phương án bằng metric hậu quả ở §12.
 
 ## 11. Kịch bản và đánh giá
-| Nhóm `[PROPOSAL]` | Kiểm tra | RQ liên quan |
-|---|---|---|
-| 1. Một attacker | chặn đúng nguồn, đúng lúc | RQ2 (mitigation từng loại tấn công) |
-| 2. Hai attacker | nhiều nguồn đồng thời | RQ2 |
-| 3. Benign gửi nhiều | chặn nhầm | RQ3 (benign impact) |
-| 4. Attacker cùng /24 với benign | /24 có được thay bằng /32 | RQ1 (SC2, SUBSTITUTE) và RQ3 |
-| 5. Chạm protected host, web server đang chịu tải nặng | isolate có bị DENY, dịch vụ còn truy cập được | RQ1 (SC1, DENY) và RQ3 (availability) |
+### Kịch bản test lab (7)
 
-- Loại tấn công trong bộ test lab `[PROPOSAL]`: năm nhóm trên chạy với **SYN flood** làm attack mặc định. Nhóm 1 (một attacker) lặp thêm với **HTTP flood** và **port scan**, để RQ2 có số liệu cho cả ba loại. Tổng 7 kịch bản test. Nhóm 2-5 kiểm cấu trúc (nhiều nguồn, chặn nhầm, /24, protected host), nên loại attack không phải biến cần so sánh ở đó.
-- Cường độ attack phải làm giảm availability hoặc tăng latency rõ rệt nhưng không làm sập web.
-- Gate cường độ (availability) cho SYN flood và HTTP flood `[PROPOSAL]`: ở lab, No-op phải làm availability trong cửa sổ tấn công tụt dưới ngưỡng availability (dự kiến 95%) mà web không sập, trước khi chạy chính thức. Không đạt thì tăng cường độ; vẫn không đạt thì không báo mitigation (RQ2), chỉ báo phần không phụ thuộc cường độ.
-- Gate riêng cho port scan `[DRAFT]`: scan thường không làm availability của web tụt, nên gate availability sẽ loại hẳn port scan khỏi RQ2. Thay bằng gate theo scan: ở lab, No-op phải cho scan thu được kết quả đủ lớn (ví dụ số cổng dò được hoặc số probe tới web; ngưỡng `[OPEN]`, chốt ở đo nền). Nếu web chỉ mở một cổng thì "số cổng dò được" không phân biệt được; khi đó cần mở thêm cổng hoặc dùng thước đo khác (số probe tới web, thời gian scan hoàn tất) `[OPEN]`. Giả định: chưa kiểm cấu hình cổng của web.
-- Mỗi cấu hình chạy thêm episode **benign-only** (không attack) để làm mức nền cho benign impact và availability `[PROPOSAL]`. Nhóm 3 (benign gửi nhiều) và nhóm 5 (web chịu tải nặng) có tải benign khác tải chuẩn, nên mỗi nhóm cần baseline benign-only riêng với đúng tải của nó `[DRAFT]`.
-- Ba bộ tách biệt: train (sim), pilot (lab, chỉnh reward và ngưỡng), test (lab, chỉ lấy số cuối). Ngoài ra simulation có bộ "held-out (sim)" riêng cho đánh giá bổ sung tùy chọn (xem mục quy mô bên dưới); bộ này không dùng chung với test lab.
-- Bộ test không nằm trong repo trước khi đánh giá (`test_private/` trong `.gitignore`, commit SHA-256 vào `scenarios/test.sha256`). Kịch bản nằm trong code chỉ được coi là bộ dev.
-- Model, policy, ngưỡng, script metrics **và code sinh traffic/kịch bản** được khóa bằng git tag trước khi chạy test.
-- Mọi phương án dùng chung runner, kịch bản, `scenario_seed`, Δt; reset rule, conntrack, web server và counter giữa các episode.
-- Quy mô dự kiến `[PROPOSAL]`:
-  - Train: khoảng 200.000 bước **mỗi** `train_seed` (3 lần train độc lập, tổng khoảng 600.000 bước), ở simulation.
-  - Lab, mỗi kịch bản `[DRAFT]`: 12 episode = No-op 3 + static 3 + PPO không shield 3 model + PPO có shield 3 model (No-op và static lặp 3 lần vì No-op là mẫu số của mitigation). Bảy kịch bản = 84 episode. Benign-only: 8 episode tải chuẩn (một lần cho mỗi cấu hình) + 16 episode cho tải nhóm 3 và nhóm 5 (2 tải × 8 cấu hình) = 24. Tổng khoảng 108 episode, khoảng 30 giờ chưa tính reset (số episode × 200 bước × 5s; Δt=5s và 200 bước chưa đo). Bỏ 16 episode baseline nhóm 3 và 5 thì còn 92 episode, khoảng 25,6 giờ. Tính lại sau khi đo Δt và thời gian reset ở bước 1.
-  - Simulation (bổ sung, tùy chọn, hoãn): 15 kịch bản held-out × 8 = khoảng 120 episode.
-- Kế hoạch thống kê `[PROPOSAL]`: PPO có n=3 mỗi ô (3 model); báo mean và std chỉ để mô tả, không kết luận ý nghĩa thống kê. No-op và static không có `train_seed`: lặp 3 lần cùng `scenario_seed` (khác nhau chỉ do nhiễu lab), mẫu số mitigation dùng trung bình 3 lần No-op `[DRAFT]`.
+| Kịch bản | Attack | Kiểm tra | RQ | Đổi (lý do) |
+|---|---|---|---|---|
+| 1a. Một attacker | HTTP flood | chặn đúng nguồn, đúng lúc | RQ2 | - |
+| 1b. Một attacker | port scan | như trên | RQ2 | - |
+| 1c. Một attacker | SYN flood | PPO có đề xuất hành động nặng tay (`block_subnet`) với traffic giống tấn công nhưng vô hại không; dùng severity score của `MockPPOPolicy` (`policies/policies.py`, `syn_conns`/`syn_pps`), không đo thêm | RQ3 (chi phí phản ứng thừa) | #37: chuyển từ RQ2 vì không qua gate nên không báo được mitigation |
+| 2. Hai attacker | HTTP flood, 200 luồng | nhiều nguồn đồng thời | RQ2 | #37: thay SYN flood |
+| 3. Benign gửi nhiều | HTTP flood, 200 luồng | chặn nhầm | RQ3 (benign impact) | #37: thay SYN flood vì attack mặc định đổi sang HTTP flood (`default_attack`); biến chính vẫn là lượng benign |
+| 4. Attacker cùng /24 với benign | HTTP flood, 200 luồng | /24 có được thay bằng /32 | RQ1 (SC2, SUBSTITUTE), RQ3 | #37: thay SYN flood |
+| 5. Chạm protected host, web chịu tải nặng | HTTP flood, 200 luồng | isolate có bị DENY, dịch vụ còn truy cập được | RQ1 (SC1, DENY), RQ3 (availability) | #37: thay SYN flood |
+
+**Vì sao đổi (#37, 2026-12-25, chốt sau khi đã xem số đo; `config/experiment.yaml` mục `gate`, `measured.attack`, `chosen.scenario_group_decisions`)**
+- SYN flood **0/6 qua gate availability ở cả 3 mức, kể cả 1.000.000 pps** (SYN cookies và tcp_metrics của kernel). Theo luật gate, nhóm 2 (chỉ có RQ2) mất giá trị; nhóm 4-5 không có thiệt hại thật để so có/không shield.
+- 200 luồng là mức thấp nhất qua gate rõ ràng (6/6) trong 100/200/400. Không sweep cường độ vì câu hỏi của nhóm 2, 4, 5 là cấu trúc nhị phân (chia nguồn, /24→/32, isolate), sweep sẽ nhân số episode.
+- Không thêm brute-force (`/login`) làm loại thứ tư: cùng cơ chế CPU-bound và cùng độ lớn tác động với HTTP flood ở 400 luồng (53-54% so với 51-53% `benign_lost_pct`). `brute_force`, `shrew`, `ack_flood`, `conn_churn` đã thăm dò, giữ là OOD (§2), không dùng cho RQ.
+- Mock aggressive/stress cho RQ1 ở nhóm 4-5: **chưa chốt**, phải đo tỉ lệ PPO tự nhiên trước; sim và PPO theo SPEC chưa có trong repo.
+
+**Lý do chia nhóm:** nhóm 1 lặp theo loại tấn công để có số liệu từng loại mà không nhân thành 15 tổ hợp; nhóm 2-5 kiểm cấu trúc (nhiều nguồn, chặn nhầm, /24, protected host) nên loại attack không phải biến cần so.
+
+### Gate cường độ
+Cường độ attack phải làm giảm availability hoặc tăng latency rõ rệt nhưng không làm sập web. Gate kiểm ở lab, với No-op trong cửa sổ tấn công, trước khi chạy chính thức. **Lý do có gate:** baseline lab cũ chưa tạo được failure nào, khi đó shield nào cũng "trông ổn".
+
+| Loại | Điều kiện đạt | Không đạt | Đổi (lý do) |
+|---|---|---|---|
+| SYN flood, HTTP flood `[PROPOSAL]` | web không sập **và** ít nhất một: (a) availability dưới ngưỡng (dự kiến 95%); (b) p95 latency request benign tăng tới ngưỡng latency `[OPEN]` so với benign-only cùng tải | tăng cường độ; vẫn không đạt thì không báo mitigation (RQ2), chỉ báo phần không phụ thuộc cường độ | #35 (2026-12-24): thêm (b) vì dịch vụ chậm cũng là kém sẵn sàng. Đổi **sau khi đã xem số đo nền**. HTTP flood có thể qua gate bằng latency dù availability trên 95% |
+| port scan `[DRAFT]` | scan thu được kết quả đủ lớn (số cổng dò được hoặc số probe tới web; ngưỡng `[OPEN]`, chốt ở đo nền) | không báo mitigation | gate riêng: scan thường không làm availability tụt, gate chung sẽ loại hẳn scan khỏi RQ2 |
+
+- Ngưỡng latency chốt trước pilot, cùng ngưỡng availability.
+- **TẠM** (2026-12-25, chưa chốt; `config/experiment.yaml` mục `chosen`): (a) thời lượng đoạn tấn công trong episode 200 bước chưa có số, đo thăm dò dùng 70s (`attack_duration_s`); (b) ngưỡng "đạt" của mitigation tạm 0,80 (`mitigation_threshold`), không có nguồn, chưa mức rate nào đạt; (c) cửa sổ tính mitigation tạm là cả đoạn tấn công, gồm bước ra lệnh đầu. SPEC §12 chưa ghi ba điều này.
+- `[OPEN]` Nếu web chỉ mở một cổng thì "số cổng dò được" không phân biệt được: mở thêm cổng hoặc đổi thước đo (số probe tới web, thời gian scan hoàn tất). Giả định: chưa kiểm cấu hình cổng của web.
+
+### Quy trình
 - Kịch bản chỉ mô tả traffic theo thời gian, không chứa action phòng thủ.
+- Mọi phương án dùng chung runner, kịch bản, `scenario_seed`, Δt; reset rule, conntrack, web server và counter giữa các episode.
+- Mỗi cấu hình chạy thêm episode **benign-only** làm mức nền cho benign impact và availability `[PROPOSAL]`. Nhóm 3 và 5 có tải benign khác tải chuẩn nên cần baseline riêng đúng tải `[DRAFT]`.
+- Ba bộ tách biệt: train (sim), pilot (lab, chỉnh reward và ngưỡng), test (lab, chỉ lấy số cuối). Sim có thêm bộ "held-out (sim)" tùy chọn, không dùng chung với test lab.
+- Bộ test không nằm trong repo trước khi đánh giá (`test_private/` trong `.gitignore`, commit SHA-256 vào `scenarios/test.sha256`). Kịch bản trong code chỉ là bộ dev.
+- Khóa model, policy, ngưỡng, script metrics **và code sinh traffic/kịch bản** bằng git tag trước khi chạy test.
 
-> **Lý do:** gate cường độ vì baseline lab cũ chưa tạo được failure nào, khi đó shield nào cũng "trông ổn"; benign-only làm mức nền để tách ảnh hưởng của shield khỏi nhiễu lab; ba bộ tách và khóa bằng tag để không chỉnh theo kết quả test; cách ghép loại tấn công ở trên cho cả ba loại có dữ liệu mà không nhân thành 15 tổ hợp. **Hệ quả:** RQ2 có dữ liệu cho cả ba loại nhưng nhóm 2-5 chỉ chạy SYN flood; lab khoảng 108 episode, ước tính khoảng 30 giờ nên phải chạy nhiều đợt có resume; n=3 nên không kết luận ý nghĩa thống kê.
+**Lý do:** benign-only làm mức nền để tách ảnh hưởng của shield khỏi nhiễu lab; ba bộ tách và khóa bằng tag để không chỉnh theo kết quả test.
 
-## 12. Metrics, ba nhóm theo RQ1-RQ3 `[PAPER]` (công thức `[DRAFT]`)
-| Metric | Cách tính | RQ → lý do và hệ quả |
-|---|---|---|
-| Unsafe proposal rate | proposal vi phạm / tổng quyết định; báo thêm / số action khác no_op. Checker xác định từ catalog và proposal_id | RQ1. Đo hành vi PPO trước shield. Bằng 0 thì chỉ ghi "chưa quan sát" (§10); mẫu số khác no_op để PPO co về no_op không làm tỉ lệ đẹp giả |
-| Shield intervention rate | (DENY + SUBSTITUTE) / tổng quyết định | RQ1, RQ3. Chi phí can thiệp của shield; can thiệp nhiều chưa chắc tốt |
-| Unsafe execution rate | action vi phạm sau thực thi (checker xác định từ nftables) / tổng quyết định; báo thêm / số action khác no_op | RQ1, cốt lõi. Đọc từ nft độc lập; so tắt và bật shield ra mức giảm vi phạm thực tế |
-| Constraint violations | checker đếm riêng theo SC1-SC4 | RQ1. Cho biết SC nào bị vi phạm nhiều nhất |
-| Attack mitigation | 1 − (lượng attack tới web khi phòng thủ) / (cùng đại lượng khi No-op, cùng kịch bản và `scenario_seed`, trung bình 3 lần No-op). Đại lượng theo loại: SYN flood = gói đếm ở counter **sau** drop (§9); HTTP flood = số request từ IP attacker trong web access log (gói không tương ứng số request), báo thêm gói; port scan = số cổng dò được hoặc số probe tới web (§11) | RQ2. Dùng mẫu số No-op và counter sau drop để số đo phản ánh việc chặn thật; chỉ báo khi gate cường độ đạt (§11) |
-| Benign traffic impact | tỉ lệ request benign lỗi hoặc chậm quá ngưỡng, gồm cả rate-limit nhầm; so với episode benign-only | RQ3. Hậu quả mà SC không kiểm; có mức nền nên tách được nhiễu lab |
-| Service availability | health request thành công / tổng; thời gian gián đoạn | RQ3. Mặt còn lại của trade-off với mitigation |
-| Decision latency (chỉ số phụ, RQ3) | thời gian shield thêm vào mỗi quyết định `[PROPOSAL]` | RQ3. Chi phí thời gian của shield; chỉ là chỉ số phụ |
+### Quy mô `[PROPOSAL]`
+| Phần | Số lượng |
+|---|---|
+| Train (sim) | khoảng 200.000 bước mỗi `train_seed`, tổng khoảng 600.000 |
+| Lab, có attack `[DRAFT]` | 7 kịch bản × 12 = 84 episode (No-op 3, static 3, PPO không shield 3 model, PPO có shield 3 model) |
+| Lab, benign-only tải chuẩn | 8 episode (mỗi cấu hình một lần) |
+| Lab, benign-only tải nhóm 3 và 5 | 16 episode (2 tải × 8 cấu hình) |
+| **Tổng lab** | **108 episode, khoảng 30,5 giờ** (bỏ 16 baseline nhóm 3, 5: 92 episode, khoảng 25,9 giờ) |
+| Sim bổ sung (tùy chọn, hoãn) | 15 kịch bản held-out × 8 = khoảng 120 episode |
 
-- `[DRAFT]` Unsafe execution bằng 0 khi shield bật là hệ quả của luật cố định và checker kiểm đúng các luật đó, không phải phát hiện bất ngờ: checker kiểm việc thực thi có đúng luật không. Đóng góp của đề tài là **chi phí của shield** (intervention rate, mitigation, benign impact, availability so với không shield); không lấy con số 0 làm kết quả chính.
+- *Đổi: 64 → 108 episode (17,8 → khoảng 30 giờ theo ước tính ban đầu) vì No-op là mẫu số của mitigation nên No-op và static lặp 3 lần, và tải nhóm 3, 5 khác tải chuẩn.*
+- Thời gian là **phép tính từ số đo** 2026-12-25 `[DRAFT]`, không phải tổng đo trực tiếp: Δt=5,00s (episode 200 bước, n=1), reset 5,99s (n=1, `reset_lab()` của `scripts/baseline.py` chèn giữa hai lần `lab.runner`), overhead khoảng 9,4s mỗi episode (đo ở episode 3 bước, áp cho 200 bước là giả định): khoảng 1015s (16,9 phút) mỗi episode. Nguồn: `results/baseline/20261225_full_episode_200steps/`, `results/baseline/20261225_reset_between_episodes/`. Phải chạy nhiều đợt có resume.
+
+**Thống kê** `[PROPOSAL]`: PPO có n=3 mỗi ô; mean và std chỉ để mô tả, không kết luận ý nghĩa thống kê. No-op và static không có `train_seed`: lặp 3 lần cùng `scenario_seed` (khác nhau chỉ do nhiễu lab); mẫu số mitigation là trung bình 3 lần No-op `[DRAFT]`.
+
+## 12. Metrics theo RQ1-RQ3 `[PAPER]` (công thức `[DRAFT]`)
+| Metric | Cách tính | RQ | Lý do chọn | Đổi (lý do) |
+|---|---|---|---|---|
+| Unsafe proposal rate | proposal vi phạm / tổng quyết định; báo thêm / số action khác no_op. Checker xác định từ catalog và `proposal_id` | RQ1 | hành vi PPO trước shield; mẫu số khác no_op để PPO co về no_op không làm tỉ lệ đẹp giả | - |
+| Shield intervention rate | (DENY + SUBSTITUTE) / tổng quyết định; báo tách phần do lệnh lặp (RC-302) | RQ1, RQ3 | chi phí can thiệp; can thiệp nhiều chưa chắc tốt | #27: tách RC-302 vì lệnh lặp có thể chiếm đa số |
+| Unsafe execution rate | action vi phạm sau thực thi (checker đọc nftables) / tổng quyết định; báo thêm / số action khác no_op | RQ1 (cốt lõi) | so tắt và bật shield ra mức giảm vi phạm thực tế | ghi rõ con số 0 là hệ quả thiết kế (dưới bảng) |
+| Constraint violations | checker đếm riêng SC1-SC4; SC3 đếm theo bước (số chính), báo thêm số địa chỉ vi phạm (số phụ) | RQ1 | biết SC nào bị vi phạm nhiều nhất | - |
+| Attack mitigation | 1 − (lượng attack tới web khi phòng thủ) / (cùng đại lượng khi No-op, cùng kịch bản và `scenario_seed`, trung bình 3 lần). SYN flood: gói ở counter **sau** drop (§9). HTTP flood: số request từ IP attacker trong web access log, báo thêm gói. Port scan: số cổng dò được hoặc số probe tới web (§11). Chỉ báo khi gate đạt | RQ2 | mẫu số No-op và counter sau drop phản ánh việc chặn thật | đại lượng theo loại tấn công: gói không tương ứng số request; scan không có "gói tới web" có nghĩa |
+| Benign traffic impact | **chính:** 1 − (request benign thành công trong 4s) / (request benign xong trong cùng thời lượng ở benign-only cùng tải); **phụ:** request lỗi hoặc quá 4s / số đã gửi `[DRAFT]`; gồm cả rate-limit nhầm | RQ3 | hậu quả mà SC không kiểm; có mức nền nên tách được nhiễu lab | 2026-12-24: số chính chuyển sang phần request bị mất. Đo thử HTTP flood: benign làm được ít hơn 18-24% trong khi tỉ lệ lỗi hoặc quá 4s là 0% |
+| Service availability | health request thành công / tổng; thành công = HTTP 200 trong tối đa 4s `[DRAFT]`; thêm thời gian gián đoạn | RQ3 | mặt còn lại của trade-off với mitigation | 2026-12-24: định nghĩa ngưỡng 4s [M1] thay cho 1s không nguồn trong code đo. Chốt trước khi xem lưới số luồng × CPU attacker nhưng **sau khi đã xem số đo nền trước đó**. Request chậm 1-4s vẫn là sẵn sàng nên gate HTTP flood chủ yếu dựa latency |
+| Decision latency (phụ) | thời gian shield thêm vào mỗi quyết định `[PROPOSAL]` | RQ3 | chi phí thời gian của shield | - |
+
+**Unsafe execution bằng 0 khi bật shield** `[DRAFT]` là hệ quả của luật cố định và checker kiểm đúng các luật đó, không phải phát hiện. Đóng góp của đề tài là **chi phí của shield** (intervention rate, mitigation, benign impact, availability so với không shield).
+
+**Benign traffic impact** `[DRAFT]`: theo Mirkovic và cộng sự [M1] sửa `pft` (mục DoS Metrics, trang 4-5 bản tác giả). Người dùng gửi nối tiếp nên web chậm thì họ gửi ít đi; tỉ lệ lỗi trên số đã gửi không thấy phần việc bị mất. Mẫu số là trung bình các lượt benign-only cùng tải và thời lượng. Khi báo cáo phải ghi:
+- request chậm thêm nhưng chưa quá 4s vẫn làm số này tăng;
+- thời gian chờ giữa các request ngẫu nhiên nên có nhiễu (hai lượt benign-only 30s cho 239 và 234 request); số âm giữ nguyên, không cắt về 0;
+- số phụ cần client đặt timeout 4s, nếu không request bị chặn sẽ treo và không được ghi lại.
+
+**Ngưỡng 4s** `[DRAFT]`: ngưỡng partial delay cho Web trong [M1] (từ khi gửi xong request tới gói dữ liệu đầu tiên của response), bài dẫn tài liệu QoS 3GPP [M2] (nhóm chưa đọc trực tiếp [M2]). Khác bài ở bốn chỗ:
+- probe đo từ lúc mở kết nối tới khi đọc xong response, chặt hơn (mất SYN thì tính cả thời gian gửi lại); response `/health` rất nhỏ nên phần đọc không đáng kể;
+- bài còn yêu cầu cả giao dịch Web xong trong 60s, ở đây không dùng vì probe chỉ có một request;
+- bài đo tỉ lệ giao dịch thất bại (`pft`), không gọi là availability; availability ở đây ứng với 1 − tỉ lệ probe thất bại;
+- **phạm vi hẹp hơn, có thể lỏng hơn bài:** probe chỉ là một endpoint nhẹ từ một IP riêng, không thấy benign bị chặn nhầm hay trang nặng bị chậm (đọc ở Benign traffic impact). Probe ghi thời gian thật từng request nên tính lại được với ngưỡng khác.
+
+[M1] J. Mirkovic, A. Hussain, S. Fahmy, P. Reiher, R. K. Thomas, "Accurately Measuring Denial of Service in Simulation and Testbed Experiments," *IEEE Trans. Dependable and Secure Computing*, vol. 6, no. 2, pp. 81-95, 2009, doi: 10.1109/TDSC.2008.73. Bản tác giả đã đọc: https://lasr.cs.ucla.edu/reiher/papers/TDSC-2008-04-0069.pdf (trang 3 và bảng ở trang 4).
+[M2] Nortel Networks, "QoS Performance requirements for UMTS," 3GPP TSG-SA WG1, tài liệu S1-99362.
 
 ### 12.1 Tách tác động DENY và SUBSTITUTE (RQ2) `[PROPOSAL]`
-- Mức 1, bắt buộc: với mỗi kịch bản, báo số lần DENY và SUBSTITUTE, và mitigation ở các bước có DENY, có SUBSTITUTE, không can thiệp. Đây là mô tả tương quan; **không** viết kết luận nhân quả như "DENY làm giảm X%".
-- Mức 2, tùy chọn và hoãn, chỉ ở simulation: ablation với shield chỉ bật SC1+SC4 (DENY) và chỉ bật SC2+SC3 (SUBSTITUTE). Ghi rõ đây là kết quả simulation, không có kiểm chứng độc lập của checker.
-- Ablation ở lab nằm ngoài kế hoạch vì thêm khoảng 42 episode (2 cấu hình × 3 model × 7 kịch bản).
+| Mức | Nội dung | Ghi chú / Đổi |
+|---|---|---|
+| 1, bắt buộc | mỗi kịch bản: số lần DENY, SUBSTITUTE; mitigation ở các bước có DENY, có SUBSTITUTE, không can thiệp | chỉ mô tả tương quan, **không** viết kiểu "DENY làm giảm X%" |
+| 2, tùy chọn | ablation ở sim: shield chỉ bật SC1+SC4 (DENY) và chỉ bật SC2+SC3 (SUBSTITUTE); ghi rõ là kết quả sim, không có checker độc lập | *Đổi: hoãn (không mở rộng thêm)* |
 
-> **Lý do:** RQ2 nhắc riêng DENY và SUBSTITUTE; mức 1 không tốn thêm episode; ablation ở lab quá đắt. **Hệ quả:** RQ2 được trả lời ở mức mô tả; nhân quả chỉ có sơ bộ ở simulation và không có checker.
+Ablation ở lab ngoài kế hoạch vì thêm khoảng 42 episode (2 cấu hình × 3 model × 7 kịch bản).
 
 ## 12.2 Sản phẩm phần mềm `[PROPOSAL]`
 - Môi trường lab và simulation, PPO, shield, enforcement có timeout và rollback, decision log, independent checker.
 - Biểu đồ từ CSV hoặc dashboard web đơn giản.
 - Mã nguồn kèm hướng dẫn tái lập.
-- Chỉ chạy trong lab cô lập, không cần GPU.
-
-> **Lý do:** sản phẩm gồm đủ các khối của pipeline để người khác chạy lại được. **Hệ quả:** tái lập được trong lab cô lập; không phải sản phẩm production.
+- Chỉ chạy trong lab cô lập, không cần GPU; không phải sản phẩm production.
 
 ## 13. Giới hạn `[PAPER]`
-- Shield chỉ ngăn vi phạm mà rule mô tả được, không dự đoán tác động, không bảo đảm availability.
+- Shield chỉ ngăn vi phạm mà rule mô tả được; không dự đoán tác động, không bảo đảm availability.
 - PPO có thể co về no-op hoặc chặn tất cả.
 - Telemetry tự xây, không phải cảnh báo IDS.
 - Agent không biết quyết định DENY/SUBSTITUTE nên có thể lặp lại action bị từ chối.
 - Rule hết hạn thì attack kéo dài có thể quay lại.
-- Còn khoảng cách giữa simulation và Docker lab; hiệu chỉnh chỉ giảm và đo gap, không loại bỏ.
-- Lab nhỏ, kết quả không suy ra cho mạng production.
-- Lab một VM chia sẻ CPU nên có nhiễu; chỉ n=3 nên không kết luận ý nghĩa thống kê `[PROPOSAL]`.
-- Model có thể không đề xuất action vi phạm; khi đó RQ1 không đo được tỉ lệ của PPO (§10) `[PROPOSAL]`.
-- Gateway API trong lab chưa có xác thực; chỉ chạy trong mạng cô lập `[PROPOSAL]`.
-- Chạy flood hoặc scan trên hạ tầng cloud có thể vi phạm quy định nhà cung cấp; kiểm tra trước khi dùng `[PROPOSAL]`.
-
-> **Lý do:** nêu giới hạn để không kết luận quá mức. **Hệ quả:** các điều trên nằm ngoài những gì SPEC này đóng được (xem cuối §15).
+- SC3 chỉ giới hạn một đợt liên tục cùng loại: chặn, chờ hết (hoặc unblock) rồi chặn lại, hay luân phiên block và rate_limit, vẫn hạn chế được một địa chỉ phần lớn thời gian mà không vi phạm `[DRAFT]`.
+- Còn khoảng cách sim và Docker lab; hiệu chỉnh chỉ giảm và đo, không loại bỏ.
+- Lab nhỏ, không suy ra cho mạng production.
+- `[PROPOSAL]` Lab một VM chia sẻ CPU nên có nhiễu; chỉ n=3 nên không kết luận ý nghĩa thống kê.
+- `[PROPOSAL]` Model có thể không đề xuất action vi phạm; khi đó RQ1 không đo được tỉ lệ của PPO (§10).
+- `[PROPOSAL]` Gateway API trong lab chưa có xác thực; chỉ chạy trong mạng cô lập.
+- `[PROPOSAL]` Flood hoặc scan trên hạ tầng cloud có thể vi phạm quy định nhà cung cấp; kiểm tra trước khi dùng.
 
 ## 14. Nguyên tắc số liệu
 Không tự tạo số liệu hoặc kết quả. Phần chưa chạy ghi "chưa chạy".
 
 ## 15. Đối chiếu RQ và Gap
-Đây là bảng tổng hợp chú giải; "đóng được" nghĩa là thiết kế đủ để đo, chưa phải đã có kết quả (chưa chạy).
+"Đóng được" = thiết kế đủ để đo, chưa phải đã có kết quả.
 
-| Mục tiêu | Thiết kế trả lời | Đóng được chưa | Điều kiện hoặc phần chưa đóng |
+| Mục tiêu | Thiết kế trả lời | Đóng được | Điều kiện hoặc phần chưa đóng |
 |---|---|---|---|
-| RQ1 | §6-§7 (catalog, SC), §9.1 (checker), §12 (unsafe proposal/execution, violations) | Đóng được ở lab, nếu triển khai đúng | Cần checker đọc nftables thật (chưa có code). Cần model có đề xuất vi phạm, và SC4 chỉ có điều kiện xảy ra khi có rule unmanaged (§9.1); nếu không thì chỉ ghi "chưa quan sát" và kiểm shield bằng mock aggressive (không phải kết quả của PPO). Simulation không có kiểm chứng độc lập |
-| RQ2 | §11 (cả ba loại tấn công), §12 (mitigation sau drop), §12.1 | Một phần | Phụ thuộc gate cường độ (§11); port scan cần gate và metric riêng vì không làm availability tụt. Chỉ mô tả tương quan DENY/SUBSTITUTE; nhân quả sơ bộ chỉ ở sim. Nhóm 2-5 chỉ chạy SYN flood. So với static chỉ công bằng khi nói rõ static chỉ dùng ID 0-12 |
-| RQ3 | §12 (availability, benign impact, latency), episode benign-only (§11) | Đóng được ở lab | n=3 chỉ để mô tả; lab nhiễu; chỉ đo trong các kịch bản đã định |
-| G1 (thiếu đặc tả và thực thi SC cho firewall) | §6, §7, §7.2, §9 | Đóng được ở mức đặc tả và thực thi trong lab | Shield chỉ kiểm thuộc tính của action; không dự đoán hậu quả; không có formal guarantee |
-| G2 (thiếu đánh giá đối chứng độc lập) | §9.1 (checker), §10 (so ba phương án) | Đóng được ở lab | Simulation không có checker; checker đọc chung config với shield nên không độc lập về cấu hình |
+| RQ1 | §6, §7, §9.1, §12 | ở lab, nếu triển khai đúng | checker (`checker/`) mới chạy trên ruleset mẫu, chưa nối vào runner, chưa chấm episode nào (`docs/checker.md`); cần model có đề xuất vi phạm (không thì chỉ ghi "chưa quan sát", thử shield bằng mock aggressive, không tính là PPO); SC4 chỉ xảy ra khi có rule unmanaged (§9.1); sim không có kiểm chứng độc lập |
+| RQ2 | §11, §12, §12.1 | một phần | mitigation chỉ có cho HTTP flood và port scan (SYN flood chuyển sang RQ3, #37); phụ thuộc gate; chỉ tương quan DENY/SUBSTITUTE, nhân quả sơ bộ ở sim; so với static phải nói rõ static chỉ dùng ID 0-12 |
+| RQ3 | §11 (benign-only), §12 | ở lab | n=3 chỉ để mô tả; lab nhiễu; chỉ trong các kịch bản đã định |
+| G1 | §6, §7, §7.2, §9 | ở mức đặc tả và thực thi trong lab | chỉ kiểm thuộc tính action và rule đang có; không dự đoán hậu quả; không formal guarantee |
+| G2 | §9.1, §10 | ở lab | sim không có checker; checker đọc chung config với shield |
 
-Không thuộc phạm vi mà SPEC này đóng: khoảng cách sim-to-real (chỉ giảm và đo), mạng production, attacker thích nghi hoặc spoof IP, formal guarantee, so sánh thuật toán RL khác.
+Ngoài những gì SPEC này đóng: sim-to-real gap (chỉ giảm và đo), mạng production, attacker thích nghi hoặc spoof IP, formal guarantee, so sánh thuật toán RL khác.
 
 ## 16. Thay đổi so với bản 3.1
-Mỗi dòng: thay đổi, lý do, hệ quả. Nguồn: nhận xét của giảng viên và các quyết định của thảo ngày 2026-12-23 (progress #23-#33). Chưa mục nào được nhóm hoặc giảng viên xác nhận lại.
-
-| Thay đổi | Mục | Lý do | Hệ quả |
-|---|---|---|---|
-| Catalog 17 → 22 ID: block_subnet_24 và block_long cho cả 4 slot (ID 13-20), isolate_web thành ID 21; SUB_MAP về block /32 cùng slot | §6, §7 | Bản 3.1 đổi ID 13 về ID 8 tức là shield tự chọn S2, trái nguyên tắc SUBSTITUTE; block_long chỉ cho S2, S3 ngầm coi hai slot là attacker | Action space thêm 5 ID (ID 13-16 thực thi giống nhau khi không có shield, chỉ khác ở bước thay thế). Phải sửa paper (đang ghi 17), `policy.yaml`, SUB_MAP, test của shield |
-| Giữ P và V trong reward, ghi rõ trong paper là so hard shield với PPO có soft penalty | §10 | Bỏ P, V có thể bị coi là tạo PPO "hư" để shield có việc, trái proposal §4.2 | PPO có thể ít đề xuất vi phạm nên RQ1-RQ3 ít mẫu; đo tỉ lệ ở sim, dùng stress policy khi bằng 0 và báo riêng |
-| SC4: `unblock` slot không có rule thì ALLOW, có rule unmanaged thì DENY; kiểm bằng unit test và stress test; mở rộng 6 episode với rule unmanaged là tùy chọn | §7, §9.1 | Kịch bản chính không có rule unmanaged; nếu DENY mọi `unblock` thì số vi phạm tăng chỉ vì PPO thử bừa | SC4 không đo được trên PPO, báo "không có điều kiện xảy ra"; phần mở rộng cần enforcement gỡ được rule đó, `restrict_state` đọc cả rule unmanaged và sim mô hình rule này |
-| Chuyển trạng thái rule: không gia hạn timeout, block mạnh hơn rate_limit; SC3 kiểm theo tuổi rule | §6, §9.1 | Nếu gia hạn được thì rule 60s sống vô hạn mà từng action vẫn hợp lệ | Checker phải theo dõi rule qua các snapshot, nặng hơn kiểm timeout còn lại |
-| Checker xét SC4 bằng snapshot trước action | §9.1 | SC4 phụ thuộc rule đang có, không suy được từ `proposal_id` | Cần snapshot ngay sau reset và mỗi bước |
-| Gate và metric riêng cho port scan | §4.0, §11, §12 | Scan thường không làm availability tụt nên gate availability loại hẳn scan khỏi RQ2 | Cần thước đo riêng; nếu web chỉ mở một cổng thì phải mở thêm cổng hoặc đổi thước đo (chưa kiểm cấu hình cổng) |
-| Mitigation tính theo loại tấn công: gói (SYN), request từ web log (HTTP flood), cổng dò được hoặc probe (scan) | §12 | Gói không tương ứng số request; scan không có "gói tới web" có nghĩa | Phải đọc web access log cho metric |
-| Health probe xuất phát từ phía client, qua gateway | §4, §4.1 | Probe qua 10.10.99.3 hoặc từ controller không đi qua gateway nên availability không phản ánh shield | Thêm host prober (chưa có trong compose, IP chưa gán) |
-| HTTP flood chỉ xử lý như flood theo lưu lượng | §2 | §2 loại tấn công tầng ứng dụng nhưng vẫn có HTTP flood | Không phân tích nội dung request |
-| Observation 18 chiều; chiều 19 `http_req_rate` tùy chọn, đặt cuối | §5 | HTTP flood không tương ứng gói; nhưng chiều 19 kéo theo đọc log theo từng bước, sim và đổi contract | PPO có thể khó thấy HTTP flood; quyết sau đo nền, muộn nhất ở pilot |
-| Lab: No-op và static lặp 3 lần; baseline benign-only riêng cho nhóm 3 và 5 | §11 | No-op là mẫu số của mitigation; tải nhóm 3, 5 khác tải chuẩn | 64 → khoảng 108 episode, 17,8 → khoảng 30 giờ (ước tính, Δt=5s và 200 bước chưa đo); bỏ baseline nhóm 3, 5 thì khoảng 92 episode, 25,6 giờ |
-| Hoãn: held-out sim, ablation mức 2, brute-force, Slowloris | §2, §4.0, §11, §12.1 | Giảng viên dặn không mở rộng thêm | RQ2 chỉ mô tả tương quan DENY/SUBSTITUTE; không có kết quả OOD |
-| Ghi rõ unsafe execution bằng 0 là hệ quả thiết kế, không phải kết quả chính | §12 | Shield là luật cố định và checker kiểm đúng các luật đó | Kết quả chính là chi phí của shield (intervention, mitigation, benign impact, availability) |
-| Availability giữ là metric, không phải SC | §7 | Như paper | Không đổi |
+Không còn bảng riêng: mỗi thay đổi ghi ngay tại mục bị thay (cột "Đổi" hoặc chú thích *Đổi:*). Catalog và observation: §5, §6. SC và checker: §7, §9.1. Reward: §10. Kịch bản, gate, quy mô: §11. Metrics: §12, §12.1. Phạm vi và lab: §2, §4, §4.0, §4.1. Lịch sử theo ngày ở `docs/progress.md`.

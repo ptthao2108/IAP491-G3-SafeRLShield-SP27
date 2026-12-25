@@ -1,6 +1,6 @@
 # Hằng số dùng chung sim và lab (SPEC §4.0, §5, §6). null = chưa đo hoặc chưa chốt. Không điền số ước đoán.
 # Nguồn chính: results/baseline/muc_B_20261225_000808/ (đo nền mục B, 2026-12-25) và chỉ mục ghi ở từng mục bên dưới.
-# Giá trị chốt nằm ở `chosen`. Căn cứ, số đo thăm dò và kết luận từng giá trị: docs/do-nen.md (mục ghi ở chú thích).
+# Giá trị dùng chung nằm ở `chosen`, trạng thái (CHỐT, TẠM, kế thừa, đã đo) ghi ở từng dòng. Căn cứ và số đo thăm dò: docs/do-nen.md (mục ghi ở chú thích).
 # Giá trị kế thừa từ SPEC hoặc nhánh khác, chưa có phép đo chọn ra nó, ghi rõ "kế thừa" ở chú thích.
 # Máy đo: Docker Desktop 29.8.0 trên Windows 11 (WSL2), kèm docker-compose.desktop.yml.
 
