@@ -13,7 +13,7 @@ ATTACKER, BENIGN = "10.10.1.21", "10.10.1.11"
 def test_rate_limits_the_ip_with_the_highest_http_pps_at_the_given_rate():
     p = RateLimitProbePolicy(rate_limit_pps=100).select_action({"conntrack": {"per_ip": {
         BENIGN: {"http_pps": 18.0}, ATTACKER: {"http_pps": 1800.0}}}}, {})
-    assert (p.action, p.target, p.rate, p.ttl) == ("rate_limit", ATTACKER, 100, 30)
+    assert (p.action, p.target, p.rate, p.ttl) == ("rate_limit", ATTACKER, 100, 60)
 
 
 def test_benign_level_traffic_gets_no_action():

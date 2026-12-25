@@ -64,6 +64,11 @@ def mitigation_by_setting(eps: List[Dict[str, Any]]) -> Dict[Any, Dict[str, Any]
     return result
 
 
+def ttl_label(ttl: Any) -> str:
+    """Episode không đặt TTL riêng dùng mặc định của policy lúc chạy (30 trước 2026-12-26, 60 sau): không đoán số."""
+    return f"{ttl:3d}s" if ttl else "mặc định"
+
+
 def report(sweep_dir: str, baseline_dir: str = "") -> str:
     """baseline_dir: thư mục quét khác có benign_only không phòng thủ (đợt D không tự có)."""
     eps = load(sweep_dir)
@@ -129,7 +134,7 @@ def report(sweep_dir: str, baseline_dir: str = "") -> str:
         out += ["", "== Mitigation theo SPEC §12 (cả cửa sổ tấn công; mẫu số = No-op cùng đợt; chưa phán đạt/không đạt) =="]
         for (rate, ttl), m in mitigation_by_setting(eps).items():
             fmt_m = lambda v: "chưa có (thiếu số request hoặc No-op)" if v is None else f"{v:.3f}"
-            out.append(f"rate={rate:4d} ttl={ttl or 30:3d}s theo request (access log)={fmt_m(m['requests'])}  theo gói (báo thêm)={fmt_m(m['packets'])}")
+            out.append(f"rate={rate:4d} ttl={ttl_label(ttl)} theo request (access log)={fmt_m(m['requests'])}  theo gói (báo thêm)={fmt_m(m['packets'])}")
     if not any(e["group"] == "A" for e in eps):
         return "\n".join(out)
     out += ["", "== K6 ngưỡng của static_rules (từ episode no_defense, so open-loop) =="]

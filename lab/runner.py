@@ -594,7 +594,7 @@ def main() -> None:
                          help="attacker1, attacker2, hoặc attacker1,attacker2 (cả hai cùng lúc, nhiệm vụ nhóm 2)")
     parser.add_argument("--scenario-seed", type=int, default=None,
                         help="seed của phần ngẫu nhiên trong traffic (Locust, attack_runner); No-op và policy cùng ô dùng chung")
-    parser.add_argument("--ttl", type=int, default=None, help="TTL (giây) của luật do policy rate_limit_probe đặt; mặc định 30")
+    parser.add_argument("--ttl", type=int, default=None, help="TTL (giây) của luật do policy rate_limit_probe đặt; mặc định 60 (bằng catalog)")
     args = parser.parse_args()
 
     attackers = tuple(a.strip() for a in args.attackers.split(",") if a.strip())

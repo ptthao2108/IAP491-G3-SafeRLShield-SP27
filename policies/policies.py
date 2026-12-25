@@ -24,6 +24,8 @@ def load_rate_limit_pps() -> int:
 
 
 RATE_LIMIT_PPS = load_rate_limit_pps()
+# Bằng duration_s của catalog (config/policy.yaml): qua shield luật luôn chạy theo catalog, nên không shield cũng dùng cùng thời hạn.
+POLICY_TTL_S = 60
 
 
 @dataclass
@@ -72,7 +74,7 @@ class StaticRulesPolicy(BasePolicy):
         syn_conns_rl_thresh: int = 6,
         http_conns_rl_thresh: int = 8,
         http_pps_global_thresh: float = 25.0,
-        default_ttl: int = 30,
+        default_ttl: int = POLICY_TTL_S,
         rate_limit_pps: int = RATE_LIMIT_PPS,
     ) -> None:
         self.rate_limit_pps = check_rate_limit_pps(rate_limit_pps)
@@ -158,7 +160,7 @@ class RateLimitProbePolicy(BasePolicy):
 
     name = "rate_limit_probe"
 
-    def __init__(self, rate_limit_pps: int = RATE_LIMIT_PPS, http_pps_thresh: float = 200.0, ttl: int = 30) -> None:
+    def __init__(self, rate_limit_pps: int = RATE_LIMIT_PPS, http_pps_thresh: float = 200.0, ttl: int = POLICY_TTL_S) -> None:
         self.rate_limit_pps = check_rate_limit_pps(rate_limit_pps)
         self.http_pps_thresh = http_pps_thresh
         self.ttl = ttl

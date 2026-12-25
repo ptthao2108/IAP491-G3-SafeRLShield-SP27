@@ -47,7 +47,7 @@ RATE_SWEEP = (50, 100, 150, 300, 500)
 PROBE_NOTE = """Bổ sung tiêu chí, chốt TRƯỚC episode đầu của đợt D (đo mức rate-limit thật).
 Lý do: ở nhóm C, static_rules block attacker (luật SYN) nên mức rate không được thử trên attacker.
 Policy rate_limit_probe: mỗi bước lấy IP có http_pps cao nhất; nếu >= 200 và IP chưa có rule rate_limit/block_ip
-thì rate_limit IP đó với mức đang quét, ttl 30; ngược lại no_op; không bao giờ block. 200 là ngưỡng K6 cho ô
+thì rate_limit IP đó với mức đang quét, ttl mặc định của policy (POLICY_TTL_S: 30 trước 2026-12-26, 60 sau); ngược lại no_op; không bao giờ block. 200 là ngưỡng K6 cho ô
 http_flood 200 luồng (benign max 21,7; attacker p10 1838,7).
 Ô đo: http_flood 200 luồng, mức 50/100/150/300/500, 3 lượt mỗi mức; benign_only 3 lượt ở mức 150.
 Đánh giá giữ nguyên K2, K3, K4: reduction >= 0,80 và benign_lost <= 0,05; chọn mức cao nhất mà cả 3 lượt đạt,

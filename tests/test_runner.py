@@ -524,12 +524,12 @@ def probe_episode(lab, **kw):
     return lab.enforced[0]
 
 
-def test_probe_policy_keeps_ttl_30_by_default(lab):
-    assert probe_episode(lab)["ttl"] == 30
+def test_probe_policy_uses_catalog_ttl_60_by_default(lab):
+    assert probe_episode(lab)["ttl"] == 60
 
 
-def test_probe_policy_ttl_can_be_raised_for_one_episode(lab):
-    assert probe_episode(lab, policy_ttl=60)["ttl"] == 60
+def test_probe_policy_ttl_can_be_changed_for_one_episode(lab):
+    assert probe_episode(lab, policy_ttl=30)["ttl"] == 30
 
 
 def test_help_runs_when_stdout_encoding_is_cp1252():

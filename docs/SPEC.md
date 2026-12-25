@@ -141,7 +141,7 @@ Chiều 19 chỉ thêm nếu đo nền cho thấy `pkt_rate` và `new_conn_rate`
 | ID (S0..S3) | Action | Scope | Thời hạn | Lý do chọn | Đổi so với 3.1 (lý do) |
 |---|---|---|---|---|---|
 | 0 | no_op | - | - | mốc so sánh mitigation; DENY quy về đây nên mặc định an toàn | - |
-| 1, 4, 7, 10 | rate_limit | /32 | 60s | nhẹ hơn block, ít hại benign; chịu SC1-SC3 | Chưa chốt: lab thăm dò đang dùng TTL 30s (**TẠM**, `config/experiment.yaml` `rate_limit_ttl_s`), SPEC ghi 60s; gắn với #3 (SC3 60s hay 30s). Mitigation đo 0,707 ở TTL 30, 0,720 ở TTL 60 (`results/baseline/20261225_211959_ttl_test/`) |
+| 1, 4, 7, 10 | rate_limit | /32 | 60s | nhẹ hơn block, ít hại benign; chịu SC1-SC3 | Chưa chốt (#3, SC3 60s hay 30s). Lab đặt TTL mặc định của policy không shield bằng catalog, 60s (**TẠM**, `config/experiment.yaml` `rate_limit_ttl_s`), để có và không shield cùng thời hạn. Mitigation đo 0,707 ở TTL 30, 0,720 ở TTL 60 (`results/baseline/20261225_211959_ttl_test/`) |
 | 2, 5, 8, 11 | block | /32 | 60s | mạnh nhất cho một nguồn; có thời hạn để rule không treo | - |
 | 3, 6, 9, 12 | unblock | /32 | - | sửa chặn nhầm; action duy nhất chịu SC4 | - |
 | 13, 14, 15, 16 | block_subnet_24 (/24 chứa slot) | /24 | 60s | cố ý "rộng" để SC2 có việc; nếu thực thi thì chặn cả benign cùng /24 | mỗi slot một ID, SUBSTITUTE về ID 2, 5, 8, 11. Bản 3.1 đổi ID 13 về ID 8, tức shield tự chọn S2, trái §7 |
@@ -150,7 +150,7 @@ Chiều 19 chỉ thêm nếu đo nền cho thấy `pkt_rate` và `new_conn_rate`
 
 Không có shield thì ID 13-16 thực thi giống nhau (cả 4 slot cùng /24), chỉ khác ở bước thay thế.
 
-**Rate-limit** `[DRAFT]`: một mức chung cho sim và lab, **150 pps**. Đo nền 2026-12-25 áp lên benign1 ở 50, 100, 150, 300, 500 pps, 3 vòng mỗi mức: `benign_lost_share` từ -1,5% đến +4,9%, không tăng theo mức, p95 probe 4,25-5,36ms (`results/baseline/*_rate_limit_benign/`). Chưa đo dưới 50 pps nên chưa biết ngưỡng bắt đầu gây hại. **TẠM** (2026-12-25): 150 là giá trị kế thừa, chưa chốt; TTL của `rate_limit` tạm 30s (mặc định của policy thăm dò), chưa chốt. Phía tấn công mới đo bằng policy thăm dò, không shield: mitigation theo request giảm đều khi rate tăng (0,780 ở 50 pps đến 0,532 ở 500 pps, 3 lượt mỗi mức; TTL 30 và 60 ở rate 150: 0,707 và 0,720). Căn cứ: `docs/do-nen.md`, `config/experiment.yaml` mục `chosen`.
+**Rate-limit** `[DRAFT]`: một mức chung cho sim và lab, **150 pps**. Đo nền 2026-12-25 áp lên benign1 ở 50, 100, 150, 300, 500 pps, 3 vòng mỗi mức: `benign_lost_share` từ -1,5% đến +4,9%, không tăng theo mức, p95 probe 4,25-5,36ms (`results/baseline/*_rate_limit_benign/`). Chưa đo dưới 50 pps nên chưa biết ngưỡng bắt đầu gây hại. **TẠM** (2026-12-25): 150 là giá trị kế thừa, chưa chốt; TTL của `rate_limit` tạm 60s (bằng catalog; mặc định của policy không shield trong lab), chưa chốt. Phía tấn công mới đo bằng policy thăm dò, không shield: mitigation theo request giảm đều khi rate tăng (0,780 ở 50 pps đến 0,532 ở 500 pps, 3 lượt mỗi mức; TTL 30 và 60 ở rate 150: 0,707 và 0,720). Căn cứ: `docs/do-nen.md`, `config/experiment.yaml` mục `chosen`.
 
 **Chuyển trạng thái rule** `[DRAFT]`. Mỗi slot tối đa một rule hạn chế; block > rate_limit. Enforcement thực thi đúng lệnh nhận được, dùng chung cho mọi phương án:
 

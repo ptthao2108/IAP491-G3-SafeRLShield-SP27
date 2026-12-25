@@ -225,7 +225,7 @@ Khóa của `chosen` không có mục riêng thì căn cứ nằm ở chỗ sau:
 
 ### chosen.rate_limit_ttl_s
 
-> TẠM. 30 là mặc định của `RateLimitProbePolicy` (`policies/policies.py`), chưa có quyết định chọn TTL.
+> TẠM. 60, bằng `duration_s` của catalog (`config/policy.yaml`); mặc định của `RateLimitProbePolicy` và `StaticRulesPolicy` là `POLICY_TTL_S` trong `policies/policies.py` (trước đó 30). Lý do đổi lên 60: qua shield thì luật luôn chạy 60s theo catalog, nên policy không shield cũng phải 60s để có và không shield chỉ khác ở shield. Số đo 30 và 60 chênh 0,013 (n=3, không phân biệt được với nhiễu), nên chọn theo catalog và SPEC, không phải vì 60 đo tốt hơn. Chưa có quyết định chọn TTL (#3).
 > Đợt TTL, rate 150, 3 lượt mỗi mức: TTL 30 cho mitigation theo request 0,707, TTL 60 cho 0,720. Nguồn: `results/baseline/20261225_211959_ttl_test/`.
 > Cửa sổ chỉ 14 bước nên khoảng hở lúc rule hết hạn rơi sát cuối cửa sổ; tấn công kéo dài thì TTL ảnh hưởng nhiều hơn (chưa đo).
 

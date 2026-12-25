@@ -43,3 +43,8 @@ def test_mitigation_by_setting_separates_the_two_ttls_at_the_same_rate():
     b["ttl"] = 60
     result = tr.mitigation_by_setting(e + [a, b])
     assert result[(150, 30)]["requests"] == 0.6 and result[(150, 60)]["requests"] == 0.8
+
+
+def test_ttl_label_does_not_guess_a_number_for_episodes_without_their_own_ttl():
+    from scripts.threshold_report import ttl_label
+    assert ttl_label(None) == "mặc định" and ttl_label(60) == " 60s" and ttl_label(30) == " 30s"

@@ -73,7 +73,7 @@ chosen:                       # chốt sau khi đo attack
   event_threshold_pps: 1000   # kế thừa SPEC §5 (#7), đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.event_threshold_pps"
   event_threshold_conn: 100   # kết nối mới/s; như trên
   rate_limit_pps: 150   # TẠM: kế thừa, chưa chốt (SPEC §6); đã đo benign 50-500 pps và mitigation theo rate; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_pps"
-  rate_limit_ttl_s: 30   # TẠM: mặc định của policy thăm dò, chưa chốt; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_ttl_s"
+  rate_limit_ttl_s: 60   # TẠM: bằng duration_s của catalog (config/policy.yaml) để có/không shield cùng thời hạn; đo TTL 30 và 60 chênh 0,013 (n=3), không đo benign; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_ttl_s"
   availability_threshold: 0.95   # TẠM, không có nguồn; căn cứ: docs/do-nen.md, mục "chosen.availability_threshold"
   probe_success_timeout_ms: 4000  # probe tính là thành công khi trả lời trong 4s (Thảo 2026-12-24; Mirkovic và cộng sự)
   benign_slow_threshold_ms: 4000  # request benign lỗi hoặc chậm hơn mức này tính là bị ảnh hưởng (Thảo 2026-12-24)
