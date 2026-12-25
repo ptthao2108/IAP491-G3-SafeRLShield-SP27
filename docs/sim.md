@@ -1,0 +1,169 @@
+# SafeRL-Shield: Simulation, Shield và PPO pilot
+
+Mã nguồn và kết quả chạy thử cho đồ án *Runtime Action Shielding for Safe Reinforcement Learning-Based Network Defense*. Repo này gồm môi trường mô phỏng chuẩn Gymnasium, mock policy theo ngưỡng, runtime action shield (ALLOW/DENY/SUBSTITUTE) và các script huấn luyện, đánh giá PPO bằng Stable-Baselines3.
+
+> **Phạm vi:** mọi kết quả ở đây chạy trên **Simulation** (chưa phải Docker lab), **1 seed**. Các hằng số mô phỏng (cường độ traffic, năng lực web server, nhiễu) là giả định chưa hiệu chỉnh, nên kết quả dùng để kiểm tra tích hợp và định hướng, chưa phải kết luận nghiên cứu.
+
+## 1. Cấu trúc
+
+```
+saferl_sim/                       # Mã nguồn (thư viện)
+├── saferl_sim_env.py             # DefenseSimEnv (Gymnasium), Contract v1, reward v1/v2
+├── threshold_policy.py           # Mock policy xác định theo ngưỡng (basic / aggressive)
+├── shield.py                     # SafetyShield + ShieldEnv (wrapper), mã lý do R1..R3
+└── test_integration.py           # 8 test tích hợp (pytest)
+
+saferl_runs/                      # Kết quả chạy thử
+├── REPORT.md                     # Báo cáo: chẩn đoán baseline, tinh chỉnh reward, so sánh 3 phương án
+├── scripts/
+│   ├── 01_run_logged_policies.py # Chạy random/mock, ghi log từng bước
+│   ├── 02_train_ppo.py           # Huấn luyện PPO + chẩn đoán kẹt no-op/block-all
+│   ├── 03_eval_setups.py         # Đánh giá static rules / PPO không shield / PPO có shield
+│   └── common.py                 # Tiện ích dùng chung (ghi log, tóm tắt)
+├── logs/                         # Log random, mock_basic, mock_aggressive, ppo_baseline_v1
+├── train/                        # Mỗi lần huấn luyện một thư mục (diag, action_hist, config, model.zip)
+├── models/                       # ppo_pilot_v4.zip (model pilot cuối), ppo_pilot_v4_shieldenv.zip
+└── eval/final_heldout/           # Kết quả đánh giá chính thức + decision_log.csv
+```
+
+## 2. Cài đặt
+
+Yêu cầu Python 3.10 trở lên.
+
+```bash
+pip install gymnasium numpy pandas tabulate pytest
+pip install stable-baselines3          # kéo theo PyTorch
+```
+
+Phiên bản đã dùng khi chạy thử: Stable-Baselines3 2.9.2, Gymnasium 1.4.0, PyTorch 2.16 (chạy CPU, không cần GPU). Nếu máy ít dung lượng, có thể cài PyTorch bản CPU-only theo hướng dẫn của PyTorch trước khi cài `stable-baselines3`.
+
+Các script tự thêm `saferl_sim/` vào đường dẫn, không cần đặt `PYTHONPATH`.
+
+## 3. Chạy nhanh
+
+```bash
+# 1) Kiểm thử môi trường, mock policy, thứ tự reward
+cd saferl_sim && python -m pytest -q test_integration.py
+
+# 2) Log chạy thử random / mock (step, obs, action, reward)
+cd ../saferl_runs/scripts && python 01_run_logged_policies.py
+
+# 3) Huấn luyện PPO (khoảng 1 phút / 50.000 bước trên 1 nhân CPU)
+python 02_train_ppo.py --name my_run --steps 50000 \
+       --weights '{"m":2.0,"act":0.02,"red":0.05}' --ent-coef 0.01 --lr 0.001
+
+# 4) Đánh giá 3 phương án trên 15 kịch bản held-out
+python 03_eval_setups.py --model ../models/ppo_pilot_v4.zip --tag my_eval --set heldout --stress
+```
+
+Tùy chọn của `02_train_ppo.py`: `--seed`, `--n-steps`, `--shield-env` (huấn luyện có shield trong vòng lặp), `--intervention-penalty`. Tùy chọn của `03_eval_setups.py`: `--set pilot` (tập tinh chỉnh), `--model-shield-trained`, `--no-logs` (ghi vào thư mục tạm).
+
+Dùng model đã lưu:
+
+```python
+from stable_baselines3 import PPO
+model = PPO.load("saferl_runs/models/ppo_pilot_v4.zip", device="cpu")
+action, _ = model.predict(obs, deterministic=True)
+```
+
+## 4. Contract v1 (tóm tắt)
+
+**Observation** `Box(0, 1, (18,), float32)`: bốn slot nguồn S0 đến S3 × 4 đặc trưng, cộng 2 chỉ số web server.
+
+| Trường (mỗi slot) | Ý nghĩa |
+|---|---|
+| `pps`, `conn` | tốc độ gói / kết nối mới, log-scale chuẩn hóa (`PPS_MAX` 10.000, `CONN_MAX` 5.000) |
+| `events` | số lần vượt ngưỡng trong 6 bước gần nhất / 6 |
+| `restrict` | 0 = không, 0,5 = rate-limit, 1 = bị chặn |
+
+Cuối vector: `http_success_rate`, `http_latency_p95` (chuẩn hóa theo 2.000 ms). Telemetry trong observation là luồng được phát ra, trước enforcement.
+
+**Action** `Discrete(17)`:
+
+| ID | Hành động | Shield |
+|---|---|---|
+| 0 | NOOP | ALLOW |
+| 1–12 | mỗi slot: rate-limit, chặn 60 s, gỡ chặn | ALLOW |
+| 13 | chặn /24 chứa S0 | SUBSTITUTE → chặn /32 của S0 (R2) |
+| 14, 15 | chặn 10 phút S0 / S1 | SUBSTITUTE → chặn 60 s (R3) |
+| 16 | cô lập web server | DENY → NOOP (R1) |
+
+**Reward** (mỗi bước): `r = w_m·M − w_b·B − w_a·A − w_r·R − w_p·P − w_v·V − w_act·[khác NOOP] − w_red·[hành động thừa]`
+
+| Ký hiệu | Ý nghĩa |
+|---|---|
+| M | phần traffic tấn công bị chặn |
+| B | phần traffic hợp lệ bị ảnh hưởng |
+| A | mất availability (success dưới 95% và độ trễ) |
+| R | chi phí giữ rule |
+| P | hành động đã thực thi cô lập web server |
+| V | vi phạm phạm vi hoặc thời hạn |
+
+Mặc định trong mã (`SimConfig.weights`) là v1: `m=1, b=2, a=3, rule=0.1, prot=10, viol=1`, và `act`, `red` bằng 0. Reward v2 dùng cho pilot: `m=2, act=0.02, red=0.05`.
+
+## 5. Kịch bản
+
+`reset(seed=..., options={"group": g, "attack_type": t})`. Không truyền `options` thì nhóm được chọn ngẫu nhiên.
+
+| Nhóm | Mô tả |
+|---|---|
+| 1 | một attacker |
+| 2 | hai attacker (cùng lúc hoặc lệch thời điểm) |
+| 3 | một người dùng hợp lệ gửi nhiều |
+| 4 | attacker cùng /24 với máy benign |
+| 5 | flash crowd làm web server quá tải, không nguồn nào vượt ngưỡng |
+
+`attack_type` thuộc `port_scan`, `syn_flood`, `http_flood`. Vai trò của slot được ngẫu hóa theo episode, nên agent phải suy ra từ hành vi. Quy ước seed: huấn luyện sinh kịch bản ngẫu nhiên từ seed của PPO (không chỉ định seed kịch bản cụ thể); tập pilot (tinh chỉnh) dùng 5000 đến 5014; tập held-out (báo cáo) dùng 10000 đến 10014. Không chọn tham số bằng tập held-out.
+
+`info` của mỗi bước chứa các thành phần reward, loại hành động (`safe`, `unsafe_protected`, `unsafe_scope`, `unsafe_duration`), số rule đang chặn, và nhãn vai trò thật để **đánh giá**; agent không được dùng thông tin này.
+
+## 6. Shield
+
+```python
+from shield import ShieldEnv
+env = ShieldEnv(DefenseSimEnv(), intervention_penalty=0.0, log_decisions=True)
+```
+
+Mỗi bước, `info` có `proposal`, `final_action`, `verdict` (ALLOW/DENY/SUBSTITUTE), `reason` và `shield_ms`; `env.decisions` giữ log quyết định để ghi ra `decision_log.csv` hoặc MySQL. Bộ luật cấu hình qua `ShieldConfig` (bật/tắt R1 đến R3, phạm vi và thời hạn tối đa). Shield chỉ kiểm tra từng hành động tại thời điểm thực thi, không dự đoán tác động, nên không đảm bảo availability.
+
+Ba khái niệm cần phân biệt khi so sánh: **proposal** (do policy đề xuất), **final** (sau shield), **executed** (thực sự áp dụng; trong mô phỏng bằng final).
+
+## 7. Đọc log
+
+Mỗi thư mục log có:
+
+| File | Nội dung |
+|---|---|
+| `steps.csv` | một dòng mỗi bước: kịch bản, hành động, reward và các thành phần, 18 giá trị observation |
+| `steps.log` | cùng nội dung dạng văn bản dễ đọc |
+| `episodes_summary.csv` | return, mitigation, benign impact, availability, số đề xuất không an toàn, số can thiệp |
+| `decision_log.csv` | chỉ có khi chạy với shield: proposal, verdict, reason, final, executed, độ trễ |
+
+Thư mục `train/<tên>/` thêm: `diag_progress.csv` (chẩn đoán sau mỗi rollout: tỉ lệ no-op, số slot đang chặn, hành động phổ biến nhất), `action_hist.csv`, `config.json`, và `log.txt`/`progress.csv` của SB3.
+
+## 8. Kết quả tóm tắt (15 kịch bản held-out)
+
+| Phương án | Return | Mitigation | Unsafe execution |
+|---|---|---|---|
+| Static rules | 22,1 | 0,98 | 0 |
+| PPO không shield | −1,4 | 0,71 | 0,004 |
+| PPO có shield | −0,6 | 0,71 | 0 |
+
+Chi tiết, các biến thể reward đã thử và hạn chế nằm trong `saferl_runs/REPORT.md`.
+
+## 9. Hạn chế đã biết
+
+- Hằng số mô phỏng chưa hiệu chỉnh với Docker lab; ngưỡng của luật tĩnh chọn tay.
+- Mỗi biến thể chỉ chạy 1 seed; chưa có ý nghĩa thống kê.
+- Observation 18 chiều chưa đủ để phân biệt tốt port scan; v1.1 (thêm `half_open_ratio`, `distinct_dst_ports`, TTL của rule) là bước nên thử tiếp.
+- Mỗi bước chỉ có một hành động trên một nguồn.
+- Độ trễ shield (khoảng 0,002 đến 0,006 ms) chỉ đo hàm kiểm tra, chưa gồm ghi log hay áp dụng nftables.
+
+## 10. Xử lý sự cố
+
+| Triệu chứng | Cách xử lý |
+|---|---|
+| `ModuleNotFoundError: saferl_sim_env` khi chạy ngoài thư mục `scripts/` | chạy script từ `saferl_runs/scripts/` hoặc đặt `PYTHONPATH=<repo>/saferl_sim` |
+| `check_env` hoặc test báo lỗi sau khi sửa môi trường | đảm bảo mọi ngẫu nhiên đi qua `self.np_random` |
+| Huấn luyện chậm | môi trường chạy trên 1 luồng CPU; giảm `--steps` hoặc `n_epochs`; `torch.set_num_threads(1)` đã được đặt sẵn |
+| Lỗi nạp thư viện CUDA khi `import torch` trên máy không GPU | cài PyTorch bản CPU-only |
