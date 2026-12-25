@@ -1,30 +1,32 @@
-# Mạnh handoff — Observation Contract & Gymnasium Simulator
+Mạnh handoff: Observation Contract & Gymnasium Simulator
 
-## Delivered
-- `contract/observation.py`: fixed 18-dimensional `float32` vector.
-- `sim/env.py`: Gymnasium scaffold with `Discrete(22)` and `Box(18,)`.
-- Unit tests for vector shape, dtype, bounds, validation, reset and step.
+contract/observation.py: vector float32 cố định 18 chiều.
+sim/env.py: khung (scaffold) Gymnasium với Discrete(22) và Box(18,).
+Unit test cho shape, dtype, giới hạn giá trị (bounds), validation, reset và step của vector.
+Thứ tự observation
 
-## Observation order
-`[S0 x4, S1 x4, S2 x4, S3 x4, web x2]`
+[S0 x4, S1 x4, S2 x4, S3 x4, web x2]
 
-Each slot:
-1. `pkt_rate`: `min(1, log1p(x) / log1p(PPS_MAX))`, default `PPS_MAX=10000`.
-2. `new_conn_rate`: `min(1, log1p(x) / log1p(CONN_MAX))`, default `CONN_MAX=5000`.
-3. `threshold_events`: `events / K`, default `K=6`.
-4. `restrict_state`: `0`, `0.5`, or `1`.
+Mỗi slot:
+
+pkt_rate: min(1, log1p(x) / log1p(PPS_MAX)), mặc định PPS_MAX=10000.
+new_conn_rate: min(1, log1p(x) / log1p(CONN_MAX)), mặc định CONN_MAX=5000.
+threshold_events: events / K, mặc định K=6.
+restrict_state: 0, 0.5 hoặc 1.
 
 Web:
-- `http_success_rate` in `[0,1]`.
-- `latency_p95`: `min(1, p95_ms / 2000)`.
 
-The optional 19th `http_req_rate` dimension is deliberately not implemented.
+http_success_rate nằm trong [0,1].
+latency_p95: min(1, p95_ms / 2000).
 
-## Important status
-The simulator is an integration scaffold, not a calibrated simulation result:
-- traffic starts from synthetic benign values;
-- restriction effects are synthetic placeholders;
-- default reward is `0.0` until the team freezes the exact reward calculation;
-- `dt_seconds=5` and `max_steps=200` are configurable provisional defaults from SPEC v3.2.
 
-Before PPO training, TV1's lab baseline measurements must be used to calibrate shared constants. Do not report scaffold outputs as experimental results.
+Trạng thái quan trọng
+
+Simulator hiện là khung để tích hợp (integration scaffold), chưa phải kết quả simulation đã hiệu chỉnh:
+
+traffic khởi đầu từ các giá trị benign giả lập (synthetic);
+tác động của các restriction là placeholder giả lập;
+reward mặc định là 0.0 cho đến khi nhóm chốt (freeze) cách tính reward chính xác;
+dt_seconds=5 và max_steps=200 là giá trị mặc định tạm thời theo SPEC v3.2, có thể cấu hình.
+
+Trước khi train PPO, phải dùng số đo lab baseline của TV1 để hiệu chỉnh các hằng số dùng chung. Không báo cáo output của scaffold như kết quả thực nghiệm.
