@@ -1,0 +1,38 @@
+{
+  "tag": "B_benign_only_na_static_rules_r3",
+  "scenario": "benign_only",
+  "policy": "static_rules",
+  "attack_level": null,
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [],
+  "attack_exit_code": null,
+  "attack_exit_codes_by_attacker": {},
+  "attack_log_tail": [],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.947,
+  "max_step_elapsed_s": 5.045,
+  "total_reward": 16.0,
+  "time_to_mitigate_s": null,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 475,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 22.92,
+    "p95_latency_ms": 36.0,
+    "rps": 3.79
+  },
+  "step_csv": "results/baseline/20261225_132932_threshold_sweep\\episode_B_benign_only_na_static_rules_r3.csv"
+}

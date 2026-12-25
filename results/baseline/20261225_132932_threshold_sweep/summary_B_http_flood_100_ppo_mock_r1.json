@@ -1,0 +1,45 @@
+{
+  "tag": "B_http_flood_100_ppo_mock_r1",
+  "scenario": "http_flood",
+  "policy": "ppo_mock",
+  "attack_level": "100",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=70s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 0 | L\u1ed7i/Timeout: 3500"
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.009,
+  "min_step_elapsed_s": 4.922,
+  "max_step_elapsed_s": 5.214,
+  "total_reward": -504.0,
+  "time_to_mitigate_s": 4.95,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 145,
+    "failures": 108,
+    "success_pct": 25.52,
+    "avg_latency_ms": 2976.54,
+    "p95_latency_ms": 4000.0,
+    "rps": 1.16
+  },
+  "step_csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_132932_threshold_sweep\\episode_B_http_flood_100_ppo_mock_r1.csv"
+}

@@ -98,3 +98,19 @@ def test_client_sends_the_rate_it_is_given(monkeypatch):
 
 def test_client_does_not_invent_a_rate(monkeypatch):
     assert "rate" not in sent_payload(monkeypatch, action="block_ip", target="10.10.1.21")
+
+
+# ---- mức rate-limit đổi được cho phép đo, mặc định vẫn là mức chung ----
+
+@pytest.mark.parametrize("cls", [policies.StaticRulesPolicy, policies.MockPPOPolicy])
+def test_policy_can_be_built_with_another_rate_for_a_sweep(cls):
+    tel = {"conntrack": {"per_ip": {"10.10.1.21": {"http_conns": 20, "http_pps": 50.0} if cls is policies.StaticRulesPolicy
+                                    else {"http_conns": 5}}}, "nft": {}, "web": {}}
+    got = cls(rate_limit_pps=50).select_action(tel, {})
+    assert (got.action, got.rate) == ("rate_limit", 50)
+
+
+@pytest.mark.parametrize("bad", [0, -1, 1.5, None])
+def test_policy_refuses_a_rate_that_is_not_a_positive_integer(bad):
+    with pytest.raises(ValueError):
+        policies.StaticRulesPolicy(rate_limit_pps=bad)

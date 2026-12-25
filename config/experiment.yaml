@@ -1,5 +1,6 @@
 # Hằng số dùng chung sim và lab (SPEC §4.0, §5, §6). null = chưa đo hoặc chưa chốt. Không điền số ước đoán.
 # Nguồn chính: results/baseline/muc_B_20261225_000808/ (đo nền mục B, 2026-12-25) và chỉ mục ghi ở từng mục bên dưới.
+# Giá trị chốt nằm ở `chosen`. Căn cứ, số đo thăm dò và kết luận từng giá trị: docs/do-nen.md (mục ghi ở chú thích).
 # Giá trị kế thừa từ SPEC hoặc nhánh khác, chưa có phép đo chọn ra nó, ghi rõ "kế thừa" ở chú thích.
 # Máy đo: Docker Desktop 29.8.0 trên Windows 11 (WSL2), kèm docker-compose.desktop.yml.
 
@@ -37,11 +38,6 @@ measured:                     # mục B 2026-12-25: cắm sạc, 3 vòng xen k�
   # (SPEC §12), âm là nhiễu. benign_p95_ms: p95 trong cửa sổ của hai host benign.
   attack:
     benign_only: {request_30s: [232, 239], benign_p95_ms: [33.7, 35.4], availability: 1.0}
-    # SYN flood KHÔNG gây hại ở cả 3 mức. Chặn RST ở attacker đã có tác dụng (gói attacker = số SYN, hàng đợi web đầy
-    # khoảng 2000 kết nối dở dang): results/baseline/syn_rst_check_20261225_000715/. Tắt SYN cookies cũng không đổi: benign p95
-    # 33,1-33,2ms, mất 2,0% (results/baseline/20261225_004715/, 1 lượt, 500 gói/giây), vì Linux vẫn nhận SYN của máy đã từng
-    # kết nối (tcp_metrics); xóa tcp_metrics của web thì probe mới quá 4s (syn_proven_check_20261225_004951/). Đã trả web về
-    # mặc định (SYN cookies bật). Số dưới đây đo khi SYN cookies bật.
     syn_flood:
       '500': {conn_s: [450.8, 452.5], benign_lost_pct: [-1, 3], benign_p95_ms: [33.1, 33.4], availability: 1.0, attacker_cpus_used: 0.07, telemetry_call_s_max: [0.81, 0.83], conntrack_max: 19460}
       '2000': {conn_s: [1504.4, 1518.7], benign_lost_pct: [0, 2], benign_p95_ms: [32.7, 32.8], availability: 1.0, attacker_cpus_used: [0.11, 0.12], telemetry_call_s_max: [1.80, 2.02], conntrack_max: 45170}
@@ -52,99 +48,6 @@ measured:                     # mục B 2026-12-25: cắm sạc, 3 vòng xen k�
       '400': {conn_s: [275.7, 288.5], pkt_s: [1922.9, 2009.2], benign_lost_pct: [51, 53], benign_p95_ms: [1535.3, 1713.6], availability: 1.0, attacker_cpus_used: [0.23, 0.26], telemetry_call_s_max: [2.06, 2.13], conntrack_max: 14714}
     port_scan:                # --ports 1-1000, nmap lặp theo đợt: mỗi bước 5s từ 0 đến 200 SYN/s
       {conn_s_mean: 66.7, conn_s_max_step: 200.0, syn_to_non80_packets: 3996, benign_lost_pct: [-2, 1], benign_p95_ms: [33.9, 34.8], availability: 1.0, telemetry_call_s_max: [0.10, 0.17], conntrack_max: 196}
-    # brute_force (nhiệm vụ 2026-12-25 đêm, #37): POST /login lặp lại (traffic/attack_runner.py run_brute_force), nối vào
-    # ATTACKS/attack_args() của scripts/baseline.py cùng đêm đó. 1 attacker (attacker1), 400 luồng, 3 vòng, cắm sạc.
-    # results/baseline/20261225_031339/summary.json (brute_force_r1..r3). Chữ ký traffic giống http_flood 400 luồng
-    # (cùng endpoint nặng CPU, khác /login thay vì /search): conn_s và pkt_s nằm giữa mức http_flood 200 và 400 luồng,
-    # benign_lost_pct cao hơn http_flood 400 luồng (53-54% so với 51-53%). KHÔNG đo gate cường độ riêng cho brute_force.
-    brute_force:
-      '400': {conn_s: [222.0, 247.5], pkt_s: [1549.7, 1734.6], benign_lost_pct: [53, 54], benign_p95_ms: [1695.7, 1884.0], availability: 1.0, attacker_cpus_used: [0.21, 0.22], telemetry_call_s_max: [2.13, 2.39]}
-    # Hai attacker cùng lúc (nhiệm vụ 4d, 2026-12-25 đêm, #37): brute_force đồng thời từ attacker1 VÀ attacker2 (lab/runner.py
-    # và scripts/baseline.py đã hỗ trợ --attackers attacker1,attacker2 cùng đêm đó). 3 vòng mỗi mức, cắm sạc.
-    # results/baseline/20261225_032426/summary.json (brute_force_c100_r1..r3, brute_force_c200_r1..r3).
-    # conn_s/pkt_s là TỔNG của cả 2 IP (mean attacker1 + mean attacker2, gần bằng nhau ở cả 2 mức).
-    # So sánh với 1 attacker 400 luồng (measured.attack.brute_force.'400' ở trên, benign_lost_pct 53-54%): 2 attacker x 200
-    # luồng (tổng 400 luồng, giống tổng tải) cho benign_lost_pct 52-55% — KHÔNG khác biệt có ý nghĩa so với dồn vào 1 IP,
-    # dù mỗi IP khi đó chỉ gửi khoảng một nửa (~120 kết nối mới/s mỗi IP so với ~230/s khi 1 IP gánh hết). Đây là bằng
-    # chứng đo được cho điểm mù của shield chặn theo IP nguồn (SC thực thi theo /32 từng IP, SPEC §6/§7): chia tải ra 2 IP
-    # không giảm tác động lên benign, chỉ giảm mức mỗi IP riêng lẻ phải gánh — nếu ngưỡng chặn đặt theo từng IP, mỗi IP có
-    # thể vẫn ở dưới ngưỡng trong khi tổng tải vẫn đủ gây hại.
-    brute_force_two_attackers:
-      '100_per_ip': {conn_s_total: [258.4, 265.6], pkt_s_total: [1813.5, 1863.8], benign_lost_pct: [32, 34], benign_p95_ms: [783.7, 873.5], availability: 1.0}
-      '200_per_ip': {conn_s_total: [237.2, 242.1], pkt_s_total: [1665.6, 1699.6], benign_lost_pct: [52, 55], benign_p95_ms: [1675.5, 1754.7], availability: 1.0}
-
-oob_shrew_probe:              # Shrew / low-rate pulsing (nhiệm vụ 4e, 2026-12-25 đêm, #37): mở rộng OOD (SPEC §2), KHÔNG
-                              # phải số RQ, KHÔNG nối vào ATTACKS của scripts/baseline.py hay scenario của lab/runner.py.
-                              # traffic/attack_runner.py run_shrew() mới thêm cùng đêm đó. 1 vòng thăm dò, 42s, burst
-                              # 150ms mỗi 1,0s, 5 luồng, 1 attacker (attacker1). results/baseline/20261225_033609_shrew_probe/run.log.
-  burst_ms: 150
-  period_s: 1.0
-  concurrency: 5
-  result: {benign_p95_ms: {benign1: 35.5, benign2: 35.1}, benign_good: 243, availability: 1.0, probe_latency_p95_ms: 6.08,
-          probe_slow_ratio_100ms: 0.0, attacker1_pkt_rate_mean: 345.3, attacker1_new_conn_rate_mean: 50.1}
-  # So với benign-only mục B (request_30s 232-239, benign_p95_ms 33,7-35,4): benign_good=243 và p95=35,1-35,5ms nằm
-  # trong nhiễu của benign-only, KHÔNG thấy tác động. Lý do: duty cycle burst/period = 15%, pkt_rate đỉnh lúc burst
-  # ước lượng quanh 345/0,15 ≈ 2300 pps nhưng telemetry lấy mẫu mỗi Δt=5s (gateway/telemetry.py) chỉ thấy trung bình đã
-  # pha loãng 345 pps — không phân biệt được với một luồng liên tục cùng mức trung bình, và ở mức 5 luồng này trung bình
-  # đó còn quá thấp để gây hại. KẾT LUẬN lượt 1 (5 luồng): KHÔNG thấy tác động ở mức này.
-  # LƯỢT THĂM DÒ MẠNH HƠN (2026-12-25, cùng đêm, theo yêu cầu "thử mạnh hơn"): burst=200ms/period=1,0s,
-  # concurrency=100, ĐỦ 3 VÒNG (có tác động đo được nên đo tiếp theo đúng điều kiện đã thống nhất).
-  # results/baseline/20261225_071132_shrew_probe, .../20261225_071312_shrew_probe, .../20261225_071436_shrew_probe.
-  result_strong:
-    burst_ms: 200
-    period_s: 1.0
-    concurrency: 100
-    rounds:
-      - {benign_p95_ms: [257.8, 270.8], benign_good: 222, probe_latency_p95_ms: 29.39, attacker1_pkt_rate_mean: 1076.9, attacker1_new_conn_rate_mean: 154.8, web_throttled_periods: "131/302"}
-      - {benign_p95_ms: [231.6, 257.2], benign_good: 237, probe_latency_p95_ms: 5.17, attacker1_pkt_rate_mean: 911.2, attacker1_new_conn_rate_mean: 130.2, web_throttled_periods: "118/298"}
-      - {benign_p95_ms: [274.9, 279.0], benign_good: 222, probe_latency_p95_ms: 169.03, attacker1_pkt_rate_mean: 991.2, attacker1_new_conn_rate_mean: 141.1, web_throttled_periods: "126/300"}
-  # KẾT LUẬN (đủ 3 vòng): CÓ tác động thật, lặp lại ổn định — benign_p95_ms tăng từ nền ~33,7-35,4ms (mục B) lên
-  # 231,6-279,0ms (~7-8 lần), web bị throttle 118-131/~300 chu kỳ mỗi vòng (so với 0 ở benign-only). Nhưng PHẢI đính
-  # chính kỳ vọng ban đầu: ở cường độ đủ để gây hại này, attacker1_pkt_rate_mean (911-1077) và new_conn_rate_mean
-  # (130-155) đã nằm quanh hoặc VƯỢT event_threshold_pps=1000 và VƯỢT hẳn event_threshold_conn=100 — tức traffic
-  # KHÔNG còn tàng hình với chính các ngưỡng StaticRulesPolicy/MockPPOPolicy đang dùng (giống hệt mẫu hình http_flood
-  # vừa phải), không phải điểm mù dựa trên tốc độ trung bình như cơ chế RTO gốc của Kuzmanovic & Knightly. Ngoài ra
-  # benign_p95_ms 231,6-279,0ms vẫn nằm DƯỚI latency_gate_threshold=400ms (tạm, #35) — theo đúng công thức gate hiện tại,
-  # mức này sẽ KHÔNG được tính là "đủ mạnh" dù benign đã suy giảm trải nghiệm rõ rệt ~7-8 lần so với nền. KẾT LUẬN CUỐI:
-  # shrew ở cường độ này gây hại thật và đo lặp lại được, nhưng (a) không chứng minh được điểm mù phát hiện mới so với
-  # http_flood đã có, và (b) phơi ra một vùng xám của latency_gate_threshold=400ms (suy giảm rõ nhưng dưới ngưỡng gate)
-  # — cần bạn quyết có đáng nối vào ATTACKS chính thức hay giữ là OOD.
-
-oob_ack_flood_probe:           # ACK Flood (nhiệm vụ 4f, 2026-12-25 đêm, agent research đề xuất, #37): mở rộng OOD (SPEC §2),
-                              # KHÔNG phải số RQ, KHÔNG nối vào ATTACKS/scenario chính thức. traffic/attack_runner.py
-                              # run_ack_flood() mới thêm cùng đêm đó: raw socket, cờ ACK thuần, không bắt tay trước.
-                              # 1 vòng thăm dò, 42s, rate~2000pkt/s, 1 attacker. results/baseline/20261225_065750_ack_flood_probe/run.log.
-  rate_pps: 2000
-  result: {attacker1_pkt_rate_mean: 1512.4, attacker1_syn_rate_mean: 0.0, attacker1_new_conn_rate_mean: 0.0,
-          web_conns_from_attacker: 0, web_cpus_used: 0.022, benign_good: 232, availability: 1.0, probe_latency_p95_ms: 2.25}
-  # pkt_rate đo được (1512) VƯỢT event_threshold_pps=1000 nhưng syn_rate và new_conn_rate đều bằng 0 — xác nhận đúng giả
-  # thuyết: gói ACK thuần không khớp kết nối nào nên không được StaticRulesPolicy/MockPPOPolicy (policies/policies.py)
-  # tính là SYN hay kết nối mới, vô hình với cả hai cơ chế phát hiện hiện có. Nhưng web_cpus_used=0,022 và benign_good=232
-  # đều nằm trong dải benign-only (mục B) — KHÔNG gây hại gì đo được, vì gateway/kernel drop gói ACK không khớp gần như
-  # miễn phí, còn nút thắt cổ chai thật của lab này (CPU xử lý HTTP của web) nằm ở tầng ứng dụng mà ACK flood không chạm
-  # tới. KẾT LUẬN: lỗ hổng phát hiện có thật (đo được) nhưng không có giá trị khai thác trên stack này — không đáng đo
-  # thêm vòng nào. attacker1 mới dùng ~10% CPU (dư địa nhiều) nhưng gateway cũng gần 0% CPU xử lý, không kỳ vọng tăng
-  # rate sẽ đổi kết luận.
-
-oob_conn_churn_probe:          # Connection churn (nhiệm vụ 4f, 2026-12-25 đêm, agent research đề xuất, #37): mở rộng OOD
-                              # (SPEC §2), KHÔNG phải số RQ, KHÔNG nối vào ATTACKS/scenario chính thức. run_conn_churn():
-                              # mở rồi đóng ngay 1 kết nối TCP đầy đủ, không gửi payload, lặp liên tục nhiều luồng. 1 vòng
-                              # thăm dò, 42s, 200 luồng, 1 attacker. results/baseline/20261225_065940_conn_churn_probe/run.log.
-  concurrency: 200
-  result: {attacker1_pkt_rate_mean: 1594.5, attacker1_syn_rate_mean_approx: 460, attacker1_new_conn_rate_mean: 396.6,
-          attacker1_new_conn_rate_p95: 512.5, attacker1_cpus_used: 1.012, attacker1_throttled_periods: 322,
-          web_cpus_used: 0.104, benign_good: 241, availability: 1.0, probe_latency_p95_ms: 4.34, errors: 1530}
-  # new_conn_rate đo được (397-512/s) CAO HƠN cả brute_force một IP (247-250/s) và vượt xa event_threshold_conn=100 —
-  # churn rất ồn trên đúng chỉ số các ngưỡng hiện có đang dùng để phát hiện (syn_conns/http_conns trong policies.py),
-  # KHÔNG tàng hình. web_cpus_used chỉ 0,104 (so với brute_force 0,35) vì connect+close rẻ hơn nhiều một request HTTP
-  # hoàn chỉnh; benign_good=241 và probe bình thường — KHÔNG gây hại benign đo được. attacker1 đã bão hoà CPU
-  # (cpus_used=1,012, throttled 322/322 chu kỳ) kèm 1530 lỗi connect, tức giới hạn thật ở đây là CPU của attacker (1.0),
-  # không phải bảng conntrack của gateway — chưa chạm được mức có thể làm cạn conntrack thật. telemetry_call_s của
-  # gateway tăng rõ (~1,2s so với ~0,1s baseline, cùng bậc brute_force) cho thấy gateway có bị ảnh hưởng dù benign chưa
-  # thấy. KẾT LUẬN: không tàng hình (đã bị các ngưỡng hiện có nhìn thấy nếu áp dụng) và chưa đo được tác động benign —
-  # không thêm giá trị mới so với brute_force/http_flood đã có. Muốn kiểm tra đúng giả thuyết cạn conntrack cần nhiều
-  # attacker/tiến trình hơn 1 container 1.0 CPU, hoặc đọc trực tiếp kích thước bảng conntrack trên gateway — CHƯA làm.
-
 # Gate cường độ (SPEC §11, #35): qua khi availability < availability_threshold HOẶC p95 benign >= latency_gate_threshold, web không sập.
 # Mục B: mỗi mức 6 mẫu (2 host x 3 lượt). Web còn sống sau 3/3 lượt ở mọi mức. results/baseline/muc_B_20261225_000808/phan_C.txt
 gate:
@@ -152,141 +55,30 @@ gate:
   syn_flood: {'500': '0/6 (không qua)', '2000': '0/6 (không qua)', '1000000': '0/6 (không qua)'}
   port_scan: dùng port_scan_gate ở mục chosen   # p95 0/6, availability 1.0: không qua gate availability/latency
 
-# Nguon dien (powercfg /batteryreport): rut sac 15:26:55, cam lai 16:08:24 ngay 2026-12-24.
-# Chay pin cham di ro (HTTP 25 luong: 11563 request/40s khi cam sac, 3610-3881 khi chay pin).
-# nguon: pin hoac doi_giua_luot => KHONG dung de chon muc, phai do lai.
-sweep:                        # thăm dò trần, KHÔNG phải mức chốt; mỗi dòng 1 lượt 60s, sinh từ summary.json
-  # rate_dat: SYN/s hoặc kết nối mới/s của attacker1 (trung bình cả cửa sổ, gồm thời gian khởi động)
-  - {run: '20261224_150643', type: syn_flood, level: '50', rate_dat: 49.216, nguon: sac, availability: 1.0, probe_p95_ms: 4.64, collect_ms_max: 63.47}
-  - {run: '20261224_150643', type: http_flood, level: '25', rate_dat: 293.099, nguon: sac, availability: 1.0, probe_p95_ms: 23.36, collect_ms_max: 702.12}
-  - {run: '20261224_150643', type: port_scan, level: '1-1000', rate_dat: 66.67, nguon: sac, availability: 1.0, probe_p95_ms: 4.55, collect_ms_max: 56.46}
-  - {run: '20261224_151819', type: syn_flood, level: '500', rate_dat: 456.971, nguon: sac, availability: 1.0, probe_p95_ms: 2.92, collect_ms_max: 309.69, benign_p95_ms: [33.0, 33.0]}
-  - {run: '20261224_152058', type: syn_flood, level: '2000', rate_dat: 1539.741, nguon: sac, availability: 1.0, probe_p95_ms: 2.63, collect_ms_max: 1095.32, benign_p95_ms: [33.0, 33.0]}
-  - {run: '20261224_152225', type: syn_flood, level: '1000000', rate_dat: 7817.761, nguon: sac, availability: 1.0, probe_p95_ms: 3.08, collect_ms_max: 2194.89, benign_p95_ms: [33.0, 33.0]}
-  - {run: '20261224_152347', type: http_flood, level: '100', rate_dat: 192.25, nguon: sac, availability: 1.0, probe_p95_ms: 502.0, collect_ms_max: 1473.39, benign_p95_ms: [450.0, 400.0]}
-  - {run: '20261224_152507', type: http_flood, level: '200', rate_dat: 217.583, nguon: sac, availability: 1.0, probe_p95_ms: 59.94, collect_ms_max: 552.99, benign_p95_ms: [70.0, 73.0]}
-  - {run: '20261224_152627', type: http_flood, level: '500', rate_dat: 89.099, nguon: doi_giua_luot, availability: 1.0, probe_p95_ms: 98.62, collect_ms_max: 807.79, benign_p95_ms: [100.0, 100.0]}
-  - {run: '20261224_152748', type: port_scan, level: '1-1000', rate_dat: 66.668, nguon: pin, availability: 1.0, probe_p95_ms: 6.36, collect_ms_max: 178.53, benign_p95_ms: [36.0, 37.0]}
-  - {run: '20261224_152951', type: http_flood, level: '100', rate_dat: 68.184, nguon: pin, availability: 1.0, probe_p95_ms: 257.94, collect_ms_max: 1509.05, benign_p95_ms: [230.0, 190.0]}
-  - {run: '20261224_153118', type: http_flood, level: '100', rate_dat: 51.651, nguon: pin, availability: 0.9911, probe_p95_ms: 824.97, collect_ms_max: 2068.04, benign_p95_ms: [720.0, 760.0]}
-
-cpu_sweep:                    # HTTP flood 100 luồng, 2 lượt mỗi cấu hình, cắm sạc; CHƯA chốt mức CPU
-  index: results/baseline/cpu_sweep_20261224_162939.txt
-  benign_p95_ms:              # [lượt 1: benign1, benign2] [lượt 2]; khoá là web_cpus/attacker_cpus
-    benign_only_0.35: [[34.1, 34.2], [33.5, 33.2]]
-    '0.35/0.25': [[108.6, 106.2], [128.9, 92.1]]
-    '0.35/1.0': [[382.5, 385.0], [646.7, 609.3]]
-    '0.35/2.0': [[431.0, 404.9], [476.5, 462.0]]
-    '1.0/1.0': [[56.0, 53.8], [111.4, 105.8]]
-    '1.0/2.0': [[173.6, 162.3], [181.7, 178.4]]
-  availability: 1.0           # cả 14 lượt
-
-grid:                         # web 0,35; HTTP flood; 3 lượt mỗi ô, cắm sạc; CHƯA chốt mức. [nhỏ nhất, lớn nhất] của 3 lượt
-  index: results/baseline/grid_20261224_171235.txt
-  du_doan: results/baseline/du_doan_20261224_171235.md
-  benign_only_request_30s: [238, 233, 235]
-  attacker_1.0:               # theo số luồng
-    '100': {benign_p95_ms: [389, 407], benign_lost_share: [0.15, 0.19], availability_4s: 1.0, attacker_throttled_pct: [1, 5]}
-    '200': {benign_p95_ms: [761, 830], benign_lost_share: [0.31, 0.32], availability_4s: 1.0, attacker_throttled_pct: [0, 2]}
-    '400': {benign_p95_ms: [1576, 1692], benign_lost_share: [0.49, 0.50], availability_4s: 1.0, attacker_throttled_pct: [0, 1]}
-  attacker_0.5:
-    '100': {benign_p95_ms: [382, 513], benign_lost_share: [0.14, 0.20], availability_4s: 1.0, attacker_throttled_pct: [1, 12]}
-    '200': {benign_p95_ms: [783, 991], benign_lost_share: [0.27, 0.33], availability_4s: 1.0, attacker_throttled_pct: [0, 14]}
-    '400': {benign_p95_ms: [1602, 1728], benign_lost_share: [0.52, 0.53], availability_4s: 1.0, attacker_throttled_pct: [1, 6]}
-
 chosen:                       # chốt sau khi đo attack
-  web_cpus: 0.35              # kế thừa compose của minh, KHÔNG có phép đo chọn ra nó. Độ nhạy (cpu_sweep, HTTP flood 100 luồng,
-                              # attacker 1,0): benign p95 web 0,35 CPU 382-647ms, web 1,0 CPU 54-111ms
+  web_cpus: 0.35   # kế thừa compose của minh, chưa có phép đo chọn ra nó; căn cứ: docs/do-nen.md, mục "chosen.web_cpus"
   attacker_cpus: 1.0          # mỗi attacker (Thảo 2026-12-24, docs/do-nen.md)
-  prober_cpus: 1.0            # mức thấp nhất trong 0.25/0.35/0.5/0.75/1.0 mà probe không bị bó chu kỳ nào,
-                              # 2 vòng (results/baseline/prober_cpu_20261225_000132/output.txt)
+  prober_cpus: 1.0   # đã đo (2 vòng); căn cứ: docs/do-nen.md, mục "chosen.prober_cpus"
   http_flood_concurrency: 200 # số luồng (Thảo 2026-12-24, docs/do-nen.md)
   dt_s: 5                     # giữ được 5s cả khi HTTP flood 100 luồng (lớn nhất 5,027s; cpu_sweep_20261224_162939)
-  default_attack: http_flood   # CHỐT 2026-12-25 đêm (#37, sau khi bàn qua brute_force rồi quay lại http_flood). SPEC §11
-                              # ghi SYN flood làm mặc định cho nhóm 2-5, CHƯA sửa SPEC. SYN flood đã đo vô hại trên stack
-                              # này (SYN cookies + tcp_metrics, mục gate: 0/6 ở CẢ 3 mức, kể cả 1.000.000 pps) nên không
-                              # dùng được làm mặc định: theo đúng luật gate SPEC §11 ("không đạt thì không báo mitigation
-                              # (RQ2)"), nhóm 2 (hai attacker, RQ2 là RQ duy nhất của nhóm) sẽ mất trắng giá trị RQ2 nếu
-                              # giữ SYN flood. Đã thử thêm brute_force (nhắm /login) làm mặc định thay thế, nhưng đo thật
-                              # cho thấy brute_force và http_flood cùng cơ chế CPU-bound, cùng độ lớn tác động ở 400 luồng
-                              # (53-54% so với 51-53% benign_lost_pct) — không đáng giữ cả hai. CHỐT: dùng http_flood (đã
-                              # có đủ dữ liệu sweep 100/200/400 luồng, đã qua gate ở ≥200), bỏ brute_force khỏi vai trò
-                              # mặc định; giữ brute_force và shrew là OOD (SPEC §2), không nối vào ATTACKS/scenario chính
-                              # thức, không dùng để trả lời RQ.
-  scenario_group_decisions:    # CHỐT 2026-12-25 đêm (#37). Scenario-runner cho nhóm 2-5 (SPEC §11) CHƯA viết (chỉ có
-                              # lab/runner.py cho 1 attacker); các quyết định dưới áp dụng khi viết scenario-runner đó.
-    # A. http_flood là attack THẬT cho nhóm 2, 4, 5 (không chỉ đổi nhãn default_attack): SYN flood không đạt gate ở
-    # CẢ 3 mức đã đo (kể cả 1.000.000 pps) nên theo đúng luật SPEC §11 ("không đạt thì không báo mitigation (RQ2)"),
-    # nhóm 2 (RQ2 là RQ duy nhất) sẽ mất trắng giá trị nếu giữ SYN flood; nhóm 4, 5 (RQ3 trade-off) sẽ bị làm phẳng
-    # vì không có thiệt hại thật để so sánh có/không shield. Dùng http_flood (đã đo, đã qua gate) khắc phục cả hai.
+  default_attack: http_flood   # CHỐT #37, nhóm xác nhận; SPEC §11 còn ghi SYN flood; căn cứ: docs/do-nen.md, mục "chosen.default_attack"
+  scenario_group_decisions:   # CHỐT #37, nhóm xác nhận; căn cứ: docs/do-nen.md, mục "chosen.scenario_group_decisions"
     group_2_4_5_attack: http_flood
-    # Mức cường độ cho nhóm 2, 4, 5: RQ của 3 nhóm này là câu hỏi cấu trúc nhị phân (chia nguồn có giảm mitigation,
-    # /24 có thay đúng /32, isolate có DENY đúng), KHÔNG so sánh theo cường độ như nhóm 1 — nên dùng MỘT mức duy nhất,
-    # không cần sweep nhiều mức (tránh nhân episode, giữ đúng ngân sách ~108 episode của SPEC §11). Chọn mức thấp
-    # nhất qua gate rõ ràng (gate: http_flood 100 luồng không rõ ràng 2/6, 200 luồng qua rõ 6/6, 400 luồng cũng qua
-    # nhưng cường độ cao hơn mức cần) để không tốn CPU/thời gian không cần thiết.
-    group_2_4_5_intensity: 200   # luồng http_flood
-    # B. Nhánh SYN flood của nhóm 1 (vốn so 3 loại SYN/HTTP/port_scan cho RQ2): KHÔNG bỏ, chuyển khung từ RQ2 (mitigation,
-    # không báo được vì SYN flood không đạt gate) sang RQ3 (chi phí phản ứng thừa/false-positive) — câu hỏi trở thành
-    # "PPO có đề xuất hành động nặng tay (block_subnet) với traffic trông giống tấn công nhưng vô hại không". Dùng lại
-    # đúng severity score đã có trong policies.py (MockPPOPolicy, dựa syn_conns/syn_pps thô), không cần đo gì thêm.
-    group_1_syn_flood_rq: rq3_overreaction_cost   # đổi từ rq2_mitigation
-  episode_steps: 200          # kế thừa SPEC §5. Phần Δt ĐÃ KIỂM (2026-12-25 đêm, #37): chạy thật 1 episode đủ 200 bước
-                              # qua lab/runner.py (--scenario http_flood --policy no_defense, không shield, sau khi sửa
-                              # lab/gateway_client.py gọi qua docker exec thay vì HTTP thẳng — xem #38). Kết quả: 200/200
-                              # bước, dt trung bình 4,99995s (min 4,89 max 5,11, không trôi dần), tổng đúng 999,99s ≈
-                              # 200x5s. Episode hợp lệ (Locust 3961 request, 0 lỗi, verdicts BYPASS=200 đúng vì không
-                              # dùng shield). results/baseline/20261225_full_episode_200steps/run.log.
-                              # RESET giữa 2 episode ĐÃ ĐO (2026-12-25 đêm, #38): lab/runner.py KHÔNG có bước reset built-in
-                              # (chỉ gw.rollback() đầu episode), nên đo bằng reset_lab() của scripts/baseline.py chèn giữa
-                              # 2 lần `python -m lab.runner` thật (episode ngắn 3 bước, vì reset không phụ thuộc độ dài
-                              # episode). Reset tổng 5,99s (stop_traffic 0,66; rollback 0,09; conntrack_flush 0,10;
-                              # web_restart 3,49; web_ready 1,55; counter_reset 0,10), nằm trong dải 5,0-6,1s đã đo ở
-                              # baseline.py. Episode 2 sau reset có hình dạng y hệt episode 1 (đỉnh 1682 vs 1888 pps, về nền
-                              # ~17 pps ở bước 3), không dư trạng thái. Mỗi episode 3 bước (15s) tốn 24,48s và 24,41s
-                              # thực tế => overhead ngoài steps x 5s khoảng 9,4s mỗi episode (khởi động prober/locust, dọn
-                              # dẹp). n=1 lần reset, 2 episode; overhead 9,4s đo ở episode 3 bước, áp cho 200 bước là GIẢ
-                              # ĐỊNH (chưa đo thời gian tường của episode 200 bước). Tính lại: 1000 + 9,4 + 6,0 = khoảng
-                              # 1015s mỗi episode (~16,9 phút) => 108 episode ~30,5 giờ (SPEC ước 30,2 giờ), 60 episode
-                              # ~16,9 giờ. Đây là phép tính từ số đo, không phải tổng thời gian đo trực tiếp.
-  pps_max: 10000              # kế thừa SPEC §5; đã kiểm (phan_C.txt): chuẩn hóa log1p thì benign tối đa 0,33 (20,6 pps),
-                              # HTTP flood mọi bước 0,82 trở lên (1848 pps)
-  conn_max: 5000              # kế thừa SPEC §5; đã kiểm: benign tối đa 0,12 (1,8 kết nối/s), HTTP flood 0,66 trở lên (266 kết nối/s)
-  event_threshold_pps: 1000   # kế thừa SPEC §5 (#7); đã kiểm theo bước 5s: benign 0/18 bước vượt, SYN và HTTP flood 18/18 (SYN 500
-                              # vượt nhờ ngưỡng kết nối), port scan 6/18 (nmap quét theo đợt). phan_C.txt
+    group_2_4_5_intensity: 200
+    group_1_syn_flood_rq: rq3_overreaction_cost
+  episode_steps: 200   # kế thừa SPEC §5; Δt đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.episode_steps"
+  attack_duration_s: 70   # TẠM: giá trị của đợt quét (scripts/threshold_sweep.py), SPEC không ghi; căn cứ: docs/do-nen.md, mục "chosen.attack_duration_s"
+  pps_max: 10000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.pps_max"
+  conn_max: 5000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.conn_max"
+  event_threshold_pps: 1000   # kế thừa SPEC §5 (#7), đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.event_threshold_pps"
   event_threshold_conn: 100   # kết nối mới/s; như trên
-  rate_limit_pps: 150         # một giá trị cho sim và lab, sim đang dùng 150 (#8). policies/policies.py đọc giá trị này; enforcer
-                              # và gateway_client không tự điền, bên gọi phải truyền rate (gateway không đọc config).
-                              # ĐÃ ĐO (2026-12-25 đêm, #37, scripts/rate_limit_benign_check.py), ĐỦ 3 VÒNG: áp rate_limit
-                              # thật qua POST /enforce của gateway (enforce.ok=true xác nhận rule đã lên) lên benign1
-                              # (10.10.1.11) ở 50/100/150/300/500 pps, trong khi Locust benign vẫn chạy bình thường.
-                              # results/baseline/20261225_033837_rate_limit_benign, .../20261225_064807_rate_limit_benign,
-                              # .../20261225_065236_rate_limit_benign (summary.json mỗi thư mục). benign_lost_share qua
-                              # 3 vòng x 5 mức (50,100,150,300,500pps): vòng 1: 0,2%; 0,6%; 0,2%; -1,1%; 1,9%. vòng 2: 0,2%;
-                              # -1,5%; -0,6%; 0,6%; 0,6%. vòng 3: -1,1%; -0,6%; 1,5%; 1,5%; 4,9%. Toàn bộ 15 mẫu nằm trong
-                              # khoảng -1,5% đến 4,9%, không có xu hướng tăng theo rate; latency_p95_ms 4,25-5,36ms, không
-                              # khác benign-only. KẾT LUẬN (đủ 3 vòng, không còn "1 vòng/mức"): ở mọi mức đã thử, kể cả mức
-                              # thấp nhất (50pps), rate-limit nhầm lên benign1 KHÔNG gây mất request hay tăng độ trễ đo
-                              # được, lặp lại ổn định qua 3 lần đo độc lập — biên an toàn còn lớn (benign1 bình thường chỉ
-                              # ~14-16 pps, mục B). CHƯA đo mức dưới 50pps nên chưa biết ngưỡng thật sự bắt đầu gây hại nằm
-                              # ở đâu; 150 vẫn giữ nguyên, có căn cứ đo thật đủ 3 vòng thay vì suy đoán.
-  availability_threshold: 0.95  # TẠM, giá trị dự kiến của SPEC §11, không có nguồn ngoài. Mục B: availability 1.0 ở 27/27 lượt
-                              # nên ngưỡng này không quyết định gate nào
+  rate_limit_pps: 150   # TẠM: kế thừa, chưa chốt (SPEC §6); đã đo benign 50-500 pps và mitigation theo rate; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_pps"
+  rate_limit_ttl_s: 30   # TẠM: mặc định của policy thăm dò, chưa chốt; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_ttl_s"
+  availability_threshold: 0.95   # TẠM, không có nguồn; căn cứ: docs/do-nen.md, mục "chosen.availability_threshold"
   probe_success_timeout_ms: 4000  # probe tính là thành công khi trả lời trong 4s (Thảo 2026-12-24; Mirkovic và cộng sự)
   benign_slow_threshold_ms: 4000  # request benign lỗi hoặc chậm hơn mức này tính là bị ảnh hưởng (Thảo 2026-12-24)
-  benign_requests_per_conn: 4   # ĐÃ ĐO (2026-12-25 đêm, #37), thay cho số kế thừa từ diễn đàn: tính request/kết nối-mới
-                                # thật từ 3 vòng mục B (results/baseline/20261225_000837, 001856, 002915/summary.json),
-                                # mỗi vòng 2 host (benign1, benign2) = 6 mẫu: requests trong cửa sổ 30s / (new_conn_rate
-                                # mean * 30s). Ratio đo được: 5.30, 4.11, 3.27, 4.38, 3.11, 3.79 -> trung bình 3.99, làm
-                                # tròn 4. Khớp với thiết kế traffic/locustfile.py (đóng kết nối với xác suất 1/4 sau mỗi
-                                # request -> kỳ vọng lý thuyết 1/0,25=4), nên đây là số đo xác nhận thiết kế, không phải
-                                # số độc lập ngoài lab.
-  latency_gate_threshold: 400   # ms, TẠM (#35, Thảo 2026-12-24). p95 benign trong cửa sổ đo. Mượn từ ví dụ
-                                # Google SRE Workbook (không phải chuẩn); đã thấy số đo trước khi chọn
-  port_scan_gate: {metric: scan_syn_to_non80_packets, min: 3996}   # #25. No-op: attacker gửi đủ 4 đợt quét x 999 cổng = 3996 SYN tới
-                              # cổng khác 80 (counter ip_21_scan). Đo 3996, 3996, 3996. Web chỉ LISTEN cổng 80 (check_env) nên
-                              # "số cổng dò được" luôn bằng 1: không dùng. Mitigation = số SYN này còn lọt qua gateway sau drop;
-                              # counter sau drop CHƯA có
-  observation_dim: 18         # mặc định, #29 (Thảo chốt để đo, nhóm chưa xác nhận). Đã kiểm theo bước 5s (phan_C.txt): HTTP flood 200
-                              # luồng gấp benign tối đa ít nhất 94 lần về pkt_rate và 154 lần về new_conn_rate, nên theo điều kiện #29
-                              # chưa cần chiều 19
+  benign_requests_per_conn: 4   # đã đo (3 vòng, #37); căn cứ: docs/do-nen.md, mục "chosen.benign_requests_per_conn"
+  latency_gate_threshold: 400   # TẠM (#35); căn cứ: docs/do-nen.md, mục "chosen.latency_gate_threshold"
+  mitigation_threshold: 0.80   # TẠM: không có nguồn, chưa số đo nào đạt; căn cứ: docs/do-nen.md, mục "chosen.mitigation_threshold"
+  port_scan_gate: {metric: scan_syn_to_non80_packets, min: 3996}   # #25, đã đo; căn cứ: docs/do-nen.md, mục "chosen.port_scan_gate"
+  observation_dim: 18   # CHỐT #29, nhóm xác nhận; căn cứ: docs/do-nen.md, mục "chosen.observation_dim"

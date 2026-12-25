@@ -1,0 +1,45 @@
+{
+  "tag": "A_syn_flood_1000000_no_defense_r3",
+  "scenario": "syn_flood",
+  "policy": "no_defense",
+  "attack_level": "1000000",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[SYN_FLOOD] Target=10.10.2.10:80 | Rate~1000000 pkt/s | Duration=70s",
+    "[SYN_FLOOD] \u0110\u00e3 g\u1eedi t\u1ed5ng c\u1ed9ng 2748617 g\u00f3i SYN."
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.101,
+  "min_step_elapsed_s": 4.402,
+  "max_step_elapsed_s": 7.633,
+  "total_reward": 10.0,
+  "time_to_mitigate_s": null,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 479,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 21.13,
+    "p95_latency_ms": 33.0,
+    "rps": 3.83
+  },
+  "step_csv": "results/baseline/20261225_132932_threshold_sweep\\episode_A_syn_flood_1000000_no_defense_r3.csv"
+}

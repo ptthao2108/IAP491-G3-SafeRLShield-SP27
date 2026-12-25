@@ -1,0 +1,28 @@
+
+=== Episode [B_http_flood_400_ppo_mock_r1] | scenario=http_flood | policy=ppo_mock | shield=False | 24x5.0s ===
+  step=01 dt=5.00s | pps=  14.5 syn=  0.6 dports=  0 lat= 12.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-7.00
+  step=02 dt=5.00s | pps=   9.6 syn=  1.8 dports=  0 lat=4015.2ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  [step 3] Started attack: http_flood on ('attacker1',) (70s)
+  step=03 dt=5.00s | pps= 408.9 syn=404.7 dports=  0 lat=4015.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=04 dt=5.00s | pps= 406.3 syn=405.1 dports=  0 lat=4017.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=05 dt=5.00s | pps= 405.6 syn=404.4 dports=  0 lat=4013.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=06 dt=5.00s | pps= 404.6 syn=404.6 dports=  0 lat=4015.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=07 dt=5.00s | pps= 413.2 syn=412.4 dports=  0 lat=4009.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=08 dt=5.00s | pps= 404.6 syn=403.8 dports=  0 lat=4015.2ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=09 dt=5.04s | pps= 404.2 syn=404.2 dports=  0 lat=4013.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=10 dt=4.96s | pps= 405.2 syn=405.2 dports=  0 lat=4016.1ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=11 dt=5.00s | pps= 409.3 syn=409.3 dports=  0 lat=4014.6ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=12 dt=5.00s | pps= 403.6 syn=403.6 dports=  0 lat=4014.2ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=13 dt=5.03s | pps= 405.9 syn=404.4 dports=  0 lat=4015.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=14 dt=5.09s | pps= 402.2 syn=402.2 dports=  0 lat=4016.7ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=15 dt=5.01s | pps= 404.0 syn=404.0 dports=  0 lat=4015.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=16 dt=4.86s | pps= 404.3 syn=404.3 dports=  0 lat=4018.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-22.00
+  step=17 dt=5.00s | pps=   9.4 syn=  9.4 dports=  0 lat=4018.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=18 dt=5.00s | pps=   4.6 syn=  4.6 dports=  0 lat=4015.2ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=19 dt=5.00s | pps=   4.4 syn=  4.4 dports=  0 lat=4014.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=20 dt=5.00s | pps=   4.0 syn=  4.0 dports=  0 lat=4016.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=21 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4014.7ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=22 dt=5.00s | pps=   5.0 syn=  5.0 dports=  0 lat=4014.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=23 dt=5.00s | pps=   4.4 syn=  4.4 dports=  0 lat=4014.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=24 dt=5.06s | pps=   4.4 syn=  4.4 dports=  0 lat=4015.0ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  => Summary [B_http_flood_400_ppo_mock_r1]: Locust={'requests': 147, 'failures': 107, 'success_pct': 27.21, 'avg_latency_ms': 2908.79, 'p95_latency_ms': 4000.0, 'rps': 1.19} | TTM=4.94s | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 24}

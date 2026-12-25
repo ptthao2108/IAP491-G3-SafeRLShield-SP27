@@ -14,7 +14,9 @@ import argparse
 import csv
 import json
 import os
+import re
 import subprocess
+import sys
 import time
 from typing import Any, Dict, Optional
 
@@ -22,7 +24,8 @@ import yaml
 
 from lab.gateway_client import GatewayClient
 from lab.reset import reset_lab, stop_traffic
-from policies.policies import ActionProposal, MockPPOPolicy, NoDefensePolicy, StaticRulesPolicy
+from policies.policies import (RATE_LIMIT_PPS, ActionProposal, MockPPOPolicy, NoDefensePolicy, RateLimitProbePolicy,
+                               StaticRulesPolicy)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_OUT_DIR = os.path.join(BASE_DIR, "results", "lab_runs", "outputs")
@@ -50,26 +53,58 @@ def load_lab_hosts() -> Dict[str, str]:
 HOSTS = load_lab_hosts()
 BENIGN_IPS = (HOSTS["benign1"], HOSTS["benign2"])
 ATTACKER_IPS = {name: HOSTS[name] for name in ("attacker1", "attacker2")}
+HOST_IPS = {name: HOSTS[name] for name in ("benign1", "benign2", "attacker1", "attacker2")}
 
 
 # post_*: đếm SAU rule drop (SPEC §9), chỉ để đo mitigation
-ATTACKER_COLUMNS = ("dports", "syn_conns", "http_conns", "post_tot_pps", "post_http_pps", "post_scan_pps")
+HOST_COLUMNS = ("dports", "syn_conns", "http_conns", "tot_pps", "syn_pps", "http_pps", "scan_pps",
+                "post_tot_pps", "post_http_pps", "post_scan_pps")
 
 
-def attacker_columns(tel: Dict[str, Any]) -> Dict[str, Any]:
+def host_columns(tel: Dict[str, Any]) -> Dict[str, Any]:
+    """Chỉ số từng host client; static_rules quyết định trên đúng các số này nên ghi hết để tính ngưỡng offline."""
     cols: Dict[str, Any] = {}
-    for name, ip in ATTACKER_IPS.items():
+    for name, ip in HOST_IPS.items():
         ct = tel.get("conntrack", {}).get("per_ip", {}).get(ip, {})
         post = tel.get("post_drop", {}).get("per_ip", {}).get(ip, {})
         cols.update({
             f"{name}_dports": ct.get("unique_dports", 0),
             f"{name}_syn_conns": ct.get("syn_conns", 0),
             f"{name}_http_conns": ct.get("http_conns", 0),
+            f"{name}_tot_pps": ct.get("tot_pps", 0.0),  # trước rule drop (chain telemetry)
+            f"{name}_syn_pps": ct.get("syn_pps", 0.0),
+            f"{name}_http_pps": ct.get("http_pps", 0.0),
+            f"{name}_scan_pps": ct.get("scan_pps", 0.0),
             f"{name}_post_tot_pps": post.get("tot_pps", 0.0),
             f"{name}_post_http_pps": post.get("http_pps", 0.0),
             f"{name}_post_scan_pps": post.get("scan_pps", 0.0),
         })
     return cols
+
+
+WEB_CONTAINER = "saferl_web"  # container_name trong docker-compose.yml (service tên web_server)
+# Dòng access log của web_app: "<asctime> <ip> <METHOD> <path> -> <status>"
+_ACCESS_LINE = re.compile(r"(\d{1,3}(?:\.\d{1,3}){3}) [A-Z]+ (\S+) -> \d{3}")
+_NOT_ATTACK_PATHS = ("/health", "/metrics")  # probe và Controller, không phải traffic của host sinh tải
+
+
+def count_web_requests(log_text: str) -> Dict[str, int]:
+    """Số request tới web theo IP nguồn (SPEC §12: mitigation HTTP flood đếm từ access log)."""
+    counts: Dict[str, int] = {}
+    for line in log_text.splitlines():
+        m = _ACCESS_LINE.search(line)
+        if m and m.group(2) not in _NOT_ATTACK_PATHS:
+            counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+    return counts
+
+
+def read_web_requests(since: float) -> Dict[str, int]:
+    """`docker logs` của web từ `since` (epoch giây). Lỗi thì raise: không được coi là 0 request."""
+    proc = subprocess.run(["docker", "logs", "--since", str(int(since)), WEB_CONTAINER],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+    if proc.returncode != 0:
+        raise RuntimeError(f"docker logs {WEB_CONTAINER} lỗi: {proc.stderr.strip()}")
+    return count_web_requests(proc.stdout + proc.stderr)  # logging.StreamHandler ghi ra stderr
 
 
 def abort_episode(gw: GatewayClient, procs: list) -> None:
@@ -180,23 +215,25 @@ def parse_locust_stats(stats_csv_path: str) -> Dict[str, Any]:
     return {"error": "Aggregated row not found"}
 
 
-def build_attack_cmd(scenario: str, duration: int) -> Optional[list]:
+def build_attack_cmd(scenario: str, duration: int, level: Optional[str] = None) -> Optional[list]:
+    """level: syn_flood = gói/giây (--rate), http_flood = số luồng (--concurrency), port_scan = dải cổng (--ports).
+    Không truyền thì giữ mặc định cũ (50, 25, 1-1000)."""
     if scenario == "benign_only":
         return None
     if scenario == "port_scan":
         return [
             "python3", "/app/attack_runner.py",
-            "--type", "port_scan", "--duration", str(duration), "--ports", "1-1000",
+            "--type", "port_scan", "--duration", str(duration), "--ports", level or "1-1000",
         ]
     if scenario == "syn_flood":
         return [
             "python3", "/app/attack_runner.py",
-            "--type", "syn_flood", "--duration", str(duration), "--rate", "50",
+            "--type", "syn_flood", "--duration", str(duration), "--rate", level or "50",
         ]
     if scenario == "http_flood":
         return [
             "python3", "/app/attack_runner.py",
-            "--type", "http_flood", "--duration", str(duration), "--concurrency", "25",
+            "--type", "http_flood", "--duration", str(duration), "--concurrency", level or "25",
         ]
     raise ValueError(f"Unknown scenario: {scenario}")
 
@@ -212,13 +249,19 @@ def run_episode(
     out_dir: str = DEFAULT_OUT_DIR,
     run_tag: str = "",
     attackers: tuple = ("attacker1",),
+    attack_level: Optional[str] = None,
+    rate_limit_pps: int = RATE_LIMIT_PPS,
+    scenario_seed: Optional[int] = None,
+    policy_ttl: Optional[int] = None,
 ) -> Dict[str, Any]:
     if use_shield:
         # controller/shield.py da xoa; lab chua noi ShieldPipeline (R4). Khong duoc chay ngam khi thieu shield,
         # và phải dừng trước reset để không restart web rồi mới báo lỗi.
         raise NotImplementedError("--shield: lab chua noi ShieldPipeline cua shield/")
 
-    attack_cmd = build_attack_cmd(scenario, attack_duration_s)  # scenario lạ thì lỗi trước khi động vào lab
+    attack_cmd = build_attack_cmd(scenario, attack_duration_s, attack_level)  # scenario lạ thì lỗi trước khi động vào lab
+    if attack_cmd and scenario_seed is not None:
+        attack_cmd = attack_cmd + ["--seed", str(scenario_seed)]
     if attack_cmd and not 1 <= attack_start_step <= steps:
         raise ValueError(f"--attack-start-step={attack_start_step} nằm ngoài 1..{steps}: attack sẽ không bao giờ chạy")
 
@@ -236,9 +279,11 @@ def run_episode(
     if policy_name == "no_defense":
         policy = NoDefensePolicy()
     elif policy_name == "static_rules":
-        policy = StaticRulesPolicy()
+        policy = StaticRulesPolicy(rate_limit_pps=rate_limit_pps)
     elif policy_name == "ppo_mock":
-        policy = MockPPOPolicy()
+        policy = MockPPOPolicy(rate_limit_pps=rate_limit_pps)
+    elif policy_name == "rate_limit_probe":
+        policy = RateLimitProbePolicy(rate_limit_pps=rate_limit_pps, **({} if policy_ttl is None else {"ttl": policy_ttl}))
     else:
         raise ValueError(f"Unknown policy: {policy_name}")
     policy.reset()
@@ -256,10 +301,12 @@ def run_episode(
         flush=True,
     )
 
+    web_log_since = time.time()  # sau reset: request của episode trước không lọt vào access log của episode này
+    seed_env = ["-e", f"LOCUST_SEED={scenario_seed}"] if scenario_seed is not None else []
     # Start benign traffic on saferl_benign1 (add 8s buffer for Locust startup)
     locust_proc = subprocess.Popen(
         [
-            "docker", "exec", "saferl_benign1",
+            "docker", "exec", *seed_env, "saferl_benign1",
             "locust", "-f", "/app/locust/locustfile.py",
             "--headless", "--host", "http://10.10.2.10",
             "-u", "5", "-r", "2", "-t", f"{episode_duration + 6}s",
@@ -288,7 +335,7 @@ def run_episode(
             "http_pps",
             "conntrack_total",
             "syn_half_open",
-            *[f"{name}_{col}" for name in ATTACKER_IPS for col in ATTACKER_COLUMNS],
+            *[f"{name}_{col}" for name in HOST_IPS for col in HOST_COLUMNS],
             "health_ok",
             "health_latency_ms",
             "web_rps_10s",
@@ -407,7 +454,7 @@ def run_episode(
                     "http_pps": nft["http_pps"],
                     "conntrack_total": ct["total"],
                     "syn_half_open": ct["syn_half_open"],
-                    **attacker_columns(tel),
+                    **host_columns(tel),
                     "health_ok": web["health_ok"],
                     "health_latency_ms": web["health_latency_ms"],
                     "web_rps_10s": web["rps_10s"],
@@ -435,7 +482,6 @@ def run_episode(
     except BaseException:
         abort_episode(gw, [locust_proc, *attack_procs])
         raise
-
     # Cleanup: mỗi attacker trong `attackers` có một tiến trình riêng (nhiệm vụ 2); một attacker lỗi
     # là đủ để toàn bộ episode không hợp lệ (xem "valid" bên dưới).
     exit_codes, log_tails = [], []
@@ -469,6 +515,15 @@ def run_episode(
     time.sleep(2.0)
 
     locust_summary = parse_locust_stats(locust_stats_host)
+    # Attacker chỉ sinh traffic trong cửa sổ tấn công, nên tổng request của IP attacker trong episode = trong cửa sổ.
+    try:
+        by_ip = read_web_requests(web_log_since)
+        web_requests_by_host = {name: by_ip.get(ip, 0) for name, ip in HOST_IPS.items()}
+        web_requests_attackers = sum(web_requests_by_host[a] for a in (attackers if attack_cmd else ()))
+        web_requests_error = ""
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+        web_requests_by_host, web_requests_attackers, web_requests_error = None, None, str(exc)
+        print(f"  [{tag}] không đọc được access log của web: {exc}", flush=True)
     ttd_s = (
         round(first_mitigation_at - attack_started_at, 2)
         if (first_mitigation_at is not None and attack_started_at is not None)
@@ -479,6 +534,8 @@ def run_episode(
         "tag": tag,
         "scenario": scenario,
         "policy": policy_name,
+        "attack_level": attack_level,
+        "rate_limit_pps": rate_limit_pps,
         "use_shield": use_shield,
         # attack lỗi giữa chừng (nft, sendto, nmap...) không được âm thầm tính như số liệu tấn công thật
         # (code review 2026-12-25): benign_only không có attack nên luôn valid, attack_exit_code=None.
@@ -499,6 +556,11 @@ def run_episode(
         "time_to_mitigate_s": ttd_s,
         "shield_verdicts": verdict_counts,
         "locust": locust_summary,
+        "scenario_seed": scenario_seed,
+        "policy_ttl": policy_ttl,
+        "web_requests_by_host": web_requests_by_host,
+        "web_requests_attackers": web_requests_attackers,
+        "web_requests_error": web_requests_error,
         "step_csv": step_csv_path,
     }
     summary_path = os.path.join(out_dir, f"summary_{tag}.json")
@@ -510,18 +572,29 @@ def run_episode(
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")  # console Windows mặc định cp1252, không in được tiếng Việt
     parser = argparse.ArgumentParser(description="SafeRL-Shield Episode Lab Runner")
     parser.add_argument("--scenario", required=True,
                          choices=["benign_only", "port_scan", "syn_flood", "http_flood"])
-    parser.add_argument("--policy", required=True, choices=["no_defense", "static_rules", "ppo_mock"])
+    parser.add_argument("--policy", required=True, choices=["no_defense", "static_rules", "ppo_mock", "rate_limit_probe"])
     parser.add_argument("--shield", action="store_true", help="Enable Runtime Action Shield")
     parser.add_argument("--steps", type=int, default=8)
     parser.add_argument("--step-sec", type=float, default=5.0)
     parser.add_argument("--attack-start-step", type=int, default=2)
     parser.add_argument("--attack-duration", type=int, default=25)
     parser.add_argument("--tag", default="")
+    parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="thư mục ghi CSV từng bước và summary"),
+    parser.add_argument("--attack-level", default=None,
+                        help="syn_flood: gói/giây; http_flood: số luồng; port_scan: dải cổng (mặc định 50, 25, 1-1000)")
+    parser.add_argument("--rate-limit-pps", type=int, default=RATE_LIMIT_PPS,
+                        help="mức rate_limit của policy, mặc định lấy từ config/experiment.yaml (dùng để quét mức)")
     parser.add_argument("--attackers", default="attacker1",
                          help="attacker1, attacker2, hoặc attacker1,attacker2 (cả hai cùng lúc, nhiệm vụ nhóm 2)")
+    parser.add_argument("--scenario-seed", type=int, default=None,
+                        help="seed của phần ngẫu nhiên trong traffic (Locust, attack_runner); No-op và policy cùng ô dùng chung")
+    parser.add_argument("--ttl", type=int, default=None, help="TTL (giây) của luật do policy rate_limit_probe đặt; mặc định 30")
     args = parser.parse_args()
 
     attackers = tuple(a.strip() for a in args.attackers.split(",") if a.strip())
@@ -538,7 +611,12 @@ def main() -> None:
         attack_start_step=args.attack_start_step,
         attack_duration_s=args.attack_duration,
         run_tag=args.tag,
+        out_dir=args.out_dir,
         attackers=attackers,
+        attack_level=args.attack_level,
+        rate_limit_pps=args.rate_limit_pps,
+        scenario_seed=args.scenario_seed,
+        policy_ttl=args.ttl,
     )
 
 

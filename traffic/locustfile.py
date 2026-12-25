@@ -10,6 +10,9 @@ _TIMEOUT_S = float(os.environ.get("LOCUST_TIMEOUT_S", "4"))
 # Không đóng thì user giữ một kết nối suốt lượt (nghỉ 0,5-2s, ngắn hơn keep-alive 5s của web): new_conn_rate = 0.
 # Đóng sau mỗi request với xác suất 1/k: đa số kết nối ngắn, ít kết nối dài, trung bình k request.
 _REQUESTS_PER_CONN = float(os.environ.get("LOCUST_REQUESTS_PER_CONN", "4"))
+# Chỉ cố định các lựa chọn ngẫu nhiên (từ khóa, đóng kết nối); thứ tự chạy của greenlet vẫn lệch giữa các lượt.
+if os.environ.get("LOCUST_SEED"):
+    random.seed(int(os.environ["LOCUST_SEED"]))
 
 
 @events.request.add_listener

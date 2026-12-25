@@ -1,0 +1,27 @@
+
+=== Episode [B_benign_only_na_ppo_mock_r3] | scenario=benign_only | policy=ppo_mock | shield=False | 24x5.0s ===
+  step=01 dt=5.00s | pps=  14.5 syn=  0.8 dports=  0 lat= 11.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-7.00
+  step=02 dt=5.00s | pps=   8.6 syn=  1.6 dports=  0 lat=4014.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=03 dt=5.00s | pps=   9.0 syn=  4.6 dports=  0 lat=4014.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=04 dt=5.00s | pps=   6.0 syn=  4.8 dports=  0 lat=4012.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=05 dt=5.00s | pps=   6.0 syn=  4.8 dports=  0 lat=4014.1ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=06 dt=5.00s | pps=   4.4 syn=  4.4 dports=  0 lat=4013.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=07 dt=5.00s | pps=   5.4 syn=  4.6 dports=  0 lat=4013.7ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=08 dt=5.00s | pps=   5.8 syn=  5.0 dports=  0 lat=4013.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=09 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4013.6ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=10 dt=5.00s | pps=   4.6 syn=  4.6 dports=  0 lat=4012.6ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=11 dt=5.12s | pps=   4.6 syn=  4.6 dports=  0 lat=4015.0ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=12 dt=4.88s | pps=   4.8 syn=  4.6 dports=  0 lat=4014.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=13 dt=5.00s | pps=   6.4 syn=  5.0 dports=  0 lat=4014.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=14 dt=5.00s | pps=   4.0 syn=  4.0 dports=  0 lat=4022.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=15 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4014.6ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=16 dt=5.00s | pps=   4.6 syn=  4.6 dports=  0 lat=4014.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=17 dt=5.00s | pps=   4.6 syn=  4.6 dports=  0 lat=4015.2ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=18 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4014.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=19 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4014.4ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=20 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4014.0ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=21 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4010.6ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=22 dt=5.00s | pps=   4.8 syn=  4.8 dports=  0 lat=4012.4ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=23 dt=5.00s | pps=   4.6 syn=  4.6 dports=  0 lat=4014.4ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=24 dt=5.00s | pps=   4.2 syn=  4.2 dports=  0 lat=4014.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  => Summary [B_benign_only_na_ppo_mock_r3]: Locust={'requests': 149, 'failures': 110, 'success_pct': 26.17, 'avg_latency_ms': 2948.19, 'p95_latency_ms': 4000.0, 'rps': 1.2} | TTM=Nones | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 24}

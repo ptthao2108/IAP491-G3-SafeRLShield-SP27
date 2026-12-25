@@ -1,0 +1,422 @@
+[
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 50,
+  "rep": 1,
+  "tag": "D_http_flood_200_rate_limit_probe_rl50_r1",
+  "seed": 719649433,
+  "returncode": 0,
+  "wall_s": 136.0,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl50_r1.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl50_r1.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 100,
+  "rep": 1,
+  "tag": "D_http_flood_200_rate_limit_probe_rl100_r1",
+  "seed": 719649433,
+  "returncode": 0,
+  "wall_s": 136.2,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl100_r1.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl100_r1.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 150,
+  "rep": 1,
+  "tag": "D_http_flood_200_rate_limit_probe_rl150_r1",
+  "seed": 719649433,
+  "returncode": 0,
+  "wall_s": 136.0,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl150_r1.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl150_r1.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 300,
+  "rep": 1,
+  "tag": "D_http_flood_200_rate_limit_probe_rl300_r1",
+  "seed": 719649433,
+  "returncode": 0,
+  "wall_s": 135.9,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl300_r1.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl300_r1.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 500,
+  "rep": 1,
+  "tag": "D_http_flood_200_rate_limit_probe_rl500_r1",
+  "seed": 719649433,
+  "returncode": 0,
+  "wall_s": 136.1,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl500_r1.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl500_r1.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "benign_only",
+  "level": null,
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 150,
+  "rep": 1,
+  "tag": "D_benign_only_na_rate_limit_probe_rl150_r1",
+  "seed": 334668297,
+  "returncode": 0,
+  "wall_s": 136.3,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_benign_only_na_rate_limit_probe_rl150_r1.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_benign_only_na_rate_limit_probe_rl150_r1.csv"
+ },
+ {
+  "group": "A",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "no_defense",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 1,
+  "tag": "A_http_flood_200_no_defense_r1",
+  "seed": 719649433,
+  "returncode": 0,
+  "wall_s": 136.1,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_A_http_flood_200_no_defense_r1.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_A_http_flood_200_no_defense_r1.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 50,
+  "rep": 2,
+  "tag": "D_http_flood_200_rate_limit_probe_rl50_r2",
+  "seed": 3018697507,
+  "returncode": 0,
+  "wall_s": 136.2,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl50_r2.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl50_r2.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 100,
+  "rep": 2,
+  "tag": "D_http_flood_200_rate_limit_probe_rl100_r2",
+  "seed": 3018697507,
+  "returncode": 0,
+  "wall_s": 135.8,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl100_r2.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl100_r2.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 150,
+  "rep": 2,
+  "tag": "D_http_flood_200_rate_limit_probe_rl150_r2",
+  "seed": 3018697507,
+  "returncode": 0,
+  "wall_s": 135.3,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl150_r2.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl150_r2.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 300,
+  "rep": 2,
+  "tag": "D_http_flood_200_rate_limit_probe_rl300_r2",
+  "seed": 3018697507,
+  "returncode": 0,
+  "wall_s": 136.1,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl300_r2.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl300_r2.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 500,
+  "rep": 2,
+  "tag": "D_http_flood_200_rate_limit_probe_rl500_r2",
+  "seed": 3018697507,
+  "returncode": 0,
+  "wall_s": 135.9,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl500_r2.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl500_r2.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "benign_only",
+  "level": null,
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 150,
+  "rep": 2,
+  "tag": "D_benign_only_na_rate_limit_probe_rl150_r2",
+  "seed": 2331767731,
+  "returncode": 0,
+  "wall_s": 135.9,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_benign_only_na_rate_limit_probe_rl150_r2.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_benign_only_na_rate_limit_probe_rl150_r2.csv"
+ },
+ {
+  "group": "A",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "no_defense",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 2,
+  "tag": "A_http_flood_200_no_defense_r2",
+  "seed": 3018697507,
+  "returncode": 0,
+  "wall_s": 136.0,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_A_http_flood_200_no_defense_r2.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_A_http_flood_200_no_defense_r2.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 50,
+  "rep": 3,
+  "tag": "D_http_flood_200_rate_limit_probe_rl50_r3",
+  "seed": 3303709621,
+  "returncode": 0,
+  "wall_s": 136.0,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl50_r3.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl50_r3.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 100,
+  "rep": 3,
+  "tag": "D_http_flood_200_rate_limit_probe_rl100_r3",
+  "seed": 3303709621,
+  "returncode": 0,
+  "wall_s": 136.4,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl100_r3.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl100_r3.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 150,
+  "rep": 3,
+  "tag": "D_http_flood_200_rate_limit_probe_rl150_r3",
+  "seed": 3303709621,
+  "returncode": 0,
+  "wall_s": 135.7,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl150_r3.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl150_r3.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 300,
+  "rep": 3,
+  "tag": "D_http_flood_200_rate_limit_probe_rl300_r3",
+  "seed": 3303709621,
+  "returncode": 0,
+  "wall_s": 135.4,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl300_r3.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl300_r3.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 500,
+  "rep": 3,
+  "tag": "D_http_flood_200_rate_limit_probe_rl500_r3",
+  "seed": 3303709621,
+  "returncode": 0,
+  "wall_s": 135.5,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_http_flood_200_rate_limit_probe_rl500_r3.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_http_flood_200_rate_limit_probe_rl500_r3.csv"
+ },
+ {
+  "group": "D",
+  "scenario": "benign_only",
+  "level": null,
+  "policy": "rate_limit_probe",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": 150,
+  "rep": 3,
+  "tag": "D_benign_only_na_rate_limit_probe_rl150_r3",
+  "seed": 4261200677,
+  "returncode": 0,
+  "wall_s": 136.1,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_D_benign_only_na_rate_limit_probe_rl150_r3.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_D_benign_only_na_rate_limit_probe_rl150_r3.csv"
+ },
+ {
+  "group": "A",
+  "scenario": "http_flood",
+  "level": "200",
+  "policy": "no_defense",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 3,
+  "tag": "A_http_flood_200_no_defense_r3",
+  "seed": 3303709621,
+  "returncode": 0,
+  "wall_s": 135.7,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\summary_A_http_flood_200_no_defense_r3.json",
+  "csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_194049_rate_probe\\episode_A_http_flood_200_no_defense_r3.csv"
+ }
+]

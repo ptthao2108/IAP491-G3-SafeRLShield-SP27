@@ -295,7 +295,10 @@ def main():
     parser.add_argument("--rate", type=int, default=50, help="Số gói/giây (cho syn_flood/ack_flood)")
     parser.add_argument("--concurrency", type=int, default=20,
                          help="Số luồng/kết nối (cho http_flood/slowloris/conn_churn)")
+    parser.add_argument("--seed", type=int, default=None, help="seed của random (cổng nguồn, seq, tham số rác)")
     args = parser.parse_args()
+    if args.seed is not None:
+        random.seed(args.seed)
 
     unblock_rst()
     if args.type == "port_scan":

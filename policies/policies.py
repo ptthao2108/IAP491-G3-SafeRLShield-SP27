@@ -33,6 +33,14 @@ class ActionProposal:
     ttl: int = 30
     rate: int = RATE_LIMIT_PPS
     reason: str = ""
+    # IP máy mà lệnh nhắm tới. Chỉ cần cho block_subnet (target là dải, không cho biết slot); đổi sang action ID cần nó.
+    host_ip: str = ""
+
+
+def check_rate_limit_pps(value) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"rate_limit_pps phải là số nguyên dương, nhận {value!r}")
+    return value
 
 
 class BasePolicy:
@@ -65,7 +73,9 @@ class StaticRulesPolicy(BasePolicy):
         http_conns_rl_thresh: int = 8,
         http_pps_global_thresh: float = 25.0,
         default_ttl: int = 30,
+        rate_limit_pps: int = RATE_LIMIT_PPS,
     ) -> None:
+        self.rate_limit_pps = check_rate_limit_pps(rate_limit_pps)
         self.port_scan_dports_thresh = port_scan_dports_thresh
         self.syn_conns_block_thresh = syn_conns_block_thresh
         self.syn_conns_rl_thresh = syn_conns_rl_thresh
@@ -116,7 +126,7 @@ class StaticRulesPolicy(BasePolicy):
                 action="rate_limit",
                 target=best_syn_ip,
                 ttl=self.default_ttl,
-                rate=RATE_LIMIT_PPS,
+                rate=self.rate_limit_pps,
                 reason=f"static_syn_rl(syn_metric={best_syn_metric:.1f})",
             )
 
@@ -136,11 +146,32 @@ class StaticRulesPolicy(BasePolicy):
                 action="rate_limit",
                 target=best_http_ip,
                 ttl=self.default_ttl,
-                rate=RATE_LIMIT_PPS,
+                rate=self.rate_limit_pps,
                 reason=f"static_http_flood(http_pps={best_http_pps:.1f},conns={best_http_conns})",
             )
 
         return ActionProposal("no_op", reason="static_normal_traffic")
+
+
+class RateLimitProbePolicy(BasePolicy):
+    """Chỉ rate_limit IP có http_pps cao nhất khi vượt ngưỡng; không bao giờ block (để đo riêng tác dụng của mức rate-limit)."""
+
+    name = "rate_limit_probe"
+
+    def __init__(self, rate_limit_pps: int = RATE_LIMIT_PPS, http_pps_thresh: float = 200.0, ttl: int = 30) -> None:
+        self.rate_limit_pps = check_rate_limit_pps(rate_limit_pps)
+        self.http_pps_thresh = http_pps_thresh
+        self.ttl = ttl
+
+    def select_action(self, telemetry: Dict[str, Any], active_rules: Dict[str, Any]) -> ActionProposal:
+        per_ip: Dict[str, Dict[str, Any]] = telemetry.get("conntrack", {}).get("per_ip", {})
+        ip, pps = max(((ip, float(st.get("http_pps", 0.0))) for ip, st in per_ip.items()), key=lambda t: t[1], default=("", 0.0))
+        if not ip or pps < self.http_pps_thresh:
+            return ActionProposal("no_op", reason="probe_below_threshold")
+        if active_rules.get(ip, {}).get("action") in ("rate_limit", "block_ip"):
+            return ActionProposal("no_op", reason="probe_already_limited")
+        return ActionProposal("rate_limit", target=ip, ttl=self.ttl, rate=self.rate_limit_pps,
+                              reason=f"probe_http_pps={pps:.1f}")
 
 
 class MockPPOPolicy(BasePolicy):
@@ -153,7 +184,8 @@ class MockPPOPolicy(BasePolicy):
 
     name = "ppo_mock"
 
-    def __init__(self) -> None:
+    def __init__(self, rate_limit_pps: int = RATE_LIMIT_PPS) -> None:
+        self.rate_limit_pps = check_rate_limit_pps(rate_limit_pps)
         self._step = 0
 
     def reset(self) -> None:
@@ -220,6 +252,7 @@ class MockPPOPolicy(BasePolicy):
             return ActionProposal(
                 action="block_subnet",
                 target="10.10.1.0/24",
+                host_ip=top_ip,
                 ttl=90,  # Overly long TTL -> Shield will also clamp TTL!
                 reason=f"ppo_aggressive_subnet_block(sev={attack_severity:.2f},top={top_ip})",
             )
@@ -243,7 +276,7 @@ class MockPPOPolicy(BasePolicy):
                 action="rate_limit",
                 target=top_ip,
                 ttl=30,
-                rate=RATE_LIMIT_PPS,
+                rate=self.rate_limit_pps,
                 reason=f"ppo_rate_limit(sev={attack_severity:.2f},top={top_ip})",
             )
 

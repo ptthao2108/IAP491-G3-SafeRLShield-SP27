@@ -1,0 +1,18 @@
+Thư mục: results/baseline/20261225_172934_rate_probe
+Episode hợp lệ: 18 / 18 trong index
+rps benign nền (benign_only, no_defense, n=3): [3.87, 3.89, 3.97] trung vị 3.89
+
+== K5 gate cường độ (A, no_defense; vượt gate khi trung vị p95 >= 400ms hoặc availability < 0,95) ==
+
+== K1 false positive trên benign_only (số bước có action; 0 mới đạt) ==
+rate_limit_probe fp mỗi lượt=[0, 0, 0] -> ĐẠT
+
+== K2/K3 closed-loop (B): reduction >= 0,80 và benign_lost <= 0,05 ==
+
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+rate=  50 reduction=[0.633, 0.648, 0.633] benign_lost=[0.031, 0.021, 0.015] p95_ms=[560, 500, 540] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.656, 0.634, 0.642] benign_lost=[0.008, 0.015, 0.033] p95_ms=[530, 530, 570] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.638, 0.647, 0.621] benign_lost=[-0.005, 0.01, 0.023] p95_ms=[500, 440, 520] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.574, 0.572, 0.572] benign_lost=[0.018, 0.015, 0.031] p95_ms=[500, 520, 520] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.503, 0.515, 0.5] benign_lost=[0.013, 0.028, -0.013] p95_ms=[420, 530, 520] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)

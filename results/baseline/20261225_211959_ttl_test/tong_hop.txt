@@ -1,0 +1,29 @@
+Thư mục: results/baseline/20261225_211959_ttl_test
+Episode hợp lệ: 9 / 9 trong index
+rps benign nền (benign_only, no_defense, n=3): [3.87, 3.89, 3.97] trung vị 3.89
+
+== K5 gate cường độ (A, no_defense; vượt gate khi trung vị p95 >= 400ms hoặc availability < 0,95) ==
+http_flood 200           n=3 p95_ms=[820, 780, 830] availability=[1, 1, 1] benign_lost=[0.193, 0.193, 0.17] -> QUA gate
+
+== K1 false positive trên benign_only (số bước có action; 0 mới đạt) ==
+
+== K2/K3 closed-loop (B): reduction >= 0,80 và benign_lost <= 0,05 ==
+
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+== Mitigation theo SPEC §12 (cả cửa sổ tấn công; mẫu số = No-op cùng đợt; chưa phán đạt/không đạt) ==
+rate= 150 ttl= 30s theo request (access log)=0.707  theo gói (báo thêm)=0.775
+rate= 150 ttl= 60s theo request (access log)=0.720  theo gói (báo thêm)=0.797
+
+== K6 ngưỡng của static_rules (từ episode no_defense, so open-loop) ==
+scan       benign: max=1.0 p99=1.0 (n=144 bước-host); ngưỡng hiện tại [12] -> benign vượt: ['12: 0 bước']
+syn        benign: max=2.2 p99=1.7 (n=144 bước-host); ngưỡng hiện tại [6, 12] -> benign vượt: ['6: 0 bước', '12: 0 bước']
+http_pps   benign: max=20.4 p99=19.4 (n=144 bước-host); ngưỡng hiện tại [25.0] -> benign vượt: ['25.0: 0 bước']
+http_conns benign: max=109.0 p99=108.6 (n=144 bước-host); ngưỡng hiện tại [8] -> benign vượt: ['8: 72 bước']
+  http_flood 200         http_pps   attack p10=1846.2 benign_max=20.4 -> tách được, đề xuất 195
+  http_flood 200         http_conns attack p10=3088.5 benign_max=109.0 -> tách được, đề xuất 581
+
+== Thời gian bước ==
+dt lớn nhất mọi episode: 6.43s; episode > 5,5s: ['A_http_flood_200_no_defense_r1', 'D_http_flood_200_rate_limit_probe_rl150_ttl30_r1', 'D_http_flood_200_rate_limit_probe_rl150_ttl60_r1', 'A_http_flood_200_no_defense_r2', 'D_http_flood_200_rate_limit_probe_rl150_ttl30_r2', 'D_http_flood_200_rate_limit_probe_rl150_ttl60_r2', 'A_http_flood_200_no_defense_r3', 'D_http_flood_200_rate_limit_probe_rl150_ttl30_r3']
+thời gian tường mỗi episode: trung vị 136s, lớn nhất 136s

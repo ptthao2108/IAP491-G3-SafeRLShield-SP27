@@ -1,0 +1,38 @@
+Thư mục: results/baseline/20261225_194049_rate_probe
+Episode hợp lệ: 21 / 21 trong index
+rps benign nền (benign_only, no_defense, n=3): [3.87, 3.89, 3.97] trung vị 3.89
+
+== K5 gate cường độ (A, no_defense; vượt gate khi trung vị p95 >= 400ms hoặc availability < 0,95) ==
+http_flood 200           n=3 p95_ms=[830, 840, 840] availability=[1, 1, 1] benign_lost=[0.195, 0.185, 0.172] -> QUA gate
+
+== K1 false positive trên benign_only (số bước có action; 0 mới đạt) ==
+rate_limit_probe fp mỗi lượt=[0, 0, 0] -> ĐẠT
+
+== K2/K3 closed-loop (B): reduction >= 0,80 và benign_lost <= 0,05 ==
+
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+rate=  50 reduction=[0.64, 0.637, 0.625] benign_lost=[0.041, 0.026, 0.01] p95_ms=[520, 460, 500] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.645, 0.645, 0.651] benign_lost=[0.026, 0.023, 0.041] p95_ms=[500, 530, 470] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.637, 0.642, 0.641] benign_lost=[0.026, 0, 0.018] p95_ms=[520, 420, 520] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.583, 0.578, 0.572] benign_lost=[0.026, 0.015, 0.031] p95_ms=[540, 550, 530] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.513, 0.51, 0.51] benign_lost=[0.039, 0.01, 0.005] p95_ms=[470, 510, 520] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+== Mitigation theo SPEC §12 (cả cửa sổ tấn công; mẫu số = No-op cùng đợt; chưa phán đạt/không đạt) ==
+rate=  50 theo request (access log)=0.780  theo gói (báo thêm)=0.816
+rate= 100 theo request (access log)=0.748  theo gói (báo thêm)=0.803
+rate= 150 theo request (access log)=0.717  theo gói (báo thêm)=0.785
+rate= 300 theo request (access log)=0.621  theo gói (báo thêm)=0.713
+rate= 500 theo request (access log)=0.532  theo gói (báo thêm)=0.637
+
+== K6 ngưỡng của static_rules (từ episode no_defense, so open-loop) ==
+scan       benign: max=1.0 p99=1.0 (n=144 bước-host); ngưỡng hiện tại [12] -> benign vượt: ['12: 0 bước']
+syn        benign: max=2.0 p99=1.9 (n=144 bước-host); ngưỡng hiện tại [6, 12] -> benign vượt: ['6: 0 bước', '12: 0 bước']
+http_pps   benign: max=20.2 p99=18.3 (n=144 bước-host); ngưỡng hiện tại [25.0] -> benign vượt: ['25.0: 0 bước']
+http_conns benign: max=110.0 p99=105.1 (n=144 bước-host); ngưỡng hiện tại [8] -> benign vượt: ['8: 72 bước']
+  http_flood 200         http_pps   attack p10=1842.5 benign_max=20.2 -> tách được, đề xuất 193
+  http_flood 200         http_conns attack p10=3089.2 benign_max=110.0 -> tách được, đề xuất 583
+
+== Thời gian bước ==
+dt lớn nhất mọi episode: 6.28s; episode > 5,5s: ['D_http_flood_200_rate_limit_probe_rl50_r1', 'D_http_flood_200_rate_limit_probe_rl100_r1', 'D_http_flood_200_rate_limit_probe_rl150_r1', 'D_http_flood_200_rate_limit_probe_rl300_r1', 'D_http_flood_200_rate_limit_probe_rl500_r1', 'A_http_flood_200_no_defense_r1', 'D_http_flood_200_rate_limit_probe_rl50_r2', 'D_http_flood_200_rate_limit_probe_rl100_r2']
+thời gian tường mỗi episode: trung vị 136s, lớn nhất 136s

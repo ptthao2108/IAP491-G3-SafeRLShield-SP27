@@ -52,6 +52,7 @@ class Lab:
         self.post_drop = None
         self.per_ip = {}
         self.procs = []
+        self.enforced = []
         self.rollbacks = 0
         self.rollback_result = {"ok": True}
         self.telemetry_calls = 0
@@ -62,6 +63,15 @@ class Lab:
         monkeypatch.setattr(runner, "LOCUST_OUT_HOST_DIR", str(tmp_path / "locust"))
         monkeypatch.setattr(runner.subprocess, "Popen", self.popen)
         monkeypatch.setattr(runner.time, "sleep", lambda s: self.events.append("sleep"))
+        self.web_requests = {}  # IP -> số request tới web (access log); giả để test không gọi `docker logs`
+        self.web_requests_error = None
+        monkeypatch.setattr(runner, "read_web_requests", self.read_web_requests, raising=False)
+
+    def read_web_requests(self, since):
+        self.events.append("web_log_read")
+        if self.web_requests_error:
+            raise RuntimeError(self.web_requests_error)
+        return dict(self.web_requests)
 
     def popen(self, args, **kw):
         self.commands.append(list(args))
@@ -75,6 +85,10 @@ class Lab:
         proc = Proc(self, kind)
         self.procs.append(proc)
         return proc
+
+    def enforce(self, **kw):
+        self.enforced.append(kw)
+        return {"ok": True, "action": kw["action"], "enforce_ms": 1.0}
 
     # giả gateway: probe của gateway luôn bảo web khỏe vì nó không đi qua luật chặn
     def rollback(self):
@@ -319,3 +333,211 @@ def test_final_rollback_that_raises_is_reported_not_lost(lab):
 def test_clean_final_rollback_keeps_the_episode_valid(lab):
     summary = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path))
     assert summary["valid"] is True and summary["final_rollback_ok"] is True
+
+
+# ---- tham số cho phép đo: mức tấn công và mức rate-limit (không đổi mặc định) ----
+
+def attack_cmd_of(lab, scenario, **kw):
+    runner.run_episode(scenario, "no_defense", False, steps=1, attack_start_step=1, out_dir=str(lab.tmp_path), **kw)
+    return attack_commands(lab)[-1]
+
+
+def arg_after(cmd, flag):
+    return cmd[cmd.index(flag) + 1]
+
+
+def test_syn_flood_level_is_the_packet_rate(lab):
+    assert arg_after(attack_cmd_of(lab, "syn_flood", attack_level="2000"), "--rate") == "2000"
+
+
+def test_http_flood_level_is_the_number_of_threads(lab):
+    assert arg_after(attack_cmd_of(lab, "http_flood", attack_level="200"), "--concurrency") == "200"
+
+
+def test_port_scan_level_is_the_port_range(lab):
+    assert arg_after(attack_cmd_of(lab, "port_scan", attack_level="1-5000"), "--ports") == "1-5000"
+
+
+def test_without_a_level_the_old_defaults_stay(lab):
+    cmds = [attack_cmd_of(lab, s) for s in ("syn_flood", "http_flood", "port_scan")]
+    assert [arg_after(cmds[0], "--rate"), arg_after(cmds[1], "--concurrency"), arg_after(cmds[2], "--ports")] == ["50", "25", "1-1000"]
+
+
+def test_summary_records_the_level_and_the_rate_limit_it_ran_with(lab):
+    summary = runner.run_episode("syn_flood", "no_defense", False, steps=1, attack_start_step=1,
+                                 out_dir=str(lab.tmp_path), attack_level="500", rate_limit_pps=50)
+    assert (summary["attack_level"], summary["rate_limit_pps"]) == ("500", 50)
+
+
+def test_summary_rate_limit_defaults_to_the_shared_config_value(lab):
+    assert lab.run() is not None
+    assert runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path))["rate_limit_pps"] == 150
+
+
+def test_static_policy_enforces_the_rate_limit_it_was_given(lab):
+    lab.per_ip = {"10.10.1.21": {"http_conns": 20, "http_pps": 50.0}}
+    runner.run_episode("benign_only", "static_rules", False, steps=1, out_dir=str(lab.tmp_path), rate_limit_pps=50)
+    assert [(e["action"], e["rate"]) for e in lab.enforced] == [("rate_limit", 50)]
+
+
+def test_static_policy_uses_the_shared_rate_by_default(lab):
+    lab.per_ip = {"10.10.1.21": {"http_conns": 20, "http_pps": 50.0}}
+    runner.run_episode("benign_only", "static_rules", False, steps=1, out_dir=str(lab.tmp_path))
+    assert lab.enforced[0]["rate"] == 150
+
+
+def test_step_csv_records_the_attacker_rate_before_the_drop_rules(lab):
+    lab.per_ip = {"10.10.1.21": {"tot_pps": 1800.0}, "10.10.1.22": {"tot_pps": 7.5}}
+    row = lab.run()
+    assert (row["attacker1_tot_pps"], row["attacker2_tot_pps"]) == ("1800.0", "7.5")
+
+
+# ---- CSV ghi chỉ số của cả 4 host (để tính ngưỡng offline từ episode no_defense) ----
+
+def test_step_csv_has_the_per_host_rates_the_static_policy_decides_on(lab):
+    lab.per_ip = {"10.10.1.11": {"unique_dports": 1, "syn_conns": 2, "http_conns": 3, "tot_pps": 15.0,
+                                 "syn_pps": 1.5, "http_pps": 14.0, "scan_pps": 0.0},
+                  "10.10.1.21": {"syn_pps": 238.4, "http_pps": 0.0, "scan_pps": 9.0}}
+    row = lab.run()
+    assert (row["benign1_dports"], row["benign1_syn_conns"], row["benign1_http_conns"]) == ("1", "2", "3")
+    assert (row["benign1_tot_pps"], row["benign1_syn_pps"], row["benign1_http_pps"], row["benign1_scan_pps"]) == ("15.0", "1.5", "14.0", "0.0")
+    assert (row["attacker1_syn_pps"], row["attacker1_scan_pps"]) == ("238.4", "9.0")
+    assert row["benign2_http_pps"] == "0.0" and row["attacker2_syn_pps"] == "0.0"
+
+
+def test_step_csv_has_post_drop_columns_for_benign_hosts_too(lab):
+    lab.post_drop = {"per_ip": {"10.10.1.12": {"tot_pps": 3.0, "http_pps": 2.0, "scan_pps": 0.0}}}
+    row = lab.run()
+    assert (row["benign2_post_tot_pps"], row["benign2_post_http_pps"]) == ("3.0", "2.0")
+
+
+def test_out_dir_can_be_chosen_from_the_command_line(lab, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(runner, "run_episode", lambda **kw: seen.update(kw))
+    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "benign_only", "--policy", "no_defense", "--out-dir", "X:/out"])
+    runner.main()
+    assert seen["out_dir"] == "X:/out"
+
+
+# ---- SPEC §12: attack mitigation HTTP flood đếm request từ IP attacker trong web access log ----
+
+LOG = """\
+2026-12-25 11:00:01,100 10.10.1.21 GET /search -> 200
+2026-12-25 11:00:01,200 10.10.1.21 GET /search -> 200
+2026-12-25 11:00:01,300 10.10.1.11 GET /items -> 200
+2026-12-25 11:00:01,400 10.10.1.30 GET /health -> 200
+2026-12-25 11:00:01,500 10.10.99.10 GET /metrics -> 200
+2026-12-25 11:00:01,600 10.10.1.21 POST /login -> 401
+INFO:     không phải dòng access log
+"""
+
+
+def test_access_log_counts_requests_per_source_ip_and_skips_health_and_metrics():
+    assert runner.count_web_requests(LOG) == {"10.10.1.21": 3, "10.10.1.11": 1}
+
+
+def test_access_log_without_requests_is_an_empty_count_not_an_error():
+    assert runner.count_web_requests("") == {}
+
+
+def test_summary_reports_requests_that_reached_the_web_per_host_and_for_the_attackers(lab):
+    lab.web_requests = {"10.10.1.21": 900, "10.10.1.22": 50, "10.10.1.11": 230, "10.10.1.30": 7}
+    s = runner.run_episode("http_flood", "no_defense", False, steps=1, attack_start_step=1,
+                           out_dir=str(lab.tmp_path), attackers=("attacker1",))
+    assert s["web_requests_by_host"] == {"benign1": 230, "benign2": 0, "attacker1": 900, "attacker2": 50}
+    assert s["web_requests_attackers"] == 900  # chỉ attacker thực sự chạy trong episode này
+
+
+def test_two_attackers_are_summed(lab):
+    lab.web_requests = {"10.10.1.21": 900, "10.10.1.22": 50}
+    s = runner.run_episode("http_flood", "no_defense", False, steps=1, attack_start_step=1,
+                           out_dir=str(lab.tmp_path), attackers=("attacker1", "attacker2"))
+    assert s["web_requests_attackers"] == 950
+
+
+def test_unreadable_access_log_is_reported_as_missing_not_as_zero_requests(lab):
+    lab.web_requests_error = "docker logs lỗi"
+    s = runner.run_episode("http_flood", "no_defense", False, steps=1, attack_start_step=1, out_dir=str(lab.tmp_path))
+    assert s["web_requests_by_host"] is None and s["web_requests_attackers"] is None
+    assert "docker logs lỗi" in s["web_requests_error"]
+    assert s["valid"] is True  # thiếu log không làm hỏng traffic đã đo, nhưng số mitigation theo request bị thiếu
+
+
+# ---- scenario_seed (SPEC §8): ghi lại và truyền cho traffic có ngẫu nhiên ----
+
+def locust_commands(lab):
+    return [c for c in lab.commands if "locust" in c and "saferl_prober" not in c]
+
+
+def test_scenario_seed_is_passed_to_locust_and_attack_and_recorded(lab):
+    s = runner.run_episode("syn_flood", "no_defense", False, steps=1, attack_start_step=1,
+                           out_dir=str(lab.tmp_path), scenario_seed=7)
+    (loc,) = locust_commands(lab)
+    assert "LOCUST_SEED=7" in loc
+    (atk,) = attack_commands(lab)
+    assert atk[atk.index("--seed") + 1] == "7"
+    assert s["scenario_seed"] == 7
+
+
+def test_without_a_seed_nothing_is_passed_and_none_is_recorded(lab):
+    s = runner.run_episode("syn_flood", "no_defense", False, steps=1, attack_start_step=1, out_dir=str(lab.tmp_path))
+    assert not any("LOCUST_SEED" in a for c in locust_commands(lab) for a in c)
+    assert "--seed" not in attack_commands(lab)[0]
+    assert s["scenario_seed"] is None
+
+
+# ---- tên container web phải là tên compose thật tạo ra (test giả không bắt được lỗi này) ----
+
+def test_web_container_is_one_that_compose_really_creates():
+    import os
+    compose = open(os.path.join(runner.BASE_DIR, "docker-compose.yml"), encoding="utf-8").read()
+    assert f"container_name: {runner.WEB_CONTAINER}\n" in compose
+
+
+def test_access_log_is_read_with_docker_logs_since_the_episode_start(monkeypatch):
+    calls = []
+
+    class Done:
+        returncode, stdout = 0, ""
+        stderr = "2026-12-25 11:00:01,100 10.10.1.21 GET /search -> 200\n"  # logging.StreamHandler ghi ra stderr
+
+    monkeypatch.setattr(runner.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or Done())
+    assert runner.read_web_requests(1766000000.9) == {"10.10.1.21": 1}
+    assert calls[0] == ["docker", "logs", "--since", "1766000000", runner.WEB_CONTAINER]
+
+
+def test_docker_logs_failure_raises_instead_of_returning_zero_requests(monkeypatch):
+    class Failed:
+        returncode, stdout, stderr = 1, "", "Error: No such container"
+
+    monkeypatch.setattr(runner.subprocess, "run", lambda cmd, **kw: Failed())
+    with pytest.raises(RuntimeError, match="No such container"):
+        runner.read_web_requests(0)
+
+
+# ---- TTL của policy rate_limit_probe đổi được từ ngoài (đo ảnh hưởng của khoảng hở TTL) ----
+
+def probe_episode(lab, **kw):
+    lab.per_ip = {"10.10.1.21": {"http_pps": 500.0}}
+    runner.run_episode("http_flood", "rate_limit_probe", False, steps=1, attack_start_step=1,
+                       out_dir=str(lab.tmp_path), **kw)
+    return lab.enforced[0]
+
+
+def test_probe_policy_keeps_ttl_30_by_default(lab):
+    assert probe_episode(lab)["ttl"] == 30
+
+
+def test_probe_policy_ttl_can_be_raised_for_one_episode(lab):
+    assert probe_episode(lab, policy_ttl=60)["ttl"] == 60
+
+
+def test_help_runs_when_stdout_encoding_is_cp1252():
+    import os
+    import sys
+    env = dict(os.environ, PYTHONIOENCODING="cp1252")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run([sys.executable, "-m", "lab.runner", "--help"], cwd=root, env=env,
+                       capture_output=True)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-300:]
+    assert "--rate-limit-pps" in r.stdout.decode("utf-8")
