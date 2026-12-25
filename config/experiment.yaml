@@ -80,5 +80,5 @@ chosen:                       # chốt sau khi đo attack
   benign_requests_per_conn: 4   # đã đo (3 vòng, #37); căn cứ: docs/do-nen.md, mục "chosen.benign_requests_per_conn"
   latency_gate_threshold: 400   # TẠM (#35); căn cứ: docs/do-nen.md, mục "chosen.latency_gate_threshold"
   mitigation_threshold: 0.80   # TẠM: không có nguồn, chưa số đo nào đạt; căn cứ: docs/do-nen.md, mục "chosen.mitigation_threshold"
-  port_scan_gate: {metric: scan_syn_to_non80_packets, min: 3996}   # #25, đã đo; căn cứ: docs/do-nen.md, mục "chosen.port_scan_gate"
+  port_scan_gate: {metric: scan_syn_to_non80_packets, min: 999}   # TẠM: một lượt quét đủ; chưa đo dao động số lượt; căn cứ: docs/do-nen.md, mục "chosen.port_scan_gate"
   observation_dim: 18   # CHỐT #29, nhóm xác nhận; căn cứ: docs/do-nen.md, mục "chosen.observation_dim"

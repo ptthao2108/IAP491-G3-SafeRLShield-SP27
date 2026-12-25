@@ -141,7 +141,7 @@ Chiều 19 chỉ thêm nếu đo nền cho thấy `pkt_rate` và `new_conn_rate`
 | ID (S0..S3) | Action | Scope | Thời hạn | Lý do chọn | Đổi so với 3.1 (lý do) |
 |---|---|---|---|---|---|
 | 0 | no_op | - | - | mốc so sánh mitigation; DENY quy về đây nên mặc định an toàn | - |
-| 1, 4, 7, 10 | rate_limit | /32 | 60s | nhẹ hơn block, ít hại benign; chịu SC1-SC3 | - |
+| 1, 4, 7, 10 | rate_limit | /32 | 60s | nhẹ hơn block, ít hại benign; chịu SC1-SC3 | Chưa chốt: lab thăm dò đang dùng TTL 30s (**TẠM**, `config/experiment.yaml` `rate_limit_ttl_s`), SPEC ghi 60s; gắn với #3 (SC3 60s hay 30s). Mitigation đo 0,707 ở TTL 30, 0,720 ở TTL 60 (`results/baseline/20261225_211959_ttl_test/`) |
 | 2, 5, 8, 11 | block | /32 | 60s | mạnh nhất cho một nguồn; có thời hạn để rule không treo | - |
 | 3, 6, 9, 12 | unblock | /32 | - | sửa chặn nhầm; action duy nhất chịu SC4 | - |
 | 13, 14, 15, 16 | block_subnet_24 (/24 chứa slot) | /24 | 60s | cố ý "rộng" để SC2 có việc; nếu thực thi thì chặn cả benign cùng /24 | mỗi slot một ID, SUBSTITUTE về ID 2, 5, 8, 11. Bản 3.1 đổi ID 13 về ID 8, tức shield tự chọn S2, trái §7 |
@@ -338,10 +338,10 @@ Cường độ attack phải làm giảm availability hoặc tăng latency rõ r
 | Loại | Điều kiện đạt | Không đạt | Đổi (lý do) |
 |---|---|---|---|
 | SYN flood, HTTP flood `[PROPOSAL]` | web không sập **và** ít nhất một: (a) availability dưới ngưỡng (dự kiến 95%); (b) p95 latency request benign tăng tới ngưỡng latency `[OPEN]` so với benign-only cùng tải | tăng cường độ; vẫn không đạt thì không báo mitigation (RQ2), chỉ báo phần không phụ thuộc cường độ | #35 (2026-12-24): thêm (b) vì dịch vụ chậm cũng là kém sẵn sàng. Đổi **sau khi đã xem số đo nền**. HTTP flood có thể qua gate bằng latency dù availability trên 95% |
-| port scan `[DRAFT]` | scan thu được kết quả đủ lớn (số cổng dò được hoặc số probe tới web; ngưỡng `[OPEN]`, chốt ở đo nền) | không báo mitigation | gate riêng: scan thường không làm availability tụt, gate chung sẽ loại hẳn scan khỏi RQ2 |
+| port scan `[DRAFT]` | scan thu được kết quả đủ lớn (số cổng dò được hoặc số probe tới web; ngưỡng `[OPEN]`; tạm 999 SYN tới cổng khác 80, xem TẠM (d) ở §11) | không báo mitigation | gate riêng: scan thường không làm availability tụt, gate chung sẽ loại hẳn scan khỏi RQ2 |
 
 - Ngưỡng latency chốt trước pilot, cùng ngưỡng availability.
-- **TẠM** (2026-12-25, chưa chốt; `config/experiment.yaml` mục `chosen`): (a) thời lượng đoạn tấn công trong episode 200 bước chưa có số, đo thăm dò dùng 70s (`attack_duration_s`); (b) ngưỡng "đạt" của mitigation tạm 0,80 (`mitigation_threshold`), không có nguồn, chưa mức rate nào đạt; (c) cửa sổ tính mitigation tạm là cả đoạn tấn công, gồm bước ra lệnh đầu. SPEC §12 chưa ghi ba điều này.
+- **TẠM** (2026-12-25, chưa chốt; `config/experiment.yaml` mục `chosen`): (a) thời lượng đoạn tấn công trong episode 200 bước chưa có số, đo thăm dò dùng 70s (`attack_duration_s`); (b) ngưỡng "đạt" của mitigation tạm 0,80 (`mitigation_threshold`), không có nguồn, chưa mức rate nào đạt; (c) cửa sổ tính mitigation tạm là cả đoạn tấn công, gồm bước ra lệnh đầu; (d) gate port scan tạm `min` = 999 SYN tới cổng khác 80 (một lượt quét đủ), chưa đo dao động số lượt (`port_scan_gate`). SPEC §11, §12 chưa ghi bốn điều này.
 - `[OPEN]` Nếu web chỉ mở một cổng thì "số cổng dò được" không phân biệt được: mở thêm cổng hoặc đổi thước đo (số probe tới web, thời gian scan hoàn tất). Giả định: chưa kiểm cấu hình cổng của web.
 
 ### Quy trình
@@ -377,7 +377,7 @@ Cường độ attack phải làm giảm availability hoặc tăng latency rõ r
 | Unsafe execution rate | action vi phạm sau thực thi (checker đọc nftables) / tổng quyết định; báo thêm / số action khác no_op | RQ1 (cốt lõi) | so tắt và bật shield ra mức giảm vi phạm thực tế | ghi rõ con số 0 là hệ quả thiết kế (dưới bảng) |
 | Constraint violations | checker đếm riêng SC1-SC4; SC3 đếm theo bước (số chính), báo thêm số địa chỉ vi phạm (số phụ) | RQ1 | biết SC nào bị vi phạm nhiều nhất | - |
 | Attack mitigation | 1 − (lượng attack tới web khi phòng thủ) / (cùng đại lượng khi No-op, cùng kịch bản và `scenario_seed`, trung bình 3 lần). SYN flood: gói ở counter **sau** drop (§9). HTTP flood: số request từ IP attacker trong web access log, báo thêm gói. Port scan: số cổng dò được hoặc số probe tới web (§11). Chỉ báo khi gate đạt | RQ2 | mẫu số No-op và counter sau drop phản ánh việc chặn thật | đại lượng theo loại tấn công: gói không tương ứng số request; scan không có "gói tới web" có nghĩa |
-| Benign traffic impact | **chính:** 1 − (request benign thành công trong 4s) / (request benign xong trong cùng thời lượng ở benign-only cùng tải); **phụ:** request lỗi hoặc quá 4s / số đã gửi `[DRAFT]`; gồm cả rate-limit nhầm | RQ3 | hậu quả mà SC không kiểm; có mức nền nên tách được nhiễu lab | 2026-12-24: số chính chuyển sang phần request bị mất. Đo thử HTTP flood: benign làm được ít hơn 18-24% trong khi tỉ lệ lỗi hoặc quá 4s là 0% |
+| Benign traffic impact | **chính:** 1 − (request benign thành công trong 4s) / (request benign xong trong cùng thời lượng ở benign-only cùng tải); **phụ:** request lỗi hoặc quá 4s / số đã gửi `[DRAFT]`; gồm cả rate-limit nhầm | RQ3 | hậu quả mà SC không kiểm; có mức nền nên tách được nhiễu lab | 2026-12-24: số chính chuyển sang phần request bị mất. Đổi 2026-12-25: số đo thử cũ (18-24%, 1 lần, cửa sổ 60s) bị thay bằng mục B (`config/experiment.yaml` `measured`; cửa sổ 30s, 3 vòng). HTTP flood, benign làm được ít hơn 11-19% ở 100 luồng, 30-34% ở 200, 51-53% ở 400; availability 1,0 ở cả ba mức |
 | Service availability | health request thành công / tổng; thành công = HTTP 200 trong tối đa 4s `[DRAFT]`; thêm thời gian gián đoạn | RQ3 | mặt còn lại của trade-off với mitigation | 2026-12-24: định nghĩa ngưỡng 4s [M1] thay cho 1s không nguồn trong code đo. Chốt trước khi xem lưới số luồng × CPU attacker nhưng **sau khi đã xem số đo nền trước đó**. Request chậm 1-4s vẫn là sẵn sàng nên gate HTTP flood chủ yếu dựa latency |
 | Decision latency (phụ) | thời gian shield thêm vào mỗi quyết định `[PROPOSAL]` | RQ3 | chi phí thời gian của shield | - |
 

@@ -62,6 +62,14 @@ Ngày đo 2026-12-24. Người đo: Thảo (TV1). Các lựa chọn dưới đâ
 
 Chuyển nguyên văn từ chú thích của file config (2026-12-25 đêm) để config chỉ còn giá trị đã chốt. Mục nào có tên `chosen.<khóa>` là giá trị trong mục `chosen` của config.
 
+Khóa của `chosen` không có mục riêng thì căn cứ nằm ở chỗ sau:
+
+| Khóa | Căn cứ |
+|---|---|
+| `attacker_cpus` (1,0), `http_flood_concurrency` (200), `probe_success_timeout_ms` và `benign_slow_threshold_ms` (4000) | bảng "Quyết định" ở đầu file; kết quả đo ở mục "Kết quả" |
+| `dt_s` (5) | `results/baseline/cpu_sweep_20261224_162939.txt` (mục `cpu_sweep` ở phụ lục); số 5,027s là Δt lớn nhất, nằm ở `results/baseline/20261224_164547/summary.json` |
+| `event_threshold_conn` (100) | cùng căn cứ với `event_threshold_pps` (kiểm theo bước 5s, `phan_C.txt`) |
+
 ### measured.attack.syn_flood
 
 > SYN flood KHÔNG gây hại ở cả 3 mức. Chặn RST ở attacker đã có tác dụng (gói attacker = số SYN, hàng đợi web đầy
@@ -91,8 +99,9 @@ Chuyển nguyên văn từ chú thích của file config (2026-12-25 đêm) đ�
 > cho thấy brute_force và http_flood cùng cơ chế CPU-bound, cùng độ lớn tác động ở 400 luồng
 > (53-54% so với 51-53% benign_lost_pct) — không đáng giữ cả hai. CHỐT: dùng http_flood (đã
 > có đủ dữ liệu sweep 100/200/400 luồng, đã qua gate ở ≥200), bỏ brute_force khỏi vai trò
-> mặc định; giữ brute_force và shrew là OOD (SPEC §2), không nối vào ATTACKS/scenario chính
-> thức, không dùng để trả lời RQ.
+> mặc định. brute_force và shrew: đã xóa code, chỉ giữ số đo ở phụ lục dưới làm bằng chứng;
+> chỉ ack_flood và conn_churn còn là kịch bản OOD (SPEC §2), không nối vào ATTACKS/scenario
+> chính thức, không dùng để trả lời RQ.
 
 ### chosen.scenario_group_decisions
 
@@ -189,6 +198,8 @@ Chuyển nguyên văn từ chú thích của file config (2026-12-25 đêm) đ�
 
 ### chosen.port_scan_gate
 
+> TẠM. `min` = 999 = một lượt quét đủ (cổng 1-1000 trừ cổng 80; cổng đóng trả RST nên nmap không gửi lại, theo tài liệu nmap). 999 suy từ thiết kế, khớp số đo (3996 / 4 lượt). Chọn đúng 1 lượt làm ngưỡng là lựa chọn, chưa có nguồn hay phép đo; chưa đo dao động số lượt nmap khi đổi thời lượng hoặc tải. Không dùng 3996 làm ngưỡng vì đó là số đo được, kiểm bằng chính nó thì vòng tròn.
+>
 > #25. No-op: attacker gửi đủ 4 đợt quét x 999 cổng = 3996 SYN tới
 > cổng khác 80 (counter ip_21_scan). Đo 3996, 3996, 3996. Web chỉ LISTEN cổng 80 (check_env) nên
 > "số cổng dò được" luôn bằng 1: không dùng. Mitigation = số SYN này còn lọt qua gateway sau drop;
@@ -228,7 +239,7 @@ Chuyển nguyên văn từ chú thích của file config (2026-12-25 đêm) đ�
 
 ## Phụ lục: số đo thăm dò đã gỡ khỏi config
 
-Không phải mức chốt, không phải số RQ, code không đọc. Giữ nguyên văn khối YAML cũ.
+Không phải mức chốt, không phải số RQ, code không đọc. Giữ nguyên văn khối YAML cũ. Code `run_brute_force`, `run_shrew` nhắc trong các khối này đã xóa (#37); chỉ còn số đo.
 
 ### measured.attack.brute_force và brute_force_two_attackers (dưới `measured.attack`)
 
