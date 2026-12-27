@@ -8,17 +8,20 @@ import logging
 import pytest
 from starlette.testclient import TestClient
 
-from web_app.app import ACCESS_LOGGER_NAME, app
+from web_app.app import ACCESS_LOGGER_NAME, access_logger, app
 
 
 @pytest.fixture
 def client_from(caplog):
     caplog.set_level(logging.INFO, logger=ACCESS_LOGGER_NAME)
+    # access_logger.propagate=False nên caplog (gắn ở root) không thấy record; gắn handler của caplog thẳng vào logger.
+    access_logger.addHandler(caplog.handler)
 
     def make(ip, port=54321):
         return TestClient(app, client=(ip, port))
 
-    return make
+    yield make
+    access_logger.removeHandler(caplog.handler)
 
 
 def test_request_is_logged_with_the_real_source_ip(client_from, caplog):
