@@ -2,6 +2,59 @@
 
 Ngày đo 2026-12-24. Người đo: Thảo (TV1). Các lựa chọn dưới đây do Thảo chốt; giảng viên chưa xem lại.
 
+> Môi trường: các số đo và căn cứ ở các mục sau (trừ mục "So sánh môi trường" ngay dưới) là ở "A cũ" (Docker Desktop, `docker-compose.desktop.yml`, mạng không `internal`). Từ 2026-12-27 lab chạy ở "A mới" (`docker-compose.yml` gốc có `internal`, `bridge-nf-call-iptables=0`); khối `measured` và `gate` của `config/experiment.yaml` đã là số A mới.
+
+## So sánh môi trường: A cũ, A mới, B
+
+A cũ và A mới là cùng một máy (Docker Desktop, VM WSL2); B là VM Kali26 trong VirtualBox. Cả ba đều là Linux VM chạy Docker Engine, nên nftables và conntrack của gateway là Linux thật ở cả ba. Chỉ so các phép đo cùng lệnh; ô trống là chưa chạy. Mọi khoảng là [nhỏ nhất, lớn nhất] của 3 lượt.
+
+| | A cũ (2026-12-25) | A mới (2026-12-27) | B (2026-12-26) |
+|---|---|---|---|
+| Host | Windows 11, Docker Desktop (VM WSL2) | như A cũ | Windows, VirtualBox, VM Kali26 |
+| Docker Engine | 29.x (chưa ghi bản chính xác) | 29.8.0 | 28.5.2 (Debian) |
+| Kernel | chưa ghi | 6.18.33.2-microsoft-standard-WSL2 | 6.18.12+kali-amd64 |
+| Compose | gốc + `docker-compose.desktop.yml` | gốc | gốc |
+| Mạng `internal` | không | có | có |
+| `br_netfilter` | chưa ghi | nạp, `bridge-nf-call-iptables=1`; phải đặt 0 sau `compose up` (`scripts/lab_up.py`) | không nạp |
+| TTL mặc định của policy khi đo probe, sweep | 30 | 60 | 60 |
+| Đã chạy | mục B, probe, ttl-test, sweep 96 | mục B, probe, ttl-test (sweep chưa) | mục B, probe, ttl-test, sweep 96 |
+| **Mục B (27 lượt, cả 27 hợp lệ)** | | | |
+| HTTP flood 100 / 200 / 400 luồng, p95 benign (ms) | 374–454 / 768–831 / 1535–1714 | 410–453 / 831–1167 / 1551–1816 | 484–561 / 982–1081 / 1893–2930 |
+| HTTP flood 100 / 200 / 400 luồng, kết nối/s của attacker | 313–316 / 294–299 / 276–289 | 293–305 / 252–291 / 253–279 | 229–246 / 227–233 / 211–225 |
+| HTTP flood 100 / 200 / 400 luồng, benign mất (%) | 11–19 / 30–34 / 51–53 | 12–20 / 34–39 / 49–54 | 19–22 / 35–40 / 58–59 |
+| Port scan, gói/s của attacker | 67 | 931 | 863–897 |
+| SYN tối đa, gói/s của attacker | 44480–45072 | 55468–57155 | 33759–48844 |
+| SYN tối đa, p95 benign (ms) | 33 | 33 | 36–280 |
+| Reset giữa lượt, trung bình 5 lượt (s) | 5,36 | 5,48 | 12,45 |
+| Availability mọi pha | 1,0 | 1,0 | 1,0 |
+| Thời gian chạy cả mục B | khoảng 32 phút | khoảng 31 phút | khoảng 35 phút |
+| **Probe (21 episode, HTTP flood 200 luồng)** | | | |
+| Mitigation theo request, rate 50 / 100 / 150 / 300 / 500 | 0,780 / 0,748 / 0,717 / 0,621 / 0,532 | 0,791 / 0,756 / 0,726 / 0,643 / 0,541 | 0,780 / 0,739 / 0,709 / 0,602 / 0,488 |
+| Reduction (K3) ở rate 150 | 0,637–0,642 | 0,660–0,690 | 0,672–0,678 |
+| K4: mức đạt (reduction ≥ 0,80 và benign_lost ≤ 0,05) | không có | không có | không có |
+| Nhiễu p95: độ rộng trung vị của 3 lượt (ms) | 50 | 60 | 150 |
+| Thời gian | 0,79 giờ | 0,79 giờ | 0,83 giờ |
+| **ttl-test (9 episode, rate 150)** | | | |
+| Mitigation theo request, TTL 30 / 60 | 0,707 / 0,720 | 0,704 / 0,706 | 0,687 / 0,701 |
+| Thời gian | 0,34 giờ | 0,34 giờ | 0,36 giờ |
+
+Quy tắc 1 (trung vị 3 lượt của A mới nằm trong [nhỏ nhất, lớn nhất] của 3 lượt bên kia):
+
+| Phép so | A mới so với A cũ | A mới so với B |
+|---|---|---|
+| Mục B, mọi chỉ số | 39/60 | 25/60 |
+| Probe: availability / benign_lost / p95 / reduction | 7/7, 6/7, 3/7, 2/6 | 7/7, 5/7, 5/7, 3/6 |
+| ttl-test: availability / benign_lost / p95 / reduction | 3/3, 3/3, 1/3, 2/3 | 3/3, 2/3, 2/3, 1/3 |
+
+Nguồn: mục B ở `results/baseline/muc_B_20261225_000808/`, `muc_B_vm_20261226_072329/`, `muc_B_Amoi_20261227_011552/` (`tong_hop.txt`, `phan_C.txt`, `so_sanh_Amoi.txt`); probe và ttl-test ở `results/baseline/20261225_194049_rate_probe/`, `20261225_211959_ttl_test/` (A cũ), `20261226_061218_rate_probe/`, `20261226_070208_ttl_test/` (B), `20261227_020737_rate_probe/`, `20261227_025519_ttl_test/` (A mới); so sánh probe và ttl-test ở `results/baseline/so_sanh_Amoi_probe_ttl/so_sanh.txt`; so sánh A cũ với B ở `results/baseline/kali_vm_20261226_meta/so_sanh_vm.txt`. Thời gian mục B tính từ mốc bắt đầu lệnh đầu đến mốc bắt đầu lệnh cuối trong `index.txt` cộng khoảng 1,4 phút của lệnh cuối.
+
+Điều đọc được từ bảng, không hơn:
+- Kết luận về gate và K4 giống nhau ở cả ba môi trường; availability luôn 1,0. Số tuyệt đối thì khác nhau (p95, kết nối/s, reset), nên baseline và gate phải đo trong môi trường chính thức.
+- A mới gần A cũ ở nhiễu (độ rộng p95 60 và 50 ms, B là 150 ms) và ở reset (5,5 và 5,4 s, B là 12,5 s). Reset chậm gấp hơn hai lần chỉ có ở B; nguyên nhân chưa giải thích được.
+- Port scan ở A mới (931 gói/s) gần B (863–897), khác A cũ (67). Khác biệt giữa A cũ và A mới là `internal`; nghi do DNS ngược khi mạng không `internal`, chưa đo.
+- Mitigation theo request ở A mới cao nhất ở mọi mức rate (0,791 ở rate 50), nhưng vẫn dưới 0,80. Chưa giải thích được vì sao cao hơn A cũ; một biến lẫn là TTL mặc định 30 so với 60, nhưng ttl-test cho thấy TTL chỉ đổi mitigation 0,002 đến 0,014.
+- Bảng không nói môi trường nào gần Linux "thật" hơn.
+
 ## Quyết định
 
 | Hạng mục | Giá trị | Căn cứ |
@@ -205,6 +258,8 @@ Khóa của `chosen` không có mục riêng thì căn cứ nằm ở chỗ sau:
 > "số cổng dò được" luôn bằng 1: không dùng. Mitigation = số SYN này còn lọt qua gateway sau drop;
 > counter sau drop CHƯA có
 
+> A mới (2026-12-27, `results/baseline/muc_B_Amoi_20261227_011552/`): 47952, 48951, 47952 SYN tới cổng khác 80 mỗi lượt, tức 48, 49, 48 lượt quét × 999; tốc độ 800 đến 1000 SYN/s mỗi bước 5s, cả 18/18 bước vượt ngưỡng event. `min` = 999 vẫn qua; ý "4 lượt × 999" ở trên là số đo của A cũ, không còn đúng với A mới.
+
 ### chosen.observation_dim
 
 > mặc định, #29 (Thảo chốt, nhóm đã xác nhận). Đã kiểm theo bước 5s (phan_C.txt): HTTP flood 200
@@ -219,14 +274,17 @@ Khóa của `chosen` không có mục riêng thì căn cứ nằm ở chỗ sau:
 
 | Rate (pps) | 50 | 100 | 150 | 300 | 500 |
 |---|---|---|---|---|---|
-| Mitigation theo request | 0,780 | 0,748 | 0,717 | 0,621 | 0,532 |
+| A cũ, mitigation theo request | 0,780 | 0,748 | 0,717 | 0,621 | 0,532 |
+| A mới (2026-12-27), như trên | 0,791 | 0,756 | 0,726 | 0,643 | 0,541 |
+| B (Kali, 2026-12-26), như trên | 0,780 | 0,739 | 0,709 | 0,602 | 0,488 |
 
-> Nguồn: `results/baseline/20261225_194049_rate_probe/`. Rate càng thấp thì mitigation càng cao. Phân tích khoảng hở: `docs/note-tv3.md`.
+> Nguồn: `results/baseline/20261225_194049_rate_probe/` (A cũ), `20261227_020737_rate_probe/` (A mới), `20261226_061218_rate_probe/` (B). Rate càng thấp thì mitigation càng cao ở cả ba. Phân tích khoảng hở: `docs/note-tv3.md`.
 
 ### chosen.rate_limit_ttl_s
 
 > TẠM. 60, bằng `duration_s` của catalog (`config/policy.yaml`); mặc định của `RateLimitProbePolicy` và `StaticRulesPolicy` là `POLICY_TTL_S` trong `policies/policies.py` (trước đó 30). Lý do đổi lên 60: qua shield thì luật luôn chạy 60s theo catalog, nên policy không shield cũng phải 60s để có và không shield chỉ khác ở shield. Số đo 30 và 60 chênh 0,013 (n=3, không phân biệt được với nhiễu), nên chọn theo catalog và SPEC, không phải vì 60 đo tốt hơn. Chưa có quyết định chọn TTL (#3).
 > Đợt TTL, rate 150, 3 lượt mỗi mức: TTL 30 cho mitigation theo request 0,707, TTL 60 cho 0,720. Nguồn: `results/baseline/20261225_211959_ttl_test/`.
+> A mới (2026-12-27), cùng đợt, 9/9 hợp lệ: TTL 30 cho 0,704, TTL 60 cho 0,706 (chênh 0,002; A cũ 0,013, B 0,014). Nguồn: `results/baseline/20261227_025519_ttl_test/`; so sánh ở `results/baseline/so_sanh_Amoi_probe_ttl/so_sanh.txt`.
 > Cửa sổ chỉ 14 bước nên khoảng hở lúc rule hết hạn rơi sát cuối cửa sổ; tấn công kéo dài thì TTL ảnh hưởng nhiều hơn (chưa đo).
 
 ### chosen.attack_duration_s
@@ -235,7 +293,7 @@ Khóa của `chosen` không có mục riêng thì căn cứ nằm ở chỗ sau:
 
 ### chosen.mitigation_threshold
 
-> TẠM. 0,80 là `REDUCTION_MIN` trong `scripts/threshold_analysis.py`, đặt trước khi đo, không có nguồn. Với số đo ở `chosen.rate_limit_pps` (bổ sung) thì chưa mức rate nào đạt (cao nhất 0,780 ở rate 50). Không đổi ngưỡng cho vừa kết quả.
+> TẠM. 0,80 là `REDUCTION_MIN` trong `scripts/threshold_analysis.py`, đặt trước khi đo, không có nguồn. Với số đo ở `chosen.rate_limit_pps` (bổ sung) thì chưa mức rate nào đạt (cao nhất 0,780 ở rate 50). Ở A mới cao nhất là 0,791 ở rate 50, B là 0,780: vẫn chưa mức nào đạt. Không đổi ngưỡng cho vừa kết quả.
 
 ## Phụ lục: số đo thăm dò đã gỡ khỏi config
 
@@ -340,28 +398,6 @@ oob_conn_churn_probe:          # Connection churn (nhiệm vụ 4f, 2026-12-25 �
   # thấy. KẾT LUẬN: không tàng hình (đã bị các ngưỡng hiện có nhìn thấy nếu áp dụng) và chưa đo được tác động benign —
   # không thêm giá trị mới so với brute_force/http_flood đã có. Muốn kiểm tra đúng giả thuyết cạn conntrack cần nhiều
   # attacker/tiến trình hơn 1 container 1.0 CPU, hoặc đọc trực tiếp kích thước bảng conntrack trên gateway — CHƯA làm.
-```
-
-### sweep (thăm dò trần, 2026-12-24)
-
-```yaml
-# Nguon dien (powercfg /batteryreport): rut sac 15:26:55, cam lai 16:08:24 ngay 2026-12-24.
-# Chay pin cham di ro (HTTP 25 luong: 11563 request/40s khi cam sac, 3610-3881 khi chay pin).
-# nguon: pin hoac doi_giua_luot => KHONG dung de chon muc, phai do lai.
-sweep:                        # thăm dò trần, KHÔNG phải mức chốt; mỗi dòng 1 lượt 60s, sinh từ summary.json
-  # rate_dat: SYN/s hoặc kết nối mới/s của attacker1 (trung bình cả cửa sổ, gồm thời gian khởi động)
-  - {run: '20261224_150643', type: syn_flood, level: '50', rate_dat: 49.216, nguon: sac, availability: 1.0, probe_p95_ms: 4.64, collect_ms_max: 63.47}
-  - {run: '20261224_150643', type: http_flood, level: '25', rate_dat: 293.099, nguon: sac, availability: 1.0, probe_p95_ms: 23.36, collect_ms_max: 702.12}
-  - {run: '20261224_150643', type: port_scan, level: '1-1000', rate_dat: 66.67, nguon: sac, availability: 1.0, probe_p95_ms: 4.55, collect_ms_max: 56.46}
-  - {run: '20261224_151819', type: syn_flood, level: '500', rate_dat: 456.971, nguon: sac, availability: 1.0, probe_p95_ms: 2.92, collect_ms_max: 309.69, benign_p95_ms: [33.0, 33.0]}
-  - {run: '20261224_152058', type: syn_flood, level: '2000', rate_dat: 1539.741, nguon: sac, availability: 1.0, probe_p95_ms: 2.63, collect_ms_max: 1095.32, benign_p95_ms: [33.0, 33.0]}
-  - {run: '20261224_152225', type: syn_flood, level: '1000000', rate_dat: 7817.761, nguon: sac, availability: 1.0, probe_p95_ms: 3.08, collect_ms_max: 2194.89, benign_p95_ms: [33.0, 33.0]}
-  - {run: '20261224_152347', type: http_flood, level: '100', rate_dat: 192.25, nguon: sac, availability: 1.0, probe_p95_ms: 502.0, collect_ms_max: 1473.39, benign_p95_ms: [450.0, 400.0]}
-  - {run: '20261224_152507', type: http_flood, level: '200', rate_dat: 217.583, nguon: sac, availability: 1.0, probe_p95_ms: 59.94, collect_ms_max: 552.99, benign_p95_ms: [70.0, 73.0]}
-  - {run: '20261224_152627', type: http_flood, level: '500', rate_dat: 89.099, nguon: doi_giua_luot, availability: 1.0, probe_p95_ms: 98.62, collect_ms_max: 807.79, benign_p95_ms: [100.0, 100.0]}
-  - {run: '20261224_152748', type: port_scan, level: '1-1000', rate_dat: 66.668, nguon: pin, availability: 1.0, probe_p95_ms: 6.36, collect_ms_max: 178.53, benign_p95_ms: [36.0, 37.0]}
-  - {run: '20261224_152951', type: http_flood, level: '100', rate_dat: 68.184, nguon: pin, availability: 1.0, probe_p95_ms: 257.94, collect_ms_max: 1509.05, benign_p95_ms: [230.0, 190.0]}
-  - {run: '20261224_153118', type: http_flood, level: '100', rate_dat: 51.651, nguon: pin, availability: 0.9911, probe_p95_ms: 824.97, collect_ms_max: 2068.04, benign_p95_ms: [720.0, 760.0]}
 ```
 
 ### cpu_sweep

@@ -62,7 +62,7 @@ Nguồn: `results/baseline/20261225_194049_rate_probe/`. Mức rate càng thấp
 
 ## 7. Giới hạn của số liệu
 
-- Chỉ có policy thăm dò (`RateLimitProbePolicy`), không phải PPO, không có shield (`--shield` vẫn chưa nối vào runner).
+- Chỉ có policy thăm dò (`RateLimitProbePolicy`), không phải PPO, chạy không qua shield (`--shield` hiện đã nối vào runner, nhưng các số ở đây đo bằng policy thăm dò không qua shield).
 - Một máy (Docker Desktop trên WSL2), không phải VM Linux theo SPEC §4.
 - Các số phân rã (0,080 và 0,058) chỉ tính cho attacker1, từ 3 lượt rate 150.
 - Đây là số thăm dò, chưa dùng làm số RQ (SPEC §14).

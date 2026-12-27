@@ -149,4 +149,4 @@ Log nằm ở `results/baseline/diag_http_155719/` (gọi tắt là `diag/`).
 - **Telemetry có cờ `ok` nhưng runner không dùng:** khi `nft`, `conntrack` hay `post_drop` đọc lỗi, collector trả lại giá trị cũ; runner và policy coi như mới, hàng CSV không đánh dấu. Đề xuất: ghi cờ `ok` thành cột và đánh dấu episode không hợp lệ khi nguồn hỏng kéo dài.
 - **CSV chưa tách `proposal_id`, `final_id`, `executed_id` (SPEC §8):** runner ghi `final_action` là action đề xuất cho enforcer, không ghi kết quả thật của enforcer (`ok`, `no_op`, lỗi). Gateway trả `action` và `error` nhưng runner bỏ đi.
 - **`gateway/server.py`:** `int(body.get("ttl"))`, `int(body["rate"])` nằm ngoài `try`; body null hoặc không phải số làm handler ném lỗi, kết nối đóng không có JSON. API vẫn `0.0.0.0:8000` không xác thực.
-- **`--shield`:** vẫn `NotImplementedError` (chưa có `shield/`).
+- **`--shield`:** đã nối (`lab/runner.py --shield`, adapter `lab/enforcement_adapter.py`, mặc định chạy trong container `controller`); đã chạy thử trên lab Docker Desktop, chưa có PPO thật.

@@ -22,14 +22,15 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 │   ├── topology.json         # NGUỒN DUY NHẤT: IP, subnet, protected_hosts, SLOT_ORDER
 │   ├── policy.yaml           # catalog 22 action (theo tên WEB/C1/...), SC limits, SUB_MAP
 │   └── experiment.yaml       # [mới] hằng số dùng chung sim và lab: PPS_MAX, CONN_MAX, ngưỡng event, mức rate-limit, Δt, độ dài episode
-├── contract/                 # [mới, interface] actions.py (22 ID), observation.py (18 chiều, chiều 19 tùy chọn), reward.py
+├── contract/                 # [mới, interface] actions.py (22 ID), observation.py (18 chiều, chiều 19 tùy chọn), reward.py; `telemetry_adapter.py` (`ObservationAdapter`: telemetry gateway + registry -> observation 18 chiều); `reward.py` mới là công thức ghi dạng comment (#51)
 ├── shield/                   # từ minanh, giữ nguyên
 ├── logger/                   # từ minanh
-├── checker/                  # từ minanh; thêm nft_reader.py (đọc nft trực tiếp từ gateway, không import shield/; snapshot mỗi bước, SC3 theo tuổi rule)
-├── policies/                 # từ controller/policies.py, trả action ID; noop, static (ID 0–12), mock_aggressive (13–21), stress_sc4 (chỉ để thử shield và SC4, không phải RL)
+├── checker/                  # từ minanh; thêm nft_reader.py (đọc nft trực tiếp từ gateway, không import shield/; snapshot mỗi bước, SC3 theo địa chỉ và loại); `episode_check.py` (`EpisodeChecker`: chấm SC1-SC4 từng bước trên nft thật và SC3 theo (máy, loại) cuối episode); snapshot lưu nén `snapshots_<tag>.jsonl.gz`
+├── controller/               # [mới] agent.py (`EpisodeController`: telemetry -> observation -> policy -> shield -> gateway), loop.py (`python -m controller.loop`, chạy trong container `controller`)
+├── policies/                 # từ controller/policies.py, trả action ID; thêm mock aggressive và stress policy (chỉ để thử shield và SC4, không phải RL)
 ├── models/                   # [chưa có thư mục] tạo khi có model đóng băng đầu tiên: 3 model PPO (train_seed 1..3), manifest và SHA-256
 ├── sim/                      # [chưa có code] env.py: Gymnasium, Box(0,1,(18,)), Discrete(22); nhánh `mạnh` có `ShieldEnv` và model pilot (17 action) nhưng chưa đẩy mã sim, xem `docs/review.md` (O17)
-├── lab/                      # gateway_client.py, adapter.py, runner.py
+├── lab/                      # gateway_client.py, gateway_http.py, controller_client.py (host gọi controller trong container), enforcement_adapter.py (`GatewayEnforcement`), proposal_map.py, runner.py
 ├── gateway/                  # server.py, telemetry.py, enforcer.py (stdlib, chạy trong container); `/state` đọc cả rule unmanaged; cài rule unmanaged làm fixture cho stress test
 ├── traffic/                  # attack_runner.py, locustfile.py
 ├── scenarios/
@@ -37,7 +38,6 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 │   └── test.sha256           # [chưa có] SHA-256 của bộ test (chỉ hash, nội dung nằm ở test_private/)
 ├── scripts/                  # run_cases.py, analyze_rq1.py, run_minipilot.py, verify_gateway.py, baseline.py [mới, đo nền]
 ├── tests/                    # từ minanh; thêm Mock enforcement và test đối chiếu topology, fixture SC4 có rule không tag
-│   └── fixtures/nft/         # ruleset `nft -j` viết tay, mỗi `<tên>.json` có `<tên>.expected.json` (kỳ vọng viết tay, không sinh từ code)
 ├── results/pilot_day1/       # outputs/pilot_day1 + locust CSV
 ├── docker-compose.yml  Dockerfile.*   # [từ minh] giữ ở root để khỏi sửa build context; Dockerfile.client dùng chung cho benign và attacker và host prober [mới, health probe phía client]
 ├── web_app/  run_baseline.sh # [từ minh] giữ vị trí
@@ -99,11 +99,11 @@ Khi lấy nhánh nền về, đọc code cũ bằng `git show origin/<nhánh>:<�
 |---|---|
 | `contract/actions.py` | `ACTIONS: dict[int, ActionSpec]` (22 ID, `docs/SPEC.md` §6); `to_enforce_payload(final_id) -> dict` |
 | `contract/observation.py` | `SLOT_ORDER`; `build_obs(per_slot, web, state) -> ndarray(18,)`; chiều 19 `http_req_rate` đặt cuối, chỉ thêm nếu đo nền cho thấy cần |
-| `contract/reward.py` | `compute(m: dict) -> float` theo `docs/SPEC.md` §10 |
-| `checker/nft_reader.py` | `snapshot() -> dict` (đọc `nft -j list ruleset` từ gateway, lưu JSON thô mỗi bước; snapshot cuối bước t-1 là trạng thái trước action; theo dõi tuổi rule cho SC3); không import `shield/` |
+| `contract/reward.py` | `compute(m: dict) -> float` theo `docs/SPEC.md` §10 | Hiện chỉ là comment, chưa dùng; `lab/runner.compute_reward` giữ nguyên chờ ghép nhánh `mạnh` (#51).
+| `checker/nft_reader.py` | `snapshot() -> dict` (đọc `nft -j list ruleset` từ gateway, lưu JSON thô mỗi bước; snapshot cuối bước t-1 là trạng thái trước action; theo dõi thời gian bị hạn chế theo địa chỉ cho SC3); không import `shield/` |
 | `config/experiment.yaml` | hằng số dùng chung sim và lab (xem `docs/SPEC.md` §4.0, §5, §6) |
 | `sim/env.py` | `SafeRLEnv.step(a)`, `reset(seed)` |
-| `lab/adapter.py` | `apply(final_id) -> executed_id`; `snapshot_label() -> RuleLabel`; `reset()` |
+| `lab/enforcement_adapter.py` | `GatewayEnforcement.apply(final_id) -> executed_id`; `snapshot_label() -> RuleLabel`; `last_apply_ms` (đo phía gọi) và `last_gateway_ms` (`enforce_ms` gateway báo) |
 | `gateway` | `GET /registry`; `POST /reset`; endpoint `unblock`, `isolate`; counter sau drop trong `/telemetry`; `/state` gồm cả rule unmanaged; endpoint cài rule unmanaged chỉ cho stress test |
 | `policies/*` | `act(obs) -> int`; thêm `mock_aggressive` (đề xuất cả ID 13–21) và `stress` (cố tình `unblock` slot có rule unmanaged), không tính là RL |
 | `scripts/baseline.py` | đo nền ở lab: Δt, thời gian reset, pps, gate cường độ, gate scan, so HTTP flood với benign (`docs/SPEC.md` §4.0 bước 1) |
@@ -127,10 +127,10 @@ Khi lấy nhánh nền về, đọc code cũ bằng `git show origin/<nhánh>:<�
 
 | Thay đổi | Lý do | Hệ quả |
 |---|---|---|
-| Catalog 22 ID, observation 18 chiều | Quyết định #23, #29 (`docs/progress.md`) | `contract/`, `config/policy.yaml`, `sim/env.py` đều theo số này; code `minanh` còn 17 action, chưa sửa |
+| Catalog 22 ID, observation 18 chiều | Quyết định #23, #29 (`docs/progress.md`) | `contract/`, `config/policy.yaml`, `sim/env.py` đều theo số này; *Đổi:* `origin/minanh` `ad204c7` đã lên 22 action, chưa merge |
 | Thêm mock aggressive, stress policy, fixture rule unmanaged | SC4 không có điều kiện xảy ra với PPO ở kịch bản chính | Phải có để thử shield và SC4; báo riêng, không phải PPO |
-| Thêm `scripts/baseline.py` và host prober | Đo nền cần script; probe phải đi qua gateway | Chưa có file; compose chưa có prober |
-| Checker theo dõi tuổi rule, snapshot trước action | SC3 và SC4 cần trạng thái rule | `nft_reader.py` nặng hơn bản chỉ chụp ruleset |
+| Thêm `scripts/baseline.py` và host prober | Đo nền cần script; probe phải đi qua gateway | *Đổi:* đã có `scripts/baseline.py` và `saferl_prober` 10.10.1.30 (SPEC §4.1) |
+| Checker theo dõi thời gian bị hạn chế, snapshot trước action | SC3 và SC4 cần trạng thái rule | `nft_reader.py` nặng hơn bản chỉ chụp ruleset |
 | Thêm bảng chuyển file cho nhánh `mạnh` | Rà `mạnh` (`docs/review.md` R5, R6, O17, Y13): `shield.py` root trùng tên package, README xung đột lần ba, model 17 action | `shield.py` root và `ppo_pilot_v4/` không merge; không tạo thư mục mới (`sim/`, `scripts/`, `results/`, `models/` đã có chỗ) |
 
 ## Ghi chú về thư mục rỗng

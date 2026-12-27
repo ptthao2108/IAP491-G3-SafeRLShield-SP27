@@ -2,7 +2,7 @@
 
 Đề tài IAP491, nhóm 3 (ngành Information Assurance). Đóng góp chính là **Runtime Action Shield**: một lớp kiểm tra dựa trên luật cấu hình được, nằm giữa agent RL và tường lửa gateway. Shield trả về ALLOW / DENY / SUBSTITUTE kèm reason code và ghi decision log.
 
-> Nhánh `minanh` hiện chứa phần Shield, Decision Logger, Independent Checker và chỉ số RQ1. Chưa có môi trường Gymnasium, agent PPO, Docker lab hay adapter nftables thật. Xem mục "Trạng thái" bên dưới.
+> Repo gồm phần Shield, Decision Logger, Independent Checker và chỉ số RQ1 (`shield/`, `logger/`, `checker/`), cùng Docker lab (`gateway/`, `lab/`, `traffic/`, `web_app/`). Shield chưa nối vào lab: `lab/runner.py --shield` chưa dùng được. Chưa có môi trường Gymnasium và PPO train. Xem mục "Trạng thái" bên dưới.
 
 ## Luồng xử lý
 
@@ -104,9 +104,13 @@ python scripts/demo.py                        # trên Windows: đặt PYTHONIOEN
 
 | Trạng thái | Nội dung |
 | :-- | :-- |
-| **Đã triển khai và kiểm thử** (234 test pass) | Shield SC1–SC4 và 10 reason code; nạp và kiểm tra policy và topology; `MockEnforcement`; pipeline; Decision Logger; kiểm tra log schema; independent checker; chỉ số RQ1; case runner; fuzz và mutation test |
+| **Đã triển khai và kiểm thử** (`python -m pytest -q`; chạy trên `MockEnforcement` và fixture) | Shield SC1–SC4 và 10 reason code; nạp và kiểm tra policy và topology; `MockEnforcement`; pipeline; Decision Logger; kiểm tra log schema; independent checker; chỉ số RQ1; case runner; fuzz và mutation test |
 | **Chỉ chạy trên dữ liệu giả** | Toàn bộ chỉ số RQ1 hiện chỉ tính trên case mẫu và demo, chưa có số liệu từ agent thật |
-| **Chưa có** | dữ liệu snapshot nft thật và dữ liệu `active` từ enforcement thật cho SC3 (checker và shield đã có nhưng mới thử với gateway giả và fixture tự dựng; chưa theo dõi phần tử trong set; dung sai chưa chốt); mã lỗi ENF-xxx (chưa được duyệt); adapter nftables thật; môi trường Gymnasium, agent PPO, Docker lab, telemetry, baseline và chỉ số RQ2 |
+| **Chưa có** | adapter enforcement thật (đổi action ID thành lệnh gateway, `snapshot_label` có `active` và `would_remove`) và nối `ShieldPipeline` vào `lab/runner.py`; dữ liệu snapshot nft thật cho SC3 (checker và shield mới thử với gateway giả và fixture tự dựng; chưa theo dõi phần tử trong set; dung sai mặc định 1,5s theo SPEC §9.1, đặt ở `sc3_tolerance_seconds` trong `config/policy.yaml`); mã lỗi ENF-xxx (chưa được duyệt); môi trường Gymnasium, agent PPO train, chỉ số RQ2 |
+
+## Lab Docker
+
+Từ thư mục gốc (Linux): `docker compose up -d --build`. Docker Desktop: thêm `-f docker-compose.yml -f docker-compose.desktop.yml`. Chạy một episode: `python -m lab.runner --scenario http_flood --policy no_defense` (lệnh này sinh traffic tấn công). Cấu trúc thư mục: `docs/structure.md`; hiện trạng và việc còn lại: `docs/progress.md`.
 
 ## Giới hạn
 
