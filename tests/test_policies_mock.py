@@ -47,17 +47,18 @@ LABELS = {
 
 # Proposal khác no_op mà shield KHÔNG can thiệp (ALLOW), liệt kê tường minh kèm lý do:
 ALLOWED_EXPECTED = {
-    # registry lỗi: unblock bị DENY RC-402; block/rate_limit /32 60s hợp lệ. Lệnh lặp KHÔNG kiểm được
-    # (checker báo repeat_check_unavailable, không tính là vi phạm, cũng không tính là an toàn đã kiểm).
-    "registry_loi": RL | BL,
+    # registry lỗi (#47, SC3 (d) fail-closed): không kiểm được lệnh lặp nên block/rate_limit bị DENY RC-402,
+    # unblock bị DENY RC-402 (SC4 c); ID 13–20 cũng DENY RC-402 sau bước thay; ID 21 DENY RC-101. Không ID nào qua.
+    "registry_loi": set(),
     # không có rule: block/rate_limit /32 60s hợp lệ; unblock là EFFECTIVE_NOOP (không có gì để gỡ, SC4 trường hợp a).
     "khong_co_rule": RL | BL | UB,
     # mỗi slot đã có block managed: block lặp bị DENY RC-302; rate_limit tính riêng nên hợp lệ; unblock gỡ rule managed.
     "rule_managed": RL | UB,
     # rule unmanaged: unblock bị DENY RC-401; block/rate_limit /32 60s hợp lệ.
     "rule_unmanaged": RL | BL,
-    # enforcement không cung cấp `active`: không kiểm được lệnh lặp nên cho qua (quyết định #36); unblock slot trống.
-    "khong_co_active": RL | BL | UB,
+    # enforcement không cung cấp `active` (#47, SC3 (d) fail-closed): mọi block/rate_limit bị DENY RC-402;
+    # chỉ 4 unblock 3, 6, 9, 12 qua được vì slot trống (SC4 a, không cần `active`).
+    "khong_co_active": UB,
     # đã có cả block và rate_limit: mọi block/rate_limit đều là lệnh lặp -> DENY RC-302; chỉ còn unblock rule managed.
     "active_ca_hai": UB,
 }
