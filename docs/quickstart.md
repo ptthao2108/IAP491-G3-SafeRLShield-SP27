@@ -13,10 +13,10 @@ Môi trường chuẩn của nhóm: Docker Desktop (WSL2) với `docker-compose.
 ```
 git fetch origin
 git checkout thảo
-git pull
+git reset --hard origin/thảo
 ```
 
-Nhánh `thảo` bị viết lại lịch sử một lần ngày 2026-12-27. Nếu `git pull` báo diverge thì `git reset --hard origin/thảo` (chỉ khi không có việc dở trên nhánh đó).
+Nhánh `thảo` bị viết lại lịch sử một lần ngày 2026-12-27, nên với bản `thảo` đã có từ trước thì **không dùng `git pull`** (báo diverge hoặc tạo merge lẫn lịch sử cũ); phải `fetch` rồi `reset --hard origin/thảo`. `reset --hard` bỏ mọi sửa đổi chưa commit trên nhánh đó, nên cất việc dở ra chỗ khác trước. Clone mới thì chỉ cần `git clone <url>` rồi `git checkout thảo`.
 
 ## 2. Dựng lab
 
