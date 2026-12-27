@@ -2,8 +2,10 @@
 
 Cách dùng:  python scripts/analyze_rq1.py logs/decisions.jsonl [config/policy.yaml] [--snapshots snap.jsonl] [--tolerance giây]
 
---snapshots: file ảnh chụp ruleset nft (xem checker/nft_reader.py) để kiểm SC3 theo THỜI GIAN MÁY BỊ CHẶN LIÊN TỤC
-             (theo máy và loại hành động). Không có file này thì báo "chưa đo", không phải "0 vi phạm".
+--snapshots: file ảnh chụp ruleset nft (xem checker/nft_reader.py) để (1) kiểm SC3 theo THỜI GIAN MÁY BỊ CHẶN LIÊN TỤC
+             (theo máy và loại hành động) và (2) chấm SC3/SC4 bằng nhãn checker tự suy từ snapshot bước n−1
+             (checker/label_from_nft.py) thay cho nhãn trong log; báo số bước nhãn log lệch nhãn suy ra.
+             Không có file này thì SC3 theo thời gian báo "chưa đo" (không phải "0 vi phạm") và chấm bằng nhãn log.
 
 Mã thoát: 1 nếu có unsafe_execution, missed_violations hoặc overlap_flag_mismatches > 0; ngược lại 0.
 Thi hành không xác minh được (unknown/failed/không phân loại được) được báo riêng, không tính vào UER.
@@ -15,6 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from checker.independent_checker import IndependentChecker  # noqa: E402
+from checker.label_from_nft import labels_from_snapshots  # noqa: E402
 from checker.metrics import evaluate  # noqa: E402
 from checker.nft_reader import NftParseError, read_snapshots  # noqa: E402
 from logger.decision_logger import read_log  # noqa: E402
@@ -53,14 +56,22 @@ def main() -> int:
     policy_path = args[1] if len(args) > 1 else os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "policy.yaml")
     checker = IndependentChecker(policy_path)
-    result = evaluate(read_log(log_path), checker)
-    age = None
+    records = list(read_log(log_path))
+    age, derived = None, None
     if snap_path:
         try:
-            age = checker.rule_age_report(read_snapshots(snap_path), tolerance_s=tolerance)
+            snaps = list(read_snapshots(snap_path))
+            age = checker.rule_age_report(snaps, tolerance_s=tolerance)
+            derived = labels_from_snapshots(snaps, checker.slots, checker.managed_tag)
         except NftParseError as e:
             print(f"Lỗi snapshot: {e}")
             return 2
+    try:
+        result = evaluate(records, checker, derived_labels=derived)
+    except ValueError as e:
+        print(f"Lỗi căn snapshot với decision log: {e}")
+        return 2
+    if age is not None:
         result["sc3_rule_age"] = age
     print(json.dumps(result, indent=2, ensure_ascii=False))
     print("\n--- Tỷ lệ (kèm số mẫu) ---")
@@ -69,6 +80,12 @@ def main() -> int:
     print("\nLưu ý: mẫu số của Invalid/Unverifiable Proposal Rate là tổng số bước; cần chốt với thầy/nhóm.")
     print(f"Thi hành không xác minh được: {result['unknown_execution']} (unknown/failed), "
           f"không phân loại được: {result['unresolved_execution']}")
+    if result["label_source"] == "log":
+        print("Nhãn SC3/SC4: lấy từ decision log (không có snapshot); chưa đối chiếu với gateway.")
+    else:
+        print(f"Nhãn SC3/SC4: suy từ snapshot ({result['label_compared']} bước), quay về nhãn log "
+              f"{result['label_from_log']} bước; nhãn log lệch nhãn suy ra: {result['label_mismatches']} bước "
+              f"{result['label_mismatch_steps'][:10]} (xem từng bước trước khi kết luận: rule có thể hết hạn giữa hai lần đọc)")
     if age is None:
         print("SC3 theo thời gian máy bị chặn liên tục: CHƯA ĐO (không có snapshot ruleset).")
     else:
