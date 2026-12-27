@@ -110,7 +110,7 @@ python scripts/demo.py                        # trên Windows: đặt PYTHONIOEN
 
 ## Lab Docker
 
-Từ thư mục gốc (Linux): `docker compose up -d --build`. Docker Desktop: thêm `-f docker-compose.yml -f docker-compose.desktop.yml`. Chạy một episode: `python -m lab.runner --scenario http_flood --policy no_defense` (lệnh này sinh traffic tấn công). Cấu trúc thư mục: `docs/structure.md`; hiện trạng và việc còn lại: `docs/progress.md`.
+Hướng dẫn từng bước: `docs/quickstart.md` (dựng lab bằng `python scripts/lab_up.py`, kiểm, chạy episode, chạy test). Chạy một episode: `python -m lab.runner --scenario http_flood --policy no_defense` (lệnh này sinh traffic tấn công). Cấu trúc thư mục: `docs/structure.md`; hiện trạng và việc còn lại: `docs/progress.md`.
 
 ## Giới hạn
 

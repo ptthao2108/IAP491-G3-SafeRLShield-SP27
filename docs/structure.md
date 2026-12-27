@@ -15,6 +15,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── docs/
 │   ├── SPEC.md               # chuẩn đối chiếu
 │   ├── structure.md          # file này
+│   ├── quickstart.md         # chạy lab từng bước (dựng, kiểm, chạy episode, chạy test)
 │   ├── progress.md           # tiến độ, cập nhật trước mỗi commit
 │   ├── review.md             # báo cáo rà soát 2026-12-23 (mã R, O, Y)
 │   └── merge-guide.md        # hướng dẫn minanh, minh, mạnh đưa nhánh vào dev không conflict
