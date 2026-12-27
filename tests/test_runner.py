@@ -7,6 +7,8 @@ import subprocess
 import pytest
 
 from lab import runner
+from shield.config import PolicyError
+from tests.telemetry_fixture import full_per_ip
 
 
 class Proc:
@@ -59,13 +61,31 @@ class Lab:
         self.telemetry_fails_at = None
         monkeypatch.setattr(runner, "GatewayClient", lambda: self)
         monkeypatch.setattr(runner, "reset_lab", lambda gw: self.events.append("reset"))
+        monkeypatch.setattr(runner, "current_commit", lambda: "test-commit")     # không gọi git qua Popen giả
         monkeypatch.setattr(runner, "stop_traffic", lambda: self.events.append("stop_traffic"))
         monkeypatch.setattr(runner, "LOCUST_OUT_HOST_DIR", str(tmp_path / "locust"))
         monkeypatch.setattr(runner.subprocess, "Popen", self.popen)
         monkeypatch.setattr(runner.time, "sleep", lambda s: self.events.append("sleep"))
+        self.nft_rules = []          # rule drop trong chain forward, dạng `nft -j`; test đổi theo từng lần chụp
+        self.snapshot_calls = 0
+        self.snapshot_error_at = None
+        self.snapshot_hook = None    # hàm (số lần chụp) -> None, để test đổi nft_rules theo thời điểm
+        monkeypatch.setattr(runner, "nft_snapshot", self.host_snapshot)
         self.web_requests = {}  # IP -> số request tới web (access log); giả để test không gọi `docker logs`
         self.web_requests_error = None
         monkeypatch.setattr(runner, "read_web_requests", self.read_web_requests, raising=False)
+
+    def host_snapshot(self, container="saferl_gateway"):
+        """Giả `lab.nft_snapshot.snapshot` mà runner gọi: mỗi lần chụp cách lần trước 5s (đồng hồ giả, để kiểm SC3 mà không chờ thật)."""
+        self.snapshot_calls += 1
+        self.events.append("nft_snapshot")
+        if self.snapshot_calls == self.snapshot_error_at:
+            raise RuntimeError("không đọc được ruleset: docker lỗi")
+        if self.snapshot_hook:
+            self.snapshot_hook(self.snapshot_calls)
+        chain = {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 1,
+                           "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}}
+        return {"t": 1000.0 + 5.0 * (self.snapshot_calls - 1), "nft": {"nftables": [chain, *self.nft_rules]}}
 
     def read_web_requests(self, since):
         self.events.append("web_log_read")
@@ -107,8 +127,8 @@ class Lab:
             raise RuntimeError("gateway GET /telemetry lỗi: timeout")
         return {
             "timestamp": 1.0, "collect_ms": 1.0,
-            "nft": {"total_pps": 0.0, "syn_pps": 0.0, "http_pps": 0.0},
-            "conntrack": {"total": 0, "syn_half_open": 0, "per_ip": self.per_ip},
+            "nft": {"ok": True, "total_pps": 0.0, "syn_pps": 0.0, "http_pps": 0.0},
+            "conntrack": {"total": 0, "syn_half_open": 0, "per_ip": full_per_ip(self.per_ip)},
             "web": {"health_ok": 1, "health_latency_ms": 1.0, "rps_10s": 0.0},
             **({"post_drop": self.post_drop} if self.post_drop else {}),
         }
@@ -251,14 +271,24 @@ def test_failed_reset_stops_the_episode_before_any_traffic(lab, monkeypatch):
     assert "traffic" not in lab.events
 
 
+def test_summary_records_the_time_of_each_reset_step(lab, monkeypatch):
+    steps = {"sockets_quiet": 12.01, "web_restart": 3.4, "total": 17.8}
+    monkeypatch.setattr(runner, "reset_lab", lambda gw: steps)
+    summary = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path))
+    assert summary["reset_s"] == steps
+    saved = json.load(open(lab.tmp_path / "summary_benign_only_no_defense.json", encoding="utf-8"))
+    assert saved["reset_s"] == steps
+
+
 def test_step_csv_records_the_attacker_traffic_that_passed_the_drop_rules(lab):
     lab.post_drop = {"per_ip": {"10.10.1.21": {"tot_pps": 12.5, "http_pps": 10.0, "scan_pps": 0.0}}}
     row = lab.run()
     assert (row["attacker1_post_tot_pps"], row["attacker1_post_http_pps"], row["attacker1_post_scan_pps"]) == ("12.5", "10.0", "0.0")
 
 
-def test_shield_request_fails_before_the_lab_is_reset(lab):
-    with pytest.raises(NotImplementedError):
+def test_broken_shield_policy_stops_before_the_lab_is_reset(lab, monkeypatch):
+    monkeypatch.setattr(runner, "SHIELD_POLICY_PATH", str(lab.tmp_path / "khong_co.yaml"))
+    with pytest.raises(PolicyError):
         runner.run_episode("benign_only", "no_defense", True, steps=1, out_dir=str(lab.tmp_path))
     assert "reset" not in lab.events and "traffic" not in lab.events
 
@@ -414,9 +444,32 @@ def test_step_csv_has_post_drop_columns_for_benign_hosts_too(lab):
 def test_out_dir_can_be_chosen_from_the_command_line(lab, monkeypatch):
     seen = {}
     monkeypatch.setattr(runner, "run_episode", lambda **kw: seen.update(kw))
-    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "benign_only", "--policy", "no_defense", "--out-dir", "X:/out"])
+    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "benign_only", "--policy", "no_defense", "--out-dir", "X:/out",
+                                     "--skip-preflight"])
     runner.main()
     assert seen["out_dir"] == "X:/out"
+
+
+def test_preflight_failure_stops_the_episode_before_any_traffic(lab, monkeypatch, capsys):
+    ran = []
+    monkeypatch.setattr(runner, "run_episode", lambda **kw: ran.append(kw))
+
+    def broken(**kw):
+        raise runner.preflight.PreflightError("gateway không forward")
+    monkeypatch.setattr(runner.preflight, "ensure_forwarding", broken)
+    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "benign_only", "--policy", "no_defense"])
+    with pytest.raises(SystemExit) as exc:
+        runner.main()
+    assert exc.value.code == 2 and not ran and "gateway không forward" in capsys.readouterr().err
+
+
+def test_preflight_only_checks_and_never_changes_host_settings(lab, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(runner, "run_episode", lambda **kw: None)
+    monkeypatch.setattr(runner.preflight, "ensure_forwarding", lambda **kw: seen.update(kw))
+    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "benign_only", "--policy", "no_defense"])
+    runner.main()
+    assert seen["fix"] is False
 
 
 # ---- SPEC §12: attack mitigation HTTP flood đếm request từ IP attacker trong web access log ----

@@ -5,6 +5,7 @@ Endpoints:
   GET  /health     -> gateway daemon health check
   GET  /telemetry  -> nftables counters + conntrack + web health/metrics snapshot
   GET  /state      -> active enforcement rules & nftables state
+  GET  /ruleset    -> `nft -j list ruleset` (chỉ đọc) cho checker/controller
   POST /enforce    -> apply no_op / rate_limit / block_ip / block_subnet
   POST /rollback   -> flush chain forward in table inet saferl_defense
 """
@@ -53,6 +54,11 @@ class GatewayHandler(BaseHTTPRequestHandler):
             self._send_json(200, collector.collect())
         elif path == "/state":
             self._send_json(200, enforcer.get_state())
+        elif path == "/ruleset":
+            try:
+                self._send_json(200, enforcer.get_ruleset())
+            except Exception as exc:  # noqa: BLE001
+                self._send_json(500, {"ok": False, "error": str(exc)})
         else:
             self._send_json(404, {"error": f"Not found: {path}"})
 

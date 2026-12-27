@@ -2,6 +2,8 @@
 
 import socket
 import sys
+import threading
+import time
 import urllib.error
 
 import pytest
@@ -20,7 +22,11 @@ class Lab:
         monkeypatch.setattr(socket, "socket", lambda *a: self)
         monkeypatch.setattr(attack_runner.time, "sleep", lambda s: None)
         clock = iter([0.0, 0.0])
-        monkeypatch.setattr(attack_runner.time, "time", lambda: next(clock, 100.0))
+        real_time = time.time
+        # time.time bị patch toàn cục: thread có sẵn trước test (vd. thread dọn TTL của enforcer) dùng đồng hồ thật
+        outsiders = {t.ident for t in threading.enumerate() if t is not threading.current_thread()}
+        monkeypatch.setattr(attack_runner.time, "time",
+                            lambda: real_time() if threading.get_ident() in outsiders else next(clock, 100.0))
 
     def run(self, cmd, **kw):
         if cmd[:2] == ["nft", "-f"]:
@@ -241,3 +247,38 @@ def test_conn_churn_that_cannot_connect_fails_with_the_reason(monkeypatch):
     with pytest.raises(SystemExit) as e:
         attack_runner.run_conn_churn("10.10.2.10", 80, 1, 1)
     assert "unreachable" in str(e.value)
+
+
+def test_fake_clock_is_not_consumed_by_threads_that_were_already_running(monkeypatch):
+    """Đồng hồ giả patch `time.time` toàn cục: thread nền có sẵn (vd. thread dọn TTL của enforcer) không được ăn giá trị của nó."""
+    stop, started = threading.Event(), threading.Event()
+
+    def spin():
+        while not stop.is_set():
+            time.time()
+            started.set()
+
+    threading.Thread(target=spin, daemon=True).start()
+    started.wait(5)
+    result = []
+    t = None
+
+    def flood():
+        try:
+            http_flood_where_every_request_raises(monkeypatch, urllib.error.URLError(ConnectionRefusedError("refused")))
+        except SystemExit as exc:
+            result.append(str(exc))
+
+    try:
+        Lab(monkeypatch)
+        threading.Event().wait(0.05)          # chờ thread nền chạy; không dùng time.sleep vì Lab đã patch nó
+        t = threading.Thread(target=flood, daemon=True)
+        t.start()
+        t.join(5)                              # đồng hồ bị ăn mất thì vòng flood không bao giờ hết hạn
+        assert not t.is_alive(), "flood không kết thúc: đồng hồ giả bị thread khác tiêu thụ"
+        assert result and "refused" in result[0]
+    finally:
+        stop.set()
+        monkeypatch.undo()                     # trả đồng hồ thật để worker của flood (nếu còn kẹt) thoát, không làm chậm báo lỗi
+        if t is not None:
+            t.join(5)

@@ -1,0 +1,10 @@
+# Build context chỉ cần web_app/app.py (Dockerfile.web); các thư mục còn lại không được vào context.
+.git
+.claude
+test_private
+results
+logs
+outputs
+docs
+**/__pycache__
+**/*.pyc

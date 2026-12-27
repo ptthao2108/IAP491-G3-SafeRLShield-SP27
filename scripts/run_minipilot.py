@@ -48,6 +48,7 @@ def main() -> None:
             attack_duration_s=25,
             out_dir=DEFAULT_OUT_DIR,
             run_tag=tag,
+            controller_mode="container",  # cùng đường với CLI; "local" chỉ để đối chiếu
         )
         results.append(res)
         # Brief cooldown between episodes for conntrack/web recovery

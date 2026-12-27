@@ -19,6 +19,7 @@ rate_limit thì nâng cấp. Chưa có isolate_web (SPEC §6 ID 21).
 """
 
 import ipaddress
+import json
 import re
 import subprocess
 import threading
@@ -290,6 +291,16 @@ class NftablesEnforcer:
             "rollback_ms": elapsed_ms,
             "error": err.strip() if rc != 0 else "",
         }
+
+    def get_ruleset(self) -> Dict[str, Any]:
+        """`nft -j list ruleset` (chỉ đọc) cho controller; lỗi thì raise, không trả ruleset rỗng."""
+        rc, out, err = _run_nft(["-j", "list", "ruleset"], timeout=5.0)
+        if rc != 0:
+            raise RuntimeError(err.strip() or f"nft thoát mã {rc}")
+        try:
+            return json.loads(out)
+        except ValueError as exc:
+            raise RuntimeError(f"nft không trả JSON: {exc}") from exc
 
     def get_state(self) -> Dict[str, Any]:
         self.cleanup_expired()

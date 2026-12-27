@@ -12,6 +12,7 @@ Lifecycle of one standard episode:
 
 import argparse
 import csv
+import gzip
 import json
 import os
 import re
@@ -22,16 +23,25 @@ from typing import Any, Dict, Optional
 
 import yaml
 
+from checker.episode_check import EpisodeChecker
+from checker.metrics import evaluate as evaluate_decision_log
+from contract.observation import OBSERVATION_ORDER
+from controller.agent import EpisodeController
+from lab import preflight
+from lab.controller_client import RemoteController
 from lab.gateway_client import GatewayClient
+from lab.nft_snapshot import snapshot as nft_snapshot
 from lab.reset import reset_lab, stop_traffic
-from policies.policies import (RATE_LIMIT_PPS, ActionProposal, MockPPOPolicy, NoDefensePolicy, RateLimitProbePolicy,
-                               StaticRulesPolicy)
+from logger.decision_logger import DecisionLogger, read_log
+from policies.policies import RATE_LIMIT_PPS, ActionProposal
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OBS_COLUMNS = tuple("obs_" + name.replace(".", "_") for name in OBSERVATION_ORDER)   # observation 18 chiều của bước (SPEC §5)
 DEFAULT_OUT_DIR = os.path.join(BASE_DIR, "results", "lab_runs", "outputs")
 LOCUST_OUT_HOST_DIR = os.path.join(BASE_DIR, "results", "lab_runs", "locust", "pilot_day1")
 LOCUST_OUT_CONT_DIR = "/app/locust/pilot_day1"
 CONFIG_PATH = os.path.join(BASE_DIR, "config", "experiment.yaml")
+SHIELD_POLICY_PATH = os.path.join(BASE_DIR, "config", "policy.yaml")
 
 PROBE_SRC = """
 import json, sys, time, urllib.request
@@ -120,6 +130,34 @@ def abort_episode(gw: GatewayClient, procs: list) -> None:
             step()
         except Exception as exc:  # noqa: BLE001
             print(f"  [abort] {getattr(step, '__name__', step)} lỗi: {exc}", flush=True)
+
+
+def current_commit(repo: str = BASE_DIR) -> Optional[str]:
+    """Commit đang chạy (SPEC §8 `commit`); mã nguồn có thay đổi hoặc file mới chưa commit thì thêm `+dirty`
+    (bỏ qua `results/`, `logs/`, `.claude/`). Không đọc được thì None."""
+    try:
+        run = lambda *args: subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, timeout=10, check=True).stdout
+        head = run("rev-parse", "HEAD").strip()
+        dirty = run("status", "--porcelain", "--untracked-files=normal", "--", ".", ":!results", ":!logs", ":!.claude").strip()
+        return head + ("+dirty" if dirty else "")
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def take_ruleset_snapshot(gw, checker: EpisodeChecker, out, step: int) -> set:
+    """Chụp `nft -j list ruleset` từ gateway, lưu bản thô rồi chấm (SPEC §9.1). Đọc registry trước, chụp ruleset sau.
+    Không chụp được ruleset hoặc ruleset không hiểu được thì raise: episode không có kiểm chứng độc lập không được chạy tiếp."""
+    try:
+        state = gw.state()
+        registry = list(state["active_rules"]) if isinstance(state.get("active_rules"), dict) else None
+    except Exception as exc:  # noqa: BLE001
+        print(f"  [checker] không đọc được registry ở bước {step}: {exc}", flush=True)
+        registry = None
+    snap = nft_snapshot(getattr(gw, "container", "saferl_gateway"))
+    out.write(json.dumps({"t": snap["t"], "episode_id": None, "step": step, "registry": registry,
+                          "ruleset": snap["nft"]}) + "\n")
+    out.flush()
+    return checker.observe(snap["t"], step, snap["nft"], registry)
 
 
 def load_probe_config():
@@ -253,12 +291,13 @@ def run_episode(
     rate_limit_pps: int = RATE_LIMIT_PPS,
     scenario_seed: Optional[int] = None,
     policy_ttl: Optional[int] = None,
+    controller_mode: str = "local",
+    commit: Optional[str] = None,
 ) -> Dict[str, Any]:
-    if use_shield:
-        # controller/shield.py da xoa; lab chua noi ShieldPipeline (R4). Khong duoc chay ngam khi thieu shield,
-        # và phải dừng trước reset để không restart web rồi mới báo lỗi.
-        raise NotImplementedError("--shield: lab chua noi ShieldPipeline cua shield/")
-
+    """controller_mode "container": policy, shield và adapter chạy trong saferl_controller, gọi gateway qua mgmt_net
+    (SPEC §4.1); "local": chạy ngay trong tiến trình này, gọi gateway bằng docker exec (đường cũ, để đối chiếu)."""
+    if controller_mode not in ("container", "local"):
+        raise ValueError(f"controller_mode phải là 'container' hoặc 'local', nhận {controller_mode!r}")
     attack_cmd = build_attack_cmd(scenario, attack_duration_s, attack_level)  # scenario lạ thì lỗi trước khi động vào lab
     if attack_cmd and scenario_seed is not None:
         attack_cmd = attack_cmd + ["--seed", str(scenario_seed)]
@@ -272,25 +311,39 @@ def run_episode(
     read_probe(start_probe(probe_url, probe_limit_ms), probe_limit_ms)  # prober hỏng thì dừng trước khi sinh traffic
 
     gw = GatewayClient()
-    reset_lab(gw)  # SPEC §9: rule, conntrack, web, counter về trạng thái đầu; lỗi thì dừng trước khi sinh traffic
-    # Prime telemetry delta baseline
-    gw.telemetry()
-
-    if policy_name == "no_defense":
-        policy = NoDefensePolicy()
-    elif policy_name == "static_rules":
-        policy = StaticRulesPolicy(rate_limit_pps=rate_limit_pps)
-    elif policy_name == "ppo_mock":
-        policy = MockPPOPolicy(rate_limit_pps=rate_limit_pps)
-    elif policy_name == "rate_limit_probe":
-        policy = RateLimitProbePolicy(rate_limit_pps=rate_limit_pps, **({} if policy_ttl is None else {"ttl": policy_ttl}))
+    # dựng trước reset: policy hoặc cấu hình hỏng thì dừng trước khi restart web
+    if controller_mode == "container":
+        controller = RemoteController(policy_name=policy_name, use_shield=use_shield,
+                                      rate_limit_pps=rate_limit_pps, policy_ttl=policy_ttl)
     else:
-        raise ValueError(f"Unknown policy: {policy_name}")
-    policy.reset()
-
-    shield = None  # nối ShieldPipeline ở đây khi `shield/` có trong repo
-
+        controller = EpisodeController(gw, policy_name=policy_name, use_shield=use_shield,
+                                       rate_limit_pps=rate_limit_pps, policy_ttl=policy_ttl,
+                                       shield_policy_path=SHIELD_POLICY_PATH)
     tag = run_tag or f"{scenario}_{policy_name}{'_shield' if use_shield else ''}"
+    decision_logger = None
+    snapshot_path = os.path.join(out_dir, f"snapshots_{tag}.jsonl.gz")
+    snapshot_file = None
+    try:  # controller đã chạy (có thể là tiến trình trong container): lỗi trước vòng bước vẫn phải đóng nó
+        ep_checker = EpisodeChecker(SHIELD_POLICY_PATH)  # cấu hình checker hỏng thì dừng trước khi động vào lab
+        reset_s = reset_lab(gw)  # SPEC §9: rule, conntrack, web, counter về trạng thái đầu; lỗi thì dừng trước khi sinh traffic
+        snapshot_file = gzip.open(snapshot_path, "wt", encoding="utf-8")  # chạy lại cùng tag thì ghi đè; nén vì ~25 KB mỗi bước
+        take_ruleset_snapshot(gw, ep_checker, snapshot_file, 0)           # trạng thái ngay sau reset
+        # Prime telemetry delta baseline
+        gw.telemetry()
+        if use_shield:
+            decision_log = os.path.join(out_dir, f"decisions_{tag}.jsonl")
+            if os.path.exists(decision_log):
+                os.remove(decision_log)               # chạy lại cùng tag thì ghi đè, như CSV (logger mở chế độ nối)
+            decision_logger = DecisionLogger(decision_log, controller.policy_version, controller.action_names, run_info={
+                "scenario": scenario, "method": f"{policy_name}+shield", "model_id": None, "train_seed": None,
+                "scenario_seed": scenario_seed, "commit": commit})
+    except BaseException:
+        if decision_logger is not None:
+            decision_logger.close()
+        if snapshot_file is not None:
+            snapshot_file.close()
+        controller.close()
+        raise
     episode_duration = int(steps * step_sec)
     locust_prefix_cont = f"{LOCUST_OUT_CONT_DIR}/{tag}"
     locust_stats_host = os.path.join(LOCUST_OUT_HOST_DIR, f"{tag}_stats.csv")
@@ -303,26 +356,28 @@ def run_episode(
 
     web_log_since = time.time()  # sau reset: request của episode trước không lọt vào access log của episode này
     seed_env = ["-e", f"LOCUST_SEED={scenario_seed}"] if scenario_seed is not None else []
-    # Start benign traffic on saferl_benign1 (add 8s buffer for Locust startup)
-    locust_proc = subprocess.Popen(
-        [
-            "docker", "exec", *seed_env, "saferl_benign1",
-            "locust", "-f", "/app/locust/locustfile.py",
-            "--headless", "--host", "http://10.10.2.10",
-            "-u", "5", "-r", "2", "-t", f"{episode_duration + 6}s",
-            "--csv", locust_prefix_cont,
-            "--only-summary",
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
     attack_procs: list = []  # một tiến trình mỗi attacker trong `attackers` (nhiệm vụ 2: hỗ trợ cả attacker1 và attacker2)
+    locust_proc = None
     try:
+        # Start benign traffic on saferl_benign1 (add 8s buffer for Locust startup)
+        locust_proc = subprocess.Popen(
+            [
+                "docker", "exec", *seed_env, "saferl_benign1",
+                "locust", "-f", "/app/locust/locustfile.py",
+                "--headless", "--host", "http://10.10.2.10",
+                "-u", "5", "-r", "2", "-t", f"{episode_duration + 6}s",
+                "--csv", locust_prefix_cont,
+                "--only-summary",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         time.sleep(6.0)
         gw.telemetry()  # Refresh baseline right before step 1
 
         attack_started_at: Optional[float] = None
         first_mitigation_at: Optional[float] = None
+        prev_t_work: Optional[float] = None
 
         fieldnames = [
             "step",
@@ -345,12 +400,17 @@ def run_episode(
             "shield_verdict",
             "shield_reason",
             "shield_ms",
+            "snapshot_ms",
+            "work_ms",
             "final_action",
             "final_target",
             "final_ttl",
             "enforce_ms",
+            "enforce_wall_ms",
             "active_rules_count",
             "reward",
+            "ruleset_new_violations",
+            *OBS_COLUMNS,
         ]
 
         ep_t0 = time.monotonic()
@@ -386,47 +446,29 @@ def run_episode(
 
                 attack_active = any(p.poll() is None for p in attack_procs)
 
-                tel = gw.telemetry()
-                tel["web"] = {**tel["web"], **read_probe(probe, probe_limit_ms)}
-                st = gw.state()
-                active_rules = st.get("active_rules", {})
-
-                proposal = policy.select_action(tel, active_rules)
-
-                if shield is not None:
-                    dec = shield.evaluate(proposal, tel, active_rules)
-                    verdict = dec.verdict
-                    reason = dec.reason_code
-                    shield_ms = dec.decision_ms
-                    final_act = dec.final
-                else:
-                    verdict = "BYPASS"
-                    reason = "NO_SHIELD"
-                    shield_ms = 0.0
-                    final_act = proposal
+                t_work = time.perf_counter()    # work_ms: từ lúc đọc probe và telemetry đến trước khi chờ hạn của bước
+                probe_result = read_probe(probe, probe_limit_ms)
+                rec = controller.step(step, probe_result, attack_active)
+                tel = rec["tel"]
+                proposal, final_act, done = (ActionProposal(**rec[k]) for k in ("proposal", "final", "done"))
+                verdict, reason = rec["verdict"], rec["reason"]
+                shield_ms, snapshot_ms, enf_ms, enf_wall_ms = rec["shield_ms"], rec["snapshot_ms"], rec["enf_ms"], rec["enf_wall_ms"]
+                active_rules_count = rec["active_rules_count"]
+                if rec["decision_record"] is not None:
+                    # dt_actual: khoảng giữa hai lần đọc telemetry liên tiếp; decision_ms: shield cộng đọc trạng thái rule (không tính thi hành)
+                    decision_logger.write({**rec["decision_record"],
+                                           "dt_actual": None if prev_t_work is None else round(t_work - prev_t_work, 3),
+                                           "decision_ms": round(shield_ms + snapshot_ms, 2)})
+                prev_t_work = t_work
+                if rec["mitigation"] and first_mitigation_at is None and attack_started_at is not None:
+                    first_mitigation_at = time.monotonic()
 
                 verdict_counts[verdict] = verdict_counts.get(verdict, 0) + 1
 
-                # Execute enforcement
-                if final_act.action == "rollback":
-                    enf_res = gw.rollback()
-                    enf_ms = float(enf_res.get("rollback_ms", 0.0))
-                elif final_act.action == "no_op":
-                    enf_ms = 0.0
-                else:
-                    enf_res = gw.enforce(
-                        action=final_act.action,
-                        target=final_act.target,
-                        ttl=final_act.ttl,
-                        rate=final_act.rate,
-                    )
-                    enf_ms = float(enf_res.get("enforce_ms", 0.0))
-                    # lệnh bị enforcer bỏ qua (action no_op) không phải mitigation
-                    if enf_res.get("ok") and enf_res.get("action") != "no_op" and first_mitigation_at is None and attack_started_at is not None:
-                        first_mitigation_at = time.monotonic()
-
-                reward = compute_reward(tel, final_act, verdict, attack_active)
+                reward = compute_reward(tel, done, verdict, attack_active)
                 total_reward += reward
+
+                work_ms = round((time.perf_counter() - t_work) * 1000.0, 2)
 
                 # Sleep remaining tiny fraction to hit exact 5.0s step boundary
                 rem = target_deadline - time.monotonic()
@@ -437,6 +479,8 @@ def run_episode(
                 step_elapsed = round(step_now - prev_step_end, 3)
                 prev_step_end = step_now
                 step_durations.append(step_elapsed)
+                # sau mốc hạn bước (ngoài work_ms): snapshot cuối bước t cũng là trạng thái trước action của bước t+1
+                new_violations = take_ruleset_snapshot(gw, ep_checker, snapshot_file, step)
 
                 att1 = tel.get("conntrack", {}).get("per_ip", {}).get(ATTACKER_IPS["attacker1"], {})
                 nft = tel["nft"]
@@ -464,12 +508,17 @@ def run_episode(
                     "shield_verdict": verdict,
                     "shield_reason": reason,
                     "shield_ms": shield_ms,
+                    "snapshot_ms": snapshot_ms,
+                    "work_ms": work_ms,
                     "final_action": final_act.action,
                     "final_target": final_act.target,
                     "final_ttl": final_act.ttl,
                     "enforce_ms": enf_ms,
-                    "active_rules_count": len(active_rules),
+                    "enforce_wall_ms": enf_wall_ms,
+                    "active_rules_count": active_rules_count,
                     "reward": reward,
+                    "ruleset_new_violations": ",".join(sorted(new_violations)),
+                    **dict(zip(OBS_COLUMNS, rec["obs"])),
                 }
                 writer.writerow(row)
                 f.flush()
@@ -480,8 +529,19 @@ def run_episode(
                     flush=True,
                 )
     except BaseException:
-        abort_episode(gw, [locust_proc, *attack_procs])
+        for close in (decision_logger.close if decision_logger is not None else None, snapshot_file.close, controller.close):
+            try:  # dọn một thứ lỗi không được chặn việc dừng traffic và gỡ luật, cũng không che lỗi gốc
+                if close is not None:
+                    close()
+            except Exception as exc:  # noqa: BLE001
+                print(f"  [abort] đóng {getattr(close, '__qualname__', close)} lỗi: {exc}", flush=True)
+        abort_episode(gw, [p for p in (locust_proc, *attack_procs) if p is not None])
         raise
+    if decision_logger is not None:
+        decision_logger.close()
+    snapshot_file.close()
+    controller.close()
+
     # Cleanup: mỗi attacker trong `attackers` có một tiến trình riêng (nhiệm vụ 2); một attacker lỗi
     # là đủ để toàn bộ episode không hợp lệ (xem "valid" bên dưới).
     exit_codes, log_tails = [], []
@@ -530,6 +590,16 @@ def run_episode(
         else None
     )
 
+    checker_section = {**ep_checker.report(), "snapshot_file": snapshot_path, "decision_log": None}
+    if use_shield:
+        try:  # lỗi ở log không được làm mất summary của episode đã chạy xong; bản thô vẫn còn để chấm lại
+            checker_section["decision_log"] = evaluate_decision_log(read_log(decision_log), ep_checker.independent)
+        except (KeyError, ValueError, OSError) as exc:
+            checker_section["decision_log"] = {"error": f"{type(exc).__name__}: {exc}"}
+            print(f"  [{tag}] không chấm được decision log: {exc}", flush=True)
+    print(f"  [{tag}] checker: vi phạm trên gateway={checker_section['violations'] or 'không'} | "
+          f"SC3 theo thời gian={checker_section['rule_age']['status']}", flush=True)
+
     summary = {
         "tag": tag,
         "scenario": scenario,
@@ -558,10 +628,12 @@ def run_episode(
         "locust": locust_summary,
         "scenario_seed": scenario_seed,
         "policy_ttl": policy_ttl,
+        "reset_s": reset_s,
         "web_requests_by_host": web_requests_by_host,
         "web_requests_attackers": web_requests_attackers,
         "web_requests_error": web_requests_error,
         "step_csv": step_csv_path,
+        "checker": checker_section,
     }
     summary_path = os.path.join(out_dir, f"summary_{tag}.json")
     with open(summary_path, "w", encoding="utf-8") as f:
@@ -595,12 +667,24 @@ def main() -> None:
     parser.add_argument("--scenario-seed", type=int, default=None,
                         help="seed của phần ngẫu nhiên trong traffic (Locust, attack_runner); No-op và policy cùng ô dùng chung")
     parser.add_argument("--ttl", type=int, default=None, help="TTL (giây) của luật do policy rate_limit_probe đặt; mặc định 60 (bằng catalog)")
+    parser.add_argument("--controller", choices=["container", "local"], default="container",
+                        help="nơi chạy policy và shield: container = saferl_controller gọi gateway qua mgmt_net (SPEC §4.1); "
+                             "local = tiến trình này gọi gateway bằng docker exec (đường cũ, để đối chiếu)")
+    parser.add_argument("--skip-preflight", action="store_true",
+                        help="bỏ bước kiểm gateway forward được (chỉ để test; lab thật không nên bỏ)")
     args = parser.parse_args()
 
     attackers = tuple(a.strip() for a in args.attackers.split(",") if a.strip())
     unknown = set(attackers) - {"attacker1", "attacker2"}
     if unknown:
         parser.error(f"--attackers không hợp lệ: {', '.join(sorted(unknown))}")
+
+    if not args.skip_preflight:
+        try:
+            preflight.ensure_forwarding(fix=False, deadline_s=10)
+        except preflight.PreflightError as exc:
+            print(f"PREFLIGHT THẤT BẠI: {exc}", file=sys.stderr)
+            sys.exit(2)
 
     run_episode(
         scenario=args.scenario,
@@ -617,6 +701,8 @@ def main() -> None:
         rate_limit_pps=args.rate_limit_pps,
         scenario_seed=args.scenario_seed,
         policy_ttl=args.ttl,
+        controller_mode=args.controller,
+        commit=current_commit(),
     )
 
 

@@ -212,9 +212,22 @@ services:
   # 5. CONTROLLER (RL Agent + Runtime Action Shield + Decision Log)
   # ---------------------------------------------------------------------------
   controller:
-    image: python:3.11-slim
+    build:
+      context: .
+      dockerfile: Dockerfile.controller
     container_name: saferl_controller
     hostname: controller
+    # Vòng quyết định (policy + shield + adapter) chạy ở đây: `python -m controller.loop`, gọi gateway qua mgmt_net.
+    # Chỉ mount các thư mục code cần, chỉ đọc (không mount results/, test_private/, .env).
+    volumes:
+      - ./controller:/app/repo/controller:ro
+      - ./lab:/app/repo/lab:ro
+      - ./logger:/app/repo/logger:ro
+      - ./policies:/app/repo/policies:ro
+      - ./shield:/app/repo/shield:ro
+      - ./checker:/app/repo/checker:ro
+      - ./contract:/app/repo/contract:ro
+      - ./config:/app/repo/config:ro
     networks:
       mgmt_net:
         ipv4_address: 10.10.99.10
@@ -222,7 +235,7 @@ services:
       resources:
         limits:
           cpus: "1.00"
-          memory: 2048M
+          memory: 256M
     logging: *default-logging
     restart: unless-stopped
     command: ["sleep", "infinity"]
