@@ -69,7 +69,8 @@ Hai backend dùng chung contract observation/action `[PROPOSAL]`:
 - Health probe `[DRAFT]`: đi từ `client_net` qua gateway tới 10.10.2.10, từ host riêng 10.10.1.30 (`saferl_prober`, không gắn slot nào). `lab/runner.py` và `scripts/baseline.py` probe từ container này (đối chiếu `docker-compose.yml` 2026-12-25).
   - *Đổi: không probe qua 10.10.99.3 hay từ controller, vì đường đó không qua gateway nên availability không phản ánh việc shield chặn.*
   - IP riêng để action /32 lên slot không tự làm probe lỗi; action /24 thì ảnh hưởng probe, đó là thiệt hại cần đo.
-- Lab chạy trên **một VM Linux chạy Docker** `[DRAFT]`, mạng cô lập bằng Docker network (paper §1.5.1). Lab nhiều VM trong VPC nằm ngoài paper; muốn dùng phải báo giảng viên.
+- Lab chạy trên **một máy chạy Docker Desktop (WSL2, VM Linux do Docker Desktop quản lý)** `[DRAFT]` với `docker-compose.yml` gốc (mạng `internal`; `bridge-nf-call-iptables=0` do `scripts/lab_up.py` đặt), mạng cô lập bằng Docker network (paper §1.5.1). Lab nhiều VM trong VPC nằm ngoài paper; muốn dùng phải báo giảng viên.
+  - *Đổi: trước đây ghi "một VM Linux chạy Docker"; chốt 2026-12-27 là môi trường "A mới" (#16 trong `docs/progress.md`). Số đo nền ở Kali VM và "A cũ" nằm ở `docs/do-nen.md`, ghi rõ môi trường.*
 
 **Lý do:** train cần hàng trăm nghìn bước mà mỗi bước ở lab phải chờ Δt nên train ở sim; lab có nftables thật nên dùng để kiểm chứng.
 
@@ -420,7 +421,7 @@ Ablation ở lab ngoài kế hoạch vì thêm khoảng 42 episode (2 cấu hìn
 - SC3 chỉ giới hạn một đợt liên tục cùng loại: chặn, chờ hết (hoặc unblock) rồi chặn lại, hay luân phiên block và rate_limit, vẫn hạn chế được một địa chỉ phần lớn thời gian mà không vi phạm `[DRAFT]`.
 - Còn khoảng cách sim và Docker lab; hiệu chỉnh chỉ giảm và đo, không loại bỏ.
 - Lab nhỏ, không suy ra cho mạng production.
-- `[PROPOSAL]` Lab một VM chia sẻ CPU nên có nhiễu; chỉ n=3 nên không kết luận ý nghĩa thống kê.
+- `[PROPOSAL]` Lab chạy trên một máy (Docker Desktop) chia sẻ CPU giữa gateway, web, host sinh tải và controller nên có nhiễu; chỉ n=3 nên không kết luận ý nghĩa thống kê. *Đổi: trước đây ghi "một VM".*
 - `[PROPOSAL]` Model có thể không đề xuất action vi phạm; khi đó RQ1 không đo được tỉ lệ của PPO (§10).
 - `[PROPOSAL]` Gateway API trong lab chưa có xác thực; chỉ chạy trong mạng cô lập.
 - `[PROPOSAL]` Flood hoặc scan trên hạ tầng cloud có thể vi phạm quy định nhà cung cấp; kiểm tra trước khi dùng.
@@ -433,7 +434,7 @@ Không tự tạo số liệu hoặc kết quả. Phần chưa chạy ghi "chưa
 
 | Mục tiêu | Thiết kế trả lời | Đóng được | Điều kiện hoặc phần chưa đóng |
 |---|---|---|---|
-| RQ1 | §6, §7, §9.1, §12 | ở lab, nếu triển khai đúng | checker (`checker/`) mới chạy trên ruleset mẫu, chưa nối vào runner, chưa chấm episode nào (`docs/checker.md`); cần model có đề xuất vi phạm (không thì chỉ ghi "chưa quan sát", thử shield bằng mock aggressive, không tính là PPO); SC4 chỉ xảy ra khi có rule unmanaged (§9.1); sim không có kiểm chứng độc lập |
+| RQ1 | §6, §7, §9.1, §12 | ở lab, nếu triển khai đúng | checker (`checker/`) đã nối vào runner (snapshot nft sau reset và sau mỗi bước, `docs/checker.md` mục 6; chạy thử một lần ở `results/g6_check`, pilot, không phải số RQ), chưa chấm episode nào của thí nghiệm chính; *Đổi: trước đây ghi "chưa nối vào runner".* cần model có đề xuất vi phạm (không thì chỉ ghi "chưa quan sát", thử shield bằng mock aggressive, không tính là PPO); SC4 chỉ xảy ra khi có rule unmanaged (§9.1); sim không có kiểm chứng độc lập |
 | RQ2 | §11, §12, §12.1 | một phần | mitigation chỉ có cho HTTP flood và port scan (SYN flood chuyển sang RQ3, #37); phụ thuộc gate; chỉ tương quan DENY/SUBSTITUTE, nhân quả sơ bộ ở sim; so với static phải nói rõ static chỉ dùng ID 0-12 |
 | RQ3 | §11 (benign-only), §12 | ở lab | n=3 chỉ để mô tả; lab nhiễu; chỉ trong các kịch bản đã định |
 | G1 | §6, §7, §7.2, §9 | ở mức đặc tả và thực thi trong lab | chỉ kiểm thuộc tính action và rule đang có; không dự đoán hậu quả; không formal guarantee |

@@ -4,7 +4,7 @@ Báo cáo đối chiếu code của bốn nhánh `minanh`, `minh`, `mạnh`, `th
 
 **Mốc rà soát (2026-12-23):** `main` `c7e2777`, `minanh` `ad0a44c`, `minh` `9e7a381`, `mạnh` `9088b38`. Cập nhật lần hai: `git fetch` không thêm commit nào cho `minanh` và `minh`, nên các kết quả "chạy thử" cũ còn giá trị; thêm O13–O16, Y9, Y10 và sửa các điểm lệch SPEC 3.2. Rà `mạnh` bằng `/code-review` rồi tự đọc lại `shield.py`, `README.md`, `REPORT.md`, `comparison.md`, `variants_pilot_set.csv` và metadata model bằng `git show`; không chạy code của nhánh (không chạy được, O17). Nhánh nào có commit mới thì các điểm dưới đây cần kiểm lại.
 
-**Mốc cập nhật lần ba (2026-12-27):** `minanh` `8b0d212` (đã nằm trong lịch sử `thảo` qua merge `c60a666`; `shield/`, `checker/`, `logger/` không đổi so với `ad204c7` đã rà ngày 2026-12-25, chỉ thêm `policies/`, fixture và test), `minh` `9e7a381` (không đổi), `mạnh` `7f06b39` (rà bằng `/code-review` mức high, đọc bằng `git show`, không chạy code; số liệu của `mạnh` là số của nhánh, chưa tái lập), `thảo` `a9c6c62` cộng thay đổi chưa commit trong working tree (đối chiếu bằng cách đọc code và test; những chỗ ghi "chạy thử" lấy từ `docs/progress.md`). Kết quả thô nằm ở `.claude/review-minanh.md`, `.claude/review-manh.md` (và `.claude/review-manh-81459db.md` cho bản rà trước).
+**Mốc cập nhật lần ba (2026-12-27):** `thảo` đã merge `origin/mạnh` đến `81459db` (`775906e`: `contract/observation.py`, `sim/env.py` bản scaffold, `sim/legacy_pilot/`, `tests/test_observation.py`, `docs/sim.md`, `results/pilot_sim/`); phần sau đó của `mạnh` (`442357f` và ba commit upload: sim hiệu chỉnh, `contract/actions.py`, `scripts/`, `models/model1/`) chưa vào `thảo`. Các mốc: `minanh` `8b0d212` (đã nằm trong lịch sử `thảo` qua merge `c60a666`; `shield/`, `checker/`, `logger/` không đổi so với `ad204c7` đã rà ngày 2026-12-25, chỉ thêm `policies/`, fixture và test), `minh` `9e7a381` (không đổi), `mạnh` `7f06b39` (rà bằng `/code-review` mức high, đọc bằng `git show`, không chạy code; số liệu của `mạnh` là số của nhánh, chưa tái lập), `thảo` `a9c6c62` cộng thay đổi chưa commit trong working tree (đối chiếu bằng cách đọc code và test; những chỗ ghi "chạy thử" lấy từ `docs/progress.md`). Kết quả thô nằm ở `.claude/review-minanh.md`, `.claude/review-manh.md` (và `.claude/review-manh-81459db.md` cho bản rà trước).
 
 *Đổi:* báo cáo là ảnh chụp tại mốc rà soát; tiến độ xử lý code ở `docs/progress.md`. Chỗ SPEC đổi sau đó được chú thích *Đổi:* ngay tại mục. Mã R/O/Y/G giữ nguyên qua các lần cập nhật (nhiều file tham chiếu); mã mới đánh tiếp số.
 
@@ -37,7 +37,7 @@ Báo cáo đối chiếu code của bốn nhánh `minanh`, `minh`, `mạnh`, `th
 
 ## 1.1 Trạng thái trên `thảo` (2026-12-27)
 
-Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**, **Còn mở**, **Chưa kiểm** (chưa đọc lại ở mốc này), **Thuộc `mạnh`** (code chỉ có ở `origin/mạnh`, chưa ráp). Bằng chứng là đọc code và test trên `thảo`; trừ khi ghi "đã chạy", không có điểm nào được chạy lại trên nft hoặc lab thật cho mục này. Đường dẫn dạng `mạnh:...` là file chỉ có trên `origin/mạnh`.
+Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**, **Còn mở**, **Chưa kiểm** (chưa đọc lại ở mốc này), **Thuộc `mạnh`** (nằm ở bản mới của `origin/mạnh`, `7f06b39`, chưa vào `thảo`; `thảo` mới merge `origin/mạnh` đến `81459db`, commit `775906e`). Bằng chứng là đọc code và test trên `thảo`; trừ khi ghi "đã chạy", không có điểm nào được chạy lại trên nft hoặc lab thật cho mục này. Đường dẫn dạng `mạnh:...` là file chỉ có trên `origin/mạnh`.
 
 | Mã | Nhánh | Trạng thái | Bằng chứng |
 |---|---|---|---|
@@ -45,8 +45,8 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | R2 | `minanh` | Đã sửa | `shield/config.py:100` (`protected_hosts` rỗng raise `PolicyError`), `tests/test_sc1_protected.py` |
 | R3 | `minanh` | Đã sửa | `config/topology.json` là nguồn IP; `shield/config.py:62` từ chối policy còn `addresses` |
 | R4 | `minh` | Đã sửa | controller/shield.py đã xóa; `lab/runner.py` dùng `ShieldPipeline` qua `lab/enforcement_adapter.py`; progress ghi đã chạy `--shield` trên lab thật (pilot) |
-| R5 | `mạnh` | Thuộc `mạnh` | `mạnh:sim/legacy_pilot/shield_manh.py` (đã dời khỏi root, vẫn không theo §7); chưa ráp; hướng xử lý là dùng `shield/` của `minanh` (progress #34, đề xuất) |
-| R6 | `mạnh` | Thuộc `mạnh` | sim mới của `mạnh` dùng catalog 22 (`mạnh:contract/actions.py`); model 17 action còn ở `mạnh:sim/legacy_pilot/`; model1 train theo sim lệch SPEC (O23) |
+| R5 | `mạnh` | Còn mở | `sim/legacy_pilot/shield_manh.py` đã vào `thảo` qua merge `775906e` (đã dời khỏi root, vẫn không theo §7, không dùng); chưa có wrapper sim gọi `ShieldPipeline`; hướng xử lý là dùng `shield/` của `minanh` (progress #34, đề xuất) |
+| R6 | `mạnh` | Thuộc `mạnh` | sim mới của `mạnh` dùng catalog 22 (`mạnh:contract/actions.py`); model 17 action còn ở `sim/legacy_pilot/` (có cả trên `thảo`); model1 train theo sim lệch SPEC (O23) |
 | O1 | `minh` | Một phần | `lab/proposal_map.py` (đổi hai chiều lệnh và ID, lệnh lạ thì DENY RC-901); chưa có contract/actions.py trên `thảo` (có ở `mạnh:contract/actions.py`, xem O26) |
 | O2 | `minh` | Đã sửa | `contract/observation.py` (18 chiều), `contract/telemetry_adapter.py`, `tests/test_telemetry_adapter.py` |
 | O3 | `minh` | Đã sửa | `gateway/telemetry.py:337-343` (chỉ cập nhật tốc độ khi đọc counter thành công; dt tính từ lần đọc thành công); chỉ đọc |
@@ -58,10 +58,10 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | O9 | `minh` | Đã sửa | `lab/reset.py` (diệt traffic sót, rollback, `conntrack -F`, restart web, xóa counter; bước nào lỗi thì raise) |
 | O10 | `minh` | Một phần | `.gitignore` có mục test_private/, `.github/CODEOWNERS`; chưa có script SHA-256 và git tag |
 | O11 | `minanh` | Một phần | `checker/metrics.py:43` đếm `unknown_execution` (báo trong kết quả); `scripts/analyze_rq1.py` chưa thoát khác 0 khi có dòng thiếu `executed_id` |
-| O12 | `minh` | Một phần | `gateway/server.py:22` vẫn bind `0.0.0.0` không xác thực; `lab/gateway_client.py` không còn ném `HTTPError`, trả JSON và caller kiểm `ok` |
+| O12 | `minh` | Một phần | `gateway/server.py` vẫn bind `0.0.0.0` và không xác thực, nhưng từ 2026-12-27 chỉ nhận nguồn trong `GATEWAY_API_ALLOW` (mặc định loopback, controller 10.10.99.10 và 10.10.99.254, nguồn khác kể cả web server nhận 403; chưa xác thực); `lab/gateway_client.py` không còn ném `HTTPError`, trả JSON và caller kiểm `ok` |
 | O13 | `minanh` | Đã sửa | `config/policy.yaml:41` (ID 21 `isolate_web`), `substitute_map` về block /32 cùng slot |
 | O14 | `minanh` | Đã sửa | `checker/episode_check.py`, `lab/nft_snapshot.py`, `checker/nft_reader.py`; chưa chấm episode nào của thí nghiệm chính |
-| O15 | `minh` | Một phần | `gateway/enforcer.py`, `tests/test_enforcer.py` (17 test); còn thiếu `isolate_web`, slot (`/24` và `/32` tách khóa), registry bền |
+| O15 | `minh` | Một phần | `gateway/enforcer.py`, `tests/test_enforcer.py` (31 test); `isolate_web` đã có (2026-12-27); còn thiếu slot (`/24` và `/32` tách khóa), registry bền |
 | O16 | `minh` | Đã sửa | `lab/runner.py` probe từ `saferl_prober` (10.10.1.30) qua gateway; `gateway/telemetry.py` vẫn có probe riêng trong gateway |
 | O17 | `mạnh` | Thuộc `mạnh` | nay có `mạnh:sim/env.py`, `mạnh:scripts/train_ppo.py`, `mạnh:models/model1/`; thiếu requirements-train.txt; số chưa tái lập (Y19) |
 | O18 | `mạnh` | Thuộc `mạnh` | chưa đọc lại held-out cũ ở `7f06b39`; model1 đánh giá trên seed 20000-20049 (`mạnh:models/model1/eval_seed20000.json`) |
@@ -77,8 +77,8 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | Y9 | `minh` | Đã sửa | `policies/mock_aggressive.py`, `policies/stress_sc4.py` (từ `minanh`) |
 | Y10 | `minh` | Đã sửa | `web_app/app.py` ghi IP nguồn, `tests/test_web_app.py`; đã thấy dòng thật trong `docker logs saferl_web` (progress) |
 | Y11 | `mạnh` | Thuộc `mạnh` | chưa đọc lại ở `7f06b39`; sim mới mặc định `reward_fn=None` dùng `contract/reward.py` của `mạnh` |
-| Y12 | `mạnh` | Thuộc `mạnh` | `ShieldEnv` nằm ở `mạnh:sim/legacy_pilot/shield_manh.py`, không import được |
-| Y13 | `mạnh` | Thuộc `mạnh` | shield.py root đã dời vào `mạnh:sim/legacy_pilot/`; `docs/structure.md` ghi không merge |
+| Y12 | `mạnh` | Còn mở | `ShieldEnv` nằm ở `sim/legacy_pilot/shield_manh.py` (có trên `thảo`), không import được |
+| Y13 | `mạnh` | Còn mở | shield.py root đã dời vào `sim/legacy_pilot/` và đã vào `thảo` (`775906e`), trong khi `docs/structure.md` ghi không merge hai thứ này |
 | O20 | `minanh` | Đã sửa | `shield/shield.py:177` (`is_repeat`, có `repeat_checkable`; không kiểm được thì DENY RC-402), sửa ở `a9c6c62` |
 | O21 | `minanh` | Một phần | `checker/episode_check.py` chấm từ snapshot nft; đường đọc log (`checker/metrics.py`) vẫn dựa nhãn do enforcement ghi |
 | O22 | `minanh` | Đã sửa | `shield/pipeline.py` bắt lỗi `snapshot_label` và dùng `RuleLabel(registry_ok=False)` |
@@ -112,7 +112,7 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | Hạ tầng | `minh` | `docker-compose.yml`, `Dockerfile.*`, `nginx.conf` | chỉ đọc |
 | Kết quả pilot | `minh` | `outputs/pilot_day1/`, `locust/` | có sẵn từ lần chạy trước, không chạy lại |
 | Sim, shield riêng, PPO pilot | `mạnh` | `shield.py`, `ppo_pilot_v4/`, `REPORT.md` | chỉ đọc; mã sim chưa đẩy lên (O17) *Đổi (`7f06b39`): đã có `sim/env.py` (catalog 22), `contract/`, `scripts/train_ppo.py`, `scripts/eval_sim.py`, `models/model1/`; `shield.py` và `ppo_pilot_v4/` nằm ở `sim/legacy_pilot/`; vẫn chưa tái lập* |
-| Ráp lab, shield, checker, policies | `thảo` | `lab/`, `gateway/`, `contract/`, `controller/`, `policies/`, `checker/`, `shield/` | chỉ đọc code và test; số test ở mục 1.1; `--shield` đã chạy trên lab thật (pilot, theo `docs/progress.md`), chưa chạy lại ở mốc này |
+| Ráp lab, shield, checker, policies, sim scaffold | `thảo` | `lab/`, `gateway/`, `contract/`, `controller/`, `policies/`, `checker/`, `shield/`, `sim/` (bản `81459db`) | chỉ đọc code và test; số test ở mục 1.1; `--shield` đã chạy trên lab thật (pilot, theo `docs/progress.md`), chưa chạy lại ở mốc này |
 
 **Chưa có ở nhánh nào (lần rà đầu):**
 - Sim (Gymnasium env): `mạnh` có báo cáo và model nhưng chưa đẩy mã nguồn sim.
@@ -490,7 +490,7 @@ print(S(Policy.from_dict(d)).decide(16).decision)   # R2: ra ALLOW, đúng ra DE
 • Spec yêu cầu: `docs/structure.md` (`shield/` từ `minanh`; README viết lại sau merge; `models/` cho model đóng băng kèm manifest và SHA-256).
 • Code đang làm (chỉ đọc): `shield.py` ở root trùng tên package `shield/` của `minanh` và `controller/shield.py` của `minh` (`import shield` ra bên nào tùy `sys.path`). README thêm bản thứ ba xung đột (đã có xung đột `minanh`/`minh`, xem Y3). `ppo_pilot_v4/data` là cloudpickle nhúng code tuần tự hóa, không có SHA-256, manifest hay tag; chỉ nạp trọng số từ nguồn tin cậy.
 • Cách sửa: không merge các file này vào root. `ShieldEnv` vào `sim/`, README thành `docs/sim.md`, model vào `models/` kèm manifest.
-• *Đổi (`7f06b39`):* `mạnh` đã dời `shield.py` và `ppo_pilot_v4/` vào `sim/legacy_pilot/` (`shield_manh.py` vẫn `import saferl_sim_env`, không import được) và thêm `models/model1/` có `SHA256SUMS`; `docs/structure.md` vẫn ghi không merge hai thứ trong `legacy_pilot/`.
+• *Đổi (`7f06b39`):* `mạnh` đã dời `shield.py` và `ppo_pilot_v4/` vào `sim/legacy_pilot/` (đã vào `thảo` ở `775906e`) (`shield_manh.py` vẫn `import saferl_sim_env`, không import được) và thêm `models/model1/` có `SHA256SUMS`; `docs/structure.md` vẫn ghi không merge hai thứ trong `legacy_pilot/`.
 
 🟡 **Y14. Dung sai SC3 mặc định 0, SPEC §9.1 ghi 1,5s**
 • Ở đâu: `minanh` `checker/independent_checker.py:144`, `checker/rule_age.py:44`, `scripts/analyze_rq1.py:43`; `.claude/review-minanh.md` #4
@@ -607,6 +607,7 @@ Thứ tự: nền → `minanh` (không đụng hạ tầng) → `minh` → nối
 - Gateway không cần sửa import (`server.py:17-19` import ngang hàng). Chỉ thêm `./config:/app/config:ro` vào volumes.
 - Từ bước 4 trở đi cần Docker host Linux.
 - *Đổi (2026-12-27): trạng thái các bước.* Bước 1-2 xong (`minanh` đã merge vào `thảo`, `c60a666`); bước 3 xong (R1–R3, O13, O20, O22, Y14–Y16); bước 4-6 xong theo nhật ký 2026-12-24 và cây thư mục hiện tại (`lab/`, `policies/`, controller/shield.py đã xóa), dù bảng hạng mục của `docs/progress.md` còn ghi "Chưa làm" cho hạng mục 5 và 6; bước 7 làm một phần (adapter, `ShieldPipeline` và `DecisionLogger` trong `lab/runner.py`, `checker/episode_check.py`; còn `contract/actions.py`, `contract/reward.py`, `isolate_web`); bước 8 một phần (mục 1.1); bước 9 chưa làm (O10). Chi tiết ở `docs/progress.md`.
+- *Đổi (2026-12-27):* `thảo` đã merge `origin/mạnh` đến `81459db` (`775906e`) nên có `sim/env.py` scaffold và `sim/legacy_pilot/`; `7f06b39` chưa vào.
 - Nhánh `mạnh` (sim, PPO pilot) chưa nằm trong bảng trên. Làm sau bước 3 vì cần catalog 22 ID: (a) xin tác giả đẩy mã sim, scripts, logs, model `.zip` (O17); (b) chuyển mã sim vào `sim/`, `ShieldEnv` gọi `ShieldPipeline`, không merge `shield.py` root (R5, Y13); (c) sim và PPO theo catalog 22 ID, train lại 3 `train_seed` (R6); (d) không dùng bộ held-out cũ cho chẩn đoán (O18); (e) log sim qua `DecisionLogger` (O19); (f) nhóm chốt `w_act`, `w_red` (Y11).
 
 ---
