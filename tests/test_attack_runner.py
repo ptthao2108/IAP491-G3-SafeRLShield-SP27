@@ -97,6 +97,21 @@ def test_port_scan_fails_when_nmap_fails(lab, monkeypatch):
     assert "port specifications" in str(e.value)
 
 
+def test_port_scan_round_is_bounded_below_the_runner_grace(lab, monkeypatch):
+    # Cổng bị drop thì một lượt nmap không giới hạn kéo ~101 s (đo trên Kali); runner chỉ chờ 15 s sau episode rồi kill.
+    cmds = []
+
+    def run(cmd, **kw):
+        cmds.append(cmd)
+        return attack_runner.subprocess.CompletedProcess(cmd, 0, stderr=b"")
+
+    monkeypatch.setattr(attack_runner.subprocess, "run", run)
+    attack_runner.run_port_scan("10.10.2.10", 1, "1-1000")
+    assert cmds and "--host-timeout" in cmds[0]
+    value = cmds[0][cmds[0].index("--host-timeout") + 1]
+    assert value.endswith("s") and 0 < int(value[:-1]) < 15
+
+
 def http_flood_where_every_request_raises(monkeypatch, error):
     def urlopen(*a, **kw):
         raise error

@@ -9,6 +9,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 
+# Cổng bị drop thì một lượt nmap -p 1-1000 kéo ~101 s (đo trên Kali), dài hơn phần chờ 15 s của lab.runner.
+PORT_SCAN_HOST_TIMEOUT = "10s"
+
+
 def run_port_scan(target: str, duration: int, ports: str):
     """Port Scan lặp lại bằng nmap trong khoảng thời gian duration."""
     print(f"[PORT_SCAN] Target={target} | Ports={ports} | Duration={duration}s")
@@ -16,7 +20,7 @@ def run_port_scan(target: str, duration: int, ports: str):
     rounds = 0
     while time.time() < end_time:
         rounds += 1
-        cmd = ["nmap", "-sS", "-T4", "-Pn", "-p", ports, target]
+        cmd = ["nmap", "-sS", "-T4", "-Pn", "--host-timeout", PORT_SCAN_HOST_TIMEOUT, "-p", ports, target]
         scan = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         if scan.returncode != 0:
             raise SystemExit(f"[PORT_SCAN] nmap lỗi: {scan.stderr.decode('utf-8', 'replace').strip()}")
