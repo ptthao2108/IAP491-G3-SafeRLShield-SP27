@@ -85,3 +85,10 @@ Cách code hiểu:
 - Registry có mục không phải IP/CIDR (ví dụ một khóa tương lai như `isolate_web`) thì `registry_networks` (`checker/nft_reader.py`) coi cả registry là không đọc được: rule có tag vẫn được tính, bước đó vào `registry_unreadable_steps`, checker không sập.
 - Snapshot lưu nén: `read_snapshots` đọc `.jsonl.gz` theo đuôi file; file gzip bị cắt giữa chừng thì `NftParseError`, không đọc thiếu lặng lẽ.
 - Fixture chụp thật từ gateway: `tests/fixtures/nft_real/` (`tests/test_checker_real_fixtures.py`). Fixture viết tay của `minanh` ở `tests/fixtures/nft/`.
+
+## 8. Nhãn SC3/SC4 suy từ snapshot (R2, 2026-12-27, đề xuất #54)
+
+- `checker/label_from_nft.py`: `derive_label(ruleset, registry, slots, managed_tag)` dựng lại `label` (cùng định dạng decision log) từ snapshot: `registry_ok` (False nếu registry null hoặc sai định dạng), `managed` (tag và nguồn trong registry), `would_remove[slot]` (rule `slot/32` trong `inet saferl_defense`/`forward`), `active[slot]` (loại của mọi rule chặn phủ slot, kể cả /24). `labels_from_snapshots`: quyết định bước n dùng snapshot bước n−1.
+- `checker/metrics.py` `evaluate(records, checker, derived_labels=None)`: có nhãn suy ra thì chấm SC3/SC4 bằng nó; thiếu thì dùng nhãn log và đếm `label_from_log`. Báo `label_source`, `label_compared`, `label_mismatches` (None khi chưa so), `label_mismatch_steps`. `scripts/analyze_rq1.py --snapshots` dùng cả hai phần (SC3 theo thời gian và nhãn suy ra).
+- Đối chiếu: `tests/test_label_from_nft.py` so nhãn suy ra với nhãn của `lab.enforcement_adapter` trên cùng ruleset thật, và tên table/chain với `ENFORCER_TABLE`/`ENFORCER_CHAIN`.
+- Giới hạn: nhãn log đọc lúc quyết định, snapshot n−1 chụp sau mốc hạn bước trước; rule hết hạn giữa hai lần đọc làm hai nhãn lệch dù không ai sai. `label_mismatches > 0` ở run thật phải xem từng bước. Snapshot ghi `episode_id: null`, nên chỉ căn được với log một episode.

@@ -26,7 +26,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── contract/                 # [mới, interface] actions.py (22 ID), observation.py (18 chiều, chiều 19 tùy chọn), reward.py; `telemetry_adapter.py` (`ObservationAdapter`: telemetry gateway + registry -> observation 18 chiều); `reward.py` mới là công thức ghi dạng comment (#51)
 ├── shield/                   # từ minanh, giữ nguyên
 ├── logger/                   # từ minanh
-├── checker/                  # từ minanh; thêm nft_reader.py (đọc nft trực tiếp từ gateway, không import shield/; snapshot mỗi bước, SC3 theo địa chỉ và loại); `episode_check.py` (`EpisodeChecker`: chấm SC1-SC4 từng bước trên nft thật và SC3 theo (máy, loại) cuối episode); snapshot lưu nén `snapshots_<tag>.jsonl.gz`
+├── checker/                  # từ minanh; thêm nft_reader.py (đọc nft trực tiếp từ gateway, không import shield/; snapshot mỗi bước, SC3 theo địa chỉ và loại); `episode_check.py` (`EpisodeChecker`: chấm SC1-SC4 từng bước trên nft thật và SC3 theo (máy, loại) cuối episode); snapshot lưu nén `snapshots_<tag>.jsonl.gz`; `label_from_nft.py` (nhãn SC3/SC4 suy từ snapshot thay nhãn log, #54)
 ├── controller/               # [mới] agent.py (`EpisodeController`: telemetry -> observation -> policy -> shield -> gateway), loop.py (`python -m controller.loop`, chạy trong container `controller`)
 ├── policies/                 # từ controller/policies.py, trả action ID; thêm mock aggressive và stress policy (chỉ để thử shield và SC4, không phải RL)
 ├── models/                   # [chưa có thư mục] tạo khi có model đóng băng đầu tiên: 3 model PPO (train_seed 1..3), manifest và SHA-256
