@@ -16,7 +16,8 @@ import threading
 import time
 import urllib.request
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from typing import Any, Dict, List, Optional, Tuple
 
 WEB_DATA_HEALTH_URL = "http://10.10.2.10/health"
@@ -27,7 +28,6 @@ TRACKED_CLIENT_IPS = ("10.10.1.11", "10.10.1.12", "10.10.1.21", "10.10.1.22")
 # Mốc 4s của SPEC §12. Các nguồn đọc chồng nhau nên một lượt tối đa khoảng 4,5s, gọn trong Δt=5s.
 READ_TIMEOUT_S = 4.0
 # Health probe được chạy một mình trước, để việc đọc conntrack/metrics không làm tăng latency đo được.
-HEALTH_HEAD_START_S = 0.5
 
 COUNTER_NAMES = ("total_cnt", "syn_cnt", "http_cnt")
 PER_IP_KINDS = ("tot", "syn", "http", "scan")
@@ -143,6 +143,13 @@ class TelemetryCollector:
         self._metrics: Dict[str, Any] = {"total_requests": 0, "rps_10s": 0.0, "login_failed": 0}
         self._prev_web_total_reqs: Optional[int] = None
         self._requests_delta = 0
+        # Health probe và /metrics của web đọc ở nền (web quá tải thì mỗi cái mất 0,6-0,85s): bước chỉ lấy kết quả lần
+        # đọc đã xong trước đó, nên dữ liệu web trễ tối đa một bước (báo ở `metrics_age_s`, `health_age_s`).
+        self._web_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="web-read")
+        self._web_future: Optional[Future] = None
+        self._metrics_ok = False
+        self._health: Dict[str, Any] = {"health_ok": 0, "health_latency_ms": 0.0}   # chưa có lần probe nào xong: không báo web sống
+        self._web_read_at: Optional[float] = None        # lúc bắt đầu lần đọc đã tạo ra giá trị đang hiển thị
         ensure_nft_telemetry_setup()
 
     @staticmethod
@@ -323,17 +330,47 @@ class TelemetryCollector:
                     self._post_deltas[ip][kind] = dp_post
         self._counters = counters
 
+    def wait_pending_web_reads(self, timeout: Optional[float] = None) -> None:
+        """Chờ lần đọc web (health rồi /metrics) đang chạy nền xong; kết quả được lấy ở lần collect() sau."""
+        fut = self._web_future
+        if fut is not None:
+            try:
+                fut.result(timeout)
+            except FutureTimeout:
+                pass
+
+    def _web_job(self) -> Tuple[float, Dict[str, Any], Optional[Dict[str, Any]]]:
+        """Nối tiếp health rồi /metrics để lần đọc này không làm nhiễu độ trễ của lần probe."""
+        launched_at = time.time()
+        health = self._probe_web_health()
+        return launched_at, health, self._read_web_metrics()
+
+    def _take_finished_web_reads(self) -> None:
+        """Lấy kết quả lần đọc web đã xong (gọi khi đang giữ self._lock). /metrics lỗi thì giữ giá trị trước."""
+        fut = self._web_future
+        if fut is None or not fut.done():
+            return
+        self._web_future = None
+        launched_at, health, metrics = fut.result()
+        self._health = health
+        self._web_read_at = launched_at
+        self._metrics_ok = metrics is not None
+        if metrics is not None:
+            if self._prev_web_total_reqs is not None:
+                self._requests_delta = max(0, metrics["total_requests"] - self._prev_web_total_reqs)
+            self._prev_web_total_reqs = metrics["total_requests"]
+            self._metrics = metrics
+
     def collect(self) -> Dict[str, Any]:
         """Collect one complete telemetry snapshot with rates and deltas."""
         t_start = time.perf_counter()
         counters = self._read_nft_counters()
         now = time.time()  # mốc của counter, không tính thời gian chờ các nguồn đọc sau
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            health_job = pool.submit(self._probe_web_health)
-            wait([health_job], timeout=HEALTH_HEAD_START_S)
-            ct_job = pool.submit(self._read_conntrack)
-            metrics_job = pool.submit(self._read_web_metrics)
-        ct_read, health, metrics = ct_job.result(), health_job.result(), metrics_job.result()
+        with self._lock:
+            self._take_finished_web_reads()
+            if self._web_future is None:                # còn lần đọc chưa xong thì không chồng thêm
+                self._web_future = self._web_pool.submit(self._web_job)
+        ct_read = self._read_conntrack()
 
         with self._lock:
             dt = (now - self._prev_ts) if self._prev_ts is not None else 0.0
@@ -362,12 +399,6 @@ class TelemetryCollector:
             if ct_read is not None:
                 self._prev_conntrack_total = ct["total"]
 
-            if metrics is not None:
-                if self._prev_web_total_reqs is not None:
-                    self._requests_delta = max(0, metrics["total_requests"] - self._prev_web_total_reqs)
-                self._prev_web_total_reqs = metrics["total_requests"]
-                self._metrics = metrics
-
             nft = {
                 "ok": counters is not None,
                 "counters": {
@@ -381,10 +412,13 @@ class TelemetryCollector:
                 "per_ip": copy.deepcopy(self._post_rates),
                 "deltas": copy.deepcopy(self._post_deltas),
             }
+            age_s = None if self._web_read_at is None else round(now - self._web_read_at, 2)
             web = {
-                **health,
+                **self._health,
                 **self._metrics,
-                "metrics_ok": int(metrics is not None),
+                "metrics_ok": int(self._metrics_ok),
+                "metrics_age_s": age_s,
+                "health_age_s": age_s,
                 "requests_delta": self._requests_delta,
             }
 

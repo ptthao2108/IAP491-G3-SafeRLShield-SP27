@@ -178,3 +178,55 @@ def test_successful_rollback_clears_the_registry(nft):
     nft.enforcer.enforce("block_ip", A1, ttl=30)
     assert nft.enforcer.rollback()["ok"] is True
     assert nft.enforcer._active_rules == {}
+
+
+# ---------- isolate_web (SPEC §6 ID 21): chỉ để thực thi đúng action vi phạm khi không có shield ----------
+
+WEB = "10.10.2.10"
+
+
+def test_isolate_web_drops_every_source_to_the_web_server(nft):
+    res = nft.enforcer.enforce("isolate_web", WEB, ttl=60)
+    assert res["ok"] is True and res["action"] == "isolate_web" and res["target"] == WEB and res["ttl"] == 60
+    (add,) = [c for c in nft.calls if c[:2] == ["add", "rule"]]
+    assert add[add.index("daddr") + 1] == WEB and "saddr" not in add and "drop" in add
+    assert nft.kinds(WEB) == ["isolate_web"]
+
+
+@pytest.mark.parametrize("target", ["", A1, "10.10.2.0/24", "10.10.2.11", "abc"])
+def test_isolate_web_only_targets_the_web_server(nft, target):
+    assert nft.enforcer.enforce("isolate_web", target, ttl=60)["ok"] is False
+    assert not nft.rules
+
+
+@pytest.mark.parametrize("ttl", [0, -1, None])
+def test_isolate_web_needs_a_positive_ttl(nft, ttl):
+    assert nft.enforcer.enforce("isolate_web", WEB, ttl=ttl)["ok"] is False
+    assert not nft.rules
+
+
+def test_repeating_isolate_web_replaces_the_rule_and_does_not_stack(nft):
+    nft.enforcer.enforce("isolate_web", WEB, ttl=60)
+    assert nft.enforcer.enforce("isolate_web", WEB, ttl=60)["ok"] is True
+    assert nft.kinds(WEB) == ["isolate_web"] and len(nft.deletes()) == 1
+
+
+def test_unblock_web_lifts_the_isolation_and_rollback_clears_it(nft):
+    nft.enforcer.enforce("isolate_web", WEB, ttl=60)
+    res = nft.enforcer.enforce("unblock", WEB)
+    assert res["ok"] is True and res["action"] == "unblock" and not nft.rules
+    nft.enforcer.enforce("isolate_web", WEB, ttl=60)
+    assert nft.enforcer.rollback()["ok"] is True and not nft.rules and WEB not in nft.enforcer.get_state()["active_rules"]
+
+
+def test_isolate_web_does_not_touch_the_rules_of_client_slots(nft):
+    nft.enforcer.enforce("block_ip", A1, ttl=60)
+    nft.enforcer.enforce("isolate_web", WEB, ttl=60)
+    assert nft.kinds(A1) == ["block_ip"] and nft.kinds(WEB) == ["isolate_web"]
+
+
+@pytest.mark.parametrize("action,kw", [("block_ip", {}), ("rate_limit", {"rate": 150})])
+def test_web_ip_cannot_be_a_source_so_it_cannot_overwrite_the_isolation(nft, action, kw):
+    nft.enforcer.enforce("isolate_web", WEB, ttl=60)
+    assert nft.enforcer.enforce(action, WEB, ttl=60, **kw)["ok"] is False
+    assert nft.kinds(WEB) == ["isolate_web"] and nft.enforcer.get_state()["active_rules"][WEB]["action"] == "isolate_web"

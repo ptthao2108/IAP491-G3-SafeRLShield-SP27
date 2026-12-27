@@ -116,11 +116,10 @@ def test_response_matching_no_catalog_action_is_unknown(policy):
     assert enf.apply(8) is None
 
 
-def test_isolate_web_is_not_supported_yet(policy):
+def test_isolate_web_is_sent_to_the_gateway_and_reported_executed(policy):
     enf, gw = adapter(policy)
-    with pytest.raises(UnsupportedAction):
-        enf.apply(21)
-    assert gw.calls == []
+    assert enf.apply(21) == 21
+    assert gw.calls == [{"action": "isolate_web", "target": "10.10.2.10", "ttl": 60}]
 
 
 @pytest.mark.parametrize("bad", [22, -1, None, "8"])
@@ -247,12 +246,17 @@ def test_checker_agrees_label_is_gateway_derived(policy, tmp_path):
     assert checker.repeat_state(8, rec["label"]) == "REPEAT"
 
 
-def test_failed_apply_does_not_report_the_previous_enforce_time(policy):
+def test_failed_apply_does_not_report_the_previous_enforce_time(policy, monkeypatch):
     enf, _ = adapter(policy)
     enf.apply(7)
     enf.last_apply_ms = 40.0                          # lệnh trước đo được 40ms
+
+    def unsupported(spec):
+        raise UnsupportedAction("op chưa hỗ trợ")
+    monkeypatch.setattr(enf, "_request", unsupported)
     with pytest.raises(UnsupportedAction):
-        enf.apply(21)                                 # ném trước khi gọi gateway
+        enf.apply(8)                                  # ném trước khi gọi gateway
+    monkeypatch.undo()
     assert enf.last_apply_ms == 0.0
     enf.last_apply_ms = 40.0
     with pytest.raises(ValueError):

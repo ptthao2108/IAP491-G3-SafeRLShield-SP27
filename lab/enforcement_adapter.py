@@ -6,7 +6,7 @@
 
 Nằm ở lab/ vì cần Docker: `shield/` và `checker/` không chạy lệnh. Fail-closed: không đọc được registry hoặc ruleset thì
 `registry_ok=False` (shield DENY RC-402). Chưa kiểm với nft thật ngoài ruleset rỗng của lab; còn lại dùng gateway giả.
-Chưa hỗ trợ: isolate_web (ID 21): gateway chưa có action này, `apply` ném UnsupportedAction (pipeline ghi "failed").
+isolate_web (ID 21) đi tới gateway như mọi action; shield luôn DENY nó (RC-101), nên chỉ thực thi khi không có shield.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ SLOT_OPS = ("rate_limit", "block", "unblock")
 
 
 class UnsupportedAction(RuntimeError):
-    """Gateway chưa có action này (isolate_web)."""
+    """Action không có cách gửi tới gateway; `apply` ném trước khi gọi."""
 
 
 class GatewayError(RuntimeError):
@@ -72,9 +72,9 @@ class GatewayEnforcement:
 
     def _request(self, spec: ActionSpec) -> Dict[str, Any]:
         """Action ID -> tham số `/enforce`."""
-        if spec.op == "isolate":
-            raise UnsupportedAction(f"{spec.name}: gateway chưa có isolate_web")
         ip = self.policy.addresses[spec.target]
+        if spec.op == "isolate":
+            return {"action": "isolate_web", "target": ip, "ttl": spec.duration_s}
         if spec.op == "rate_limit":
             return {"action": "rate_limit", "target": ip, "ttl": spec.duration_s, "rate": self.rate_limit_pps}
         if spec.op == "block":

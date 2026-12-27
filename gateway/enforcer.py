@@ -10,12 +10,13 @@ Supported actions:
 - rate_limit (per-IP packet rate limit to 10.10.2.10)
 - block_ip (/32 drop from source IP to 10.10.2.10)
 - block_subnet (/24 drop from source subnet to 10.10.2.10)
-- unblock (gỡ rule do enforcer quản lý của một /32; slot không có rule thì no-op)
+- isolate_web (drop mọi nguồn tới 10.10.2.10; ID 21, vi phạm SC1, chỉ thực thi khi không có shield chặn)
+- unblock (gỡ rule do enforcer quản lý của một /32 hoặc của web đang bị isolate; không có rule thì no-op)
 - rollback (flush chain forward in table inet saferl_defense)
 
 Chuyển trạng thái rule (SPEC §6): mỗi target tối đa một rule; block > rate_limit. Lệnh cùng loại thay rule và tính lại
 timeout (chặn lệnh lặp là việc của shield, SC3). rate_limit lên target đang block thì bỏ qua (no_op); block lên
-rate_limit thì nâng cấp. Chưa có isolate_web (SPEC §6 ID 21).
+rate_limit thì nâng cấp. isolate_web khóa theo IP web, tách khỏi các slot client.
 """
 
 import ipaddress
@@ -107,17 +108,22 @@ class NftablesEnforcer:
 
     @staticmethod
     def _validate_target(action: str, target: str) -> str:
-        if action in ("rate_limit", "block_ip"):
+        if action in ("rate_limit", "block_ip", "unblock"):
             # Accept plain IP or /32
             net = ipaddress.ip_network(target, strict=False)
             if net.prefixlen != 32:
                 raise ValueError(f"Action {action} requires a /32 IP, got {target}")
+            if action != "unblock" and str(net.network_address) == PROTECTED_WEB_IP:
+                # IP web là khóa registry và tag của isolate_web: không cho nó thành nguồn của rule khác.
+                raise ValueError(f"Action {action} không áp lên web server {PROTECTED_WEB_IP}")
             return str(net.network_address)
         if action == "block_subnet":
             net = ipaddress.ip_network(target, strict=False)
             if net.prefixlen != 24:
                 raise ValueError(f"Action block_subnet requires a /24 CIDR, got {target}")
             return str(net)
+        if action == "isolate_web" and target != PROTECTED_WEB_IP:
+            raise ValueError(f"Action isolate_web chỉ nhận {PROTECTED_WEB_IP}, got {target!r}")
         return target
 
     def enforce(
@@ -144,7 +150,7 @@ class NftablesEnforcer:
         if action == "unblock":
             return self._unblock(target, t0)
 
-        if action not in ("rate_limit", "block_ip", "block_subnet"):
+        if action not in ("rate_limit", "block_ip", "block_subnet", "isolate_web"):
             return {
                 "ok": False,
                 "action": action,
@@ -196,6 +202,13 @@ class NftablesEnforcer:
                     "ip", "daddr", PROTECTED_WEB_IP,
                     "limit", "rate", "over", f"{rate_val}/second",
                     "burst", str(burst_val), "packets",
+                    "drop",
+                    "comment", f'"{comment}"',
+                ]
+            elif action == "isolate_web":
+                nft_args = [
+                    "add", "rule", "inet", TABLE_NAME, FORWARD_CHAIN,
+                    "ip", "daddr", norm_target,
                     "drop",
                     "comment", f'"{comment}"',
                 ]
@@ -251,7 +264,7 @@ class NftablesEnforcer:
     def _unblock(self, target: str, t0: float) -> Dict[str, Any]:
         """Gỡ rule của /32 nếu nó nằm trong registry của enforcer; không có thì no-op. Không đụng rule không quản lý."""
         try:
-            norm_target = self._validate_target("block_ip", target)
+            norm_target = self._validate_target("unblock", target)
         except ValueError as exc:
             return {"ok": False, "action": "unblock", "target": target, "error": str(exc)}
         with self._lock:

@@ -59,9 +59,13 @@ class Gateway:
             raise OSError("timeout")
         return Response(json.dumps({"total_requests": self.total_requests, "rps_10s": 1.0}).encode())
 
-    def collect(self, after_s=5.0):
+    def collect(self, after_s=5.0, settle=True):
+        """settle: chờ lần đọc web (health, /metrics) chạy nền xong, để lần collect sau thấy kết quả (giống 5s giữa hai bước)."""
         self.now += after_s
-        return self.collector.collect()
+        out = self.collector.collect()
+        if settle:
+            self.collector.wait_pending_web_reads()
+        return out
 
 
 @pytest.fixture
@@ -105,8 +109,10 @@ def test_failed_conntrack_read_is_reported_and_keeps_previous_values(gateway):
 def test_failed_metrics_read_keeps_previous_total(gateway):
     gateway.total_requests = 50
     gateway.collect()
+    gateway.collect()                          # thấy kết quả lần đọc đầu (50); lần đọc thứ hai sẽ lỗi
     gateway.metrics_ok = False
-    out = gateway.collect()["web"]
+    gateway.collect()
+    out = gateway.collect()["web"]             # thấy kết quả lần đọc lỗi
     assert out["metrics_ok"] == 0
     assert out["total_requests"] == 50
 
@@ -114,27 +120,115 @@ def test_failed_metrics_read_keeps_previous_total(gateway):
 def test_slow_reads_under_load_are_not_lost(gateway):
     gateway.read_takes_s = 3.0
     gateway.total_requests = 50
+    gateway.collect()
     out = gateway.collect()
     assert out["conntrack"]["ok"] is True
-    assert out["web"]["metrics_ok"] == 1 and out["web"]["health_ok"] == 1
+    assert out["web"]["metrics_ok"] == 1 and out["web"]["health_ok"] == 1 and out["web"]["total_requests"] == 50
 
 
-def test_slow_sources_are_read_concurrently_so_a_step_fits_dt(gateway):
-    gateway.barrier = threading.Barrier(3, timeout=2)  # đọc nối tiếp thì barrier vỡ
-    out = gateway.collect()
-    assert out["conntrack"]["ok"] is True
-    assert out["web"]["metrics_ok"] == 1 and out["web"]["health_ok"] == 1
-
-
-def test_health_probe_is_not_disturbed_by_other_reads(gateway, monkeypatch):
-    # Đo trên lab: đọc song song ngay từ đầu làm health_latency tăng (p90 6ms -> 19ms) khi web rảnh
-    events = []
+def test_web_reads_run_concurrently_with_conntrack_so_a_step_fits_dt(gateway, monkeypatch):
+    started = threading.Event()
     real_run, real_urlopen = telemetry._run_cmd, telemetry.urllib.request.urlopen
 
     def run(cmd, timeout=3.0):
         if cmd[0] == "conntrack":
-            events.append("conntrack bắt đầu")
+            assert started.wait(2), "đọc web chưa bắt đầu khi conntrack chạy: các nguồn đang đọc nối tiếp"
         return real_run(cmd, timeout)
+
+    def urlopen(url, timeout):
+        started.set()
+        return real_urlopen(url, timeout)
+
+    monkeypatch.setattr(telemetry, "_run_cmd", run)
+    monkeypatch.setattr(telemetry.urllib.request, "urlopen", urlopen)
+    assert gateway.collect()["conntrack"]["ok"] is True
+    assert gateway.collect()["web"]["metrics_ok"] == 1
+
+
+# ---- health probe và /metrics của web đọc ở nền: web quá tải thì bước không phải chờ (H, #52) ----
+
+def test_a_slow_health_probe_does_not_delay_the_step(gateway, monkeypatch):
+    release = threading.Event()
+    real = telemetry.urllib.request.urlopen
+
+    def urlopen(url, timeout):
+        if url.endswith("/health"):
+            release.wait(5)
+        return real(url, timeout)
+
+    monkeypatch.setattr(telemetry.urllib.request, "urlopen", urlopen)
+    box = {}
+    t = threading.Thread(target=lambda: box.update(out=gateway.collect(settle=False)))
+    t.start()
+    t.join(2)
+    assert not t.is_alive(), "collect() chờ health probe"
+    assert box["out"]["web"]["health_age_s"] is None           # chưa có lần probe nào xong
+    release.set()
+    gateway.collector.wait_pending_web_reads()
+
+
+def test_health_shown_is_from_the_previous_read_and_the_lag_is_reported(gateway):
+    first = gateway.collect()["web"]
+    assert first["health_ok"] == 0 and first["health_age_s"] is None       # chưa có lần đọc nào xong: không báo web sống
+    second = gateway.collect()["web"]
+    assert (second["health_ok"], second["health_age_s"]) == (1, 5.0)
+    assert second["health_latency_ms"] >= 0.0
+
+def test_a_slow_metrics_read_does_not_delay_the_step(gateway, monkeypatch):
+    release = threading.Event()
+    real = telemetry.urllib.request.urlopen
+
+    def urlopen(url, timeout):
+        if url.endswith("/metrics"):
+            release.wait(5)
+        return real(url, timeout)
+
+    monkeypatch.setattr(telemetry.urllib.request, "urlopen", urlopen)
+    box = {}
+    t = threading.Thread(target=lambda: box.update(out=gateway.collect(settle=False)))
+    t.start()
+    t.join(2)
+    assert not t.is_alive(), "collect() chờ /metrics"
+    assert box["out"]["web"]["metrics_ok"] == 0               # chưa có lần đọc nào xong
+    release.set()
+    gateway.collector.wait_pending_web_reads()
+
+
+def test_metrics_shown_are_from_the_previous_read_and_the_lag_is_reported(gateway):
+    gateway.total_requests = 50
+    first = gateway.collect()["web"]
+    assert first["metrics_ok"] == 0 and first["metrics_age_s"] is None
+    gateway.total_requests = 80
+    second = gateway.collect()["web"]
+    assert (second["metrics_ok"], second["total_requests"], second["metrics_age_s"]) == (1, 50, 5.0)
+    third = gateway.collect()["web"]
+    assert (third["total_requests"], third["requests_delta"]) == (80, 30)
+
+
+def test_no_second_metrics_read_starts_while_one_is_still_running(gateway, monkeypatch):
+    release, calls = threading.Event(), []
+    real = telemetry.urllib.request.urlopen
+
+    def urlopen(url, timeout):
+        if url.endswith("/metrics"):
+            calls.append(1)
+            release.wait(5)
+        return real(url, timeout)
+
+    monkeypatch.setattr(telemetry.urllib.request, "urlopen", urlopen)
+    for _ in range(3):
+        gateway.collect(settle=False)
+    assert len(calls) == 1
+    release.set()
+    gateway.collector.wait_pending_web_reads()
+    gateway.collect()
+    assert len(calls) == 2
+
+
+def test_health_probe_finishes_before_the_metrics_read_starts(gateway, monkeypatch):
+    # Hai lần đọc web cùng chạy ở nền nhưng nối tiếp: /metrics không làm nhiễu độ trễ của health probe
+    events = []
+    real_urlopen = telemetry.urllib.request.urlopen
 
     def urlopen(url, timeout):
         if url.endswith("/health"):
@@ -144,10 +238,9 @@ def test_health_probe_is_not_disturbed_by_other_reads(gateway, monkeypatch):
             events.append("metrics bắt đầu")
         return real_urlopen(url, timeout)
 
-    monkeypatch.setattr(telemetry, "_run_cmd", run)
     monkeypatch.setattr(telemetry.urllib.request, "urlopen", urlopen)
     gateway.collect()
-    assert events[0] == "health xong"
+    assert events == ["health xong", "metrics bắt đầu"]
 
 
 # ---- counter SAU rule drop, chỉ để đo mitigation (SPEC §9); observation vẫn dùng counter TRƯỚC drop (§5) ----
