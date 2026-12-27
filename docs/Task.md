@@ -6,9 +6,12 @@ Bản kế hoạch giữ nguyên phân công TV1–TV4 và các quy tắc triể
 
 Tất cả thời lượng chạy hiện tại đều là ước tính chưa đo thực tế.
 
-**Cách đọc các dòng "Trạng thái (2026-12-27)":** ghi thêm ngày 2026-12-27, không sửa kế hoạch gốc. Nguồn: đọc code và test trên nhánh `thảo` (`a9c6c62` cộng working tree), `git ls-tree` các nhánh `origin/*`, `docs/progress.md`. Nhãn: **Xong** (thấy code hoặc test), **Một phần**, **Chưa làm**, **Chưa đến hạn**. "Đã chạy" chỉ khi ghi rõ lệnh hoặc thư mục kết quả; còn lại là chỉ đọc. Số đo thời gian trong kế hoạch vẫn là ước tính.
+**Cách đọc checklist (cập nhật 2026-12-27):**
 
-**Cách đọc các dòng "Trạng thái (2026-12-27)":** ghi thêm ngày 2026-12-27, không sửa kế hoạch gốc. Nguồn: đọc code và test trên nhánh `thảo` (`a9c6c62` cộng working tree), `git ls-tree` các nhánh `origin/*`, `docs/progress.md`. Nhãn: **Xong** (thấy code hoặc test), **Một phần**, **Chưa làm**, **Chưa đến hạn**. "Đã chạy" chỉ khi ghi rõ lệnh hoặc thư mục kết quả; còn lại là chỉ đọc. Số đo thời gian trong kế hoạch vẫn là ước tính.
+* `- [x] ~~...~~` là **xong** (thấy code, test hoặc kết quả chạy); `- [ ]` là chưa xong hoặc mới một phần (phần đã có ghi ngay sau).
+* Mục cha chỉ tích khi mọi mục con xong, tính theo đúng điều kiện ghi trong kế hoạch gốc. Việc thêm không có trong kế hoạch gốc (sửa lỗi, đưa code vào `thảo`...) nằm riêng ở mục "Việc thêm còn mở", không tính vào tích của mục cha.
+* Nguồn: đọc code và test trên nhánh `thảo` (`2483eb1`, đã push), `git ls-tree` các nhánh `origin/*`, `docs/progress.md`. "Đã chạy" chỉ khi ghi rõ lệnh hoặc thư mục kết quả; còn lại là chỉ đọc.
+* Số đo thời gian trong kế hoạch vẫn là ước tính.
 
 ## **1\. Định nghĩa mức hoàn thành 75% và các mốc**
 
@@ -27,26 +30,31 @@ Tất cả thời lượng chạy hiện tại đều là ước tính chưa đo
 
 ### **Các mốc chính**
 
-| Mốc | Thời hạn | Điều kiện hoàn thành |
-| ----- | ----- | ----- |
-| Đo baseline | 25/12, 20:00 | `config/experiment.yaml` có đủ trường |
-| Model 1 | 27/12, 20:00 | Model được lưu, có log và checksum |
-| Freeze | 29/12, 20:00 | Tag `freeze-v1` (ít nhất 1 model) |
-| **75%** | **31/12, 18:00** | **60 episode hợp lệ, có bảng RQ** |
+- [x] ~~**Đo baseline** (25/12, 20:00): `config/experiment.yaml` có đủ trường (đủ trường, không còn `null`).~~
+- [x] ~~**Model 1** (27/12, 20:00): Model được lưu, có log và checksum (`origin/mạnh` có `models/model1/`: `model.zip`, `train.log`, `SHA256SUMS`; `train_seed` 0, 300.000 timesteps, không shield, theo `meta.json`). Chưa vào `thảo` và chưa dùng làm baseline PPO, xem "Việc thêm còn mở".~~
+- [ ] **Freeze** (29/12, 20:00): Tag `freeze-v1` (ít nhất 1 model). Chưa đến hạn.
+  - [ ] Chưa có tag nào (`git tag` rỗng).
+  - [ ] Chưa có script kiểm điều kiện freeze.
+  - [ ] Chưa thấy tài liệu tiêu chí loại episode (chỉ có một câu trong `docs/checker.md`).
+- [ ] **75%** (31/12, 18:00): **60 episode hợp lệ, có bảng RQ.** Chưa đến hạn; chưa có episode test hợp lệ nào.
 
-**Trạng thái các mốc (2026-12-27):**
+### **Việc thêm còn mở (không có trong kế hoạch gốc)**
 
-* **Đo baseline (25/12, 20:00): Một phần.** `config/experiment.yaml` đủ trường, không còn `null`; còn giá trị TẠM (`rate_limit_pps`, `rate_limit_ttl_s`, `attack_duration_s`, `mitigation_threshold`, `availability_threshold`, `latency_gate_threshold`) và giá trị kế thừa chưa kiểm (`web_cpus`, `measure.*`) (`docs/progress.md`). Chạy lại sweep 96 episode ở môi trường mới vẫn đang ở trạng thái nhắc, chưa chạy.
-* **Model 1 (27/12, 20:00): Một phần.** `origin/mạnh` có `models/model1/` (`model.zip`, `train.log`, `SHA256SUMS`; `train_seed` 0, 300.000 timesteps, không shield, theo `meta.json`), chưa ráp vào `thảo`. Sim của nhánh đó không gia hạn rule theo SPEC §6 và model suy biến (59% hành động là `unblock`, số của nhánh, chưa tái lập), nên chưa dùng làm baseline PPO (`docs/review.md` O23, O24).
-* **Freeze (29/12, 20:00): Chưa đến hạn.** Chưa có tag nào (`git tag` rỗng), chưa có script kiểm điều kiện freeze, chưa thấy tài liệu tiêu chí loại episode (chỉ có một câu trong `docs/checker.md`).
-* **75% (31/12, 18:00): Chưa đến hạn.** Chưa có episode test hợp lệ nào.
+- [ ] Chốt giá trị TẠM và kế thừa trong `config/experiment.yaml` (`rate_limit_pps`, `rate_limit_ttl_s`, `attack_duration_s`, `mitigation_threshold`, `availability_threshold`, `latency_gate_threshold`; kế thừa chưa kiểm: `web_cpus`, `measure.*`) và chạy lại sweep 96 episode ở môi trường mới (`docs/progress.md`; chưa chạy, dry-run 2026-12-27: 96 episode, ước 3,7 giờ). Ngưỡng `static_rules` hiện là giá trị kế thừa chưa kiểm (scan 12, SYN 12 và 6, HTTP 25 pps hoặc 8 kết nối): bản nháp đo 2026-12-27 cho thấy nó rate_limit benign1 ngay bước 1 khi chưa có tấn công (`results/q3_check/`).
+- [ ] Đưa `models/model1/` và sim `7f06b39` vào `thảo` (`thảo` mới merge `origin/mạnh` đến `81459db`, `775906e`).
+- [ ] Sửa lỗi sim và model 1 rồi train lại: sim không gia hạn rule theo SPEC §6, model suy biến (59% hành động là `unblock`, số của nhánh, chưa tái lập), lệch `latency_p95`, `terminated` thay vì `truncated` (`docs/review.md` O23, O24, O25, Y18).
+- [ ] Cập nhật kỳ vọng hai ca `tests/test_policies_mock.py::test_mock_aggressive_22_id_moi_vi_pham_deu_bi_can_thiep` (`khong_co_active`, `registry_loi`): shield DENY nhiều hơn kỳ vọng fail-open cũ của `minanh`. Không ảnh hưởng chạy lab; lệnh pytest bỏ hai ca này ở `docs/quickstart.md`.
+- [ ] Sửa hoặc bỏ `tests/test_checker_fixtures.py` (import `parse_ruleset`, API khác bản `thảo`): đổi tên sang `parse_rules` chưa đủ, thử 2026-12-27 vẫn fail 9 trong 16 test vì `Rule` dùng `src`/`dst` thay `sources`; việc của `minanh`.
+- [ ] Q4: cài rule unmanaged vào lab thật để có mẫu SC4 (đề xuất `docker exec` trong runner, chưa chốt) và token xác thực API gateway (đề xuất chưa làm; hiện chỉ lọc nguồn theo `GATEWAY_API_ALLOW`).
+- [ ] Dựng thử `docs/quickstart.md` từ một bản clone sạch (chưa làm; các lệnh `lab_up.py` và pytest đã chạy trên máy TV1).
+- [ ] Chạy 4 phương án với episode 200 bước (các lần chạy thử hiện chỉ 9-12 bước, mock PPO).
 
-**Trạng thái các mốc (2026-12-27):**
+### **Việc thêm đã xong (2026-12-27, đã push `origin/thảo` đến `2483eb1`)**
 
-* **Đo baseline (25/12, 20:00): Một phần.** `config/experiment.yaml` đủ trường, không còn `null`; còn giá trị TẠM (`rate_limit_pps`, `rate_limit_ttl_s`, `attack_duration_s`, `mitigation_threshold`, `availability_threshold`, `latency_gate_threshold`) và giá trị kế thừa chưa kiểm (`web_cpus`, `measure.*`) (`docs/progress.md`). Chạy lại sweep 96 episode ở môi trường mới vẫn đang ở trạng thái nhắc, chưa chạy.
-* **Model 1 (27/12, 20:00): Một phần.** `origin/mạnh` có `models/model1/` (`model.zip`, `train.log`, `SHA256SUMS`; `train_seed` 0, 300.000 timesteps, không shield, theo `meta.json`), chưa ráp vào `thảo`. Sim của nhánh đó không gia hạn rule theo SPEC §6 và model suy biến (59% hành động là `unblock`, số của nhánh, chưa tái lập), nên chưa dùng làm baseline PPO (`docs/review.md` O23, O24).
-* **Freeze (29/12, 20:00): Chưa đến hạn.** Chưa có tag nào (`git tag` rỗng), chưa có script kiểm điều kiện freeze, chưa thấy tài liệu tiêu chí loại episode (chỉ có một câu trong `docs/checker.md`).
-* **75% (31/12, 18:00): Chưa đến hạn.** Chưa có episode test hợp lệ nào.
+- [x] ~~Gateway (G5): action `isolate_web` (ID 21, chỉ nhận IP web; chỉ thực thi khi không có shield), `/enforce` trả 400 khi sai kiểu, API lọc nguồn bằng `GATEWAY_API_ALLOW`; thử lab thật (`nft -c`, 403 từ attacker1 và web_server, 200 từ controller). `tests/test_enforcer.py` 31 test, `tests/test_gateway_server.py`, `tests/test_gateway_enforcement.py`.~~
+- [x] ~~H (#52): health probe và `/metrics` của gateway đọc ở thread nền, dữ liệu web trễ tối đa một bước (`health_age_s`, `metrics_age_s`). `collect_ms` bước tấn công đầu 700 ms xuống 27-76 ms ở 4 lần chạy (`results/h_check/`, pilot một máy), thỉnh thoảng một bước vọt 84-110 ms chưa giải thích được.~~
+- [x] ~~Q3: thử cho `static_rules` xử lý attacker thứ hai; đo lab 2 attacker (`results/q3_check/`) cho thấy bản cũ vẫn xử lý cả hai, bản mới rate_limit nhầm prober; đã hoàn lại bản cũ.~~
+- [x] ~~`docs/quickstart.md`: dựng lab, chạy episode, chạy test; `README.md` trỏ về đó.~~
 
 ### **Cổng thời gian**
 
@@ -70,115 +78,121 @@ Từ thời điểm freeze 29/12, 20:00 đến 31/12, 18:00 còn 46 giờ.
 
 ### **Cụm 1 (24–25/12): Chuẩn bị nền tảng và đo baseline**
 
-* **TV1:** Merge nhánh `minh` vào `dev` theo `docs/merge-guide.md`; kiểm tra `nft`, `NET_ADMIN`, `ip_forward`; chạy đo baseline và xuất `config/experiment.yaml`.  
-  **Verify:** `python -m lab.runner --help` chạy thành công; mỗi giá trị trong file đều có log đo.  
-  **Deadline:** 25/12, 20:00.  
-  **Trạng thái (2026-12-27):** **Một phần.** Merge `minh` đã làm trên `thảo` (2026-12-24) và `dev` đã nhận `thảo` qua PR #2. `python -m lab.runner --help` chạy được (đã chạy). Đo baseline có log ở `results/baseline/`; giá trị TẠM và kế thừa chưa kiểm như ở mốc "Đo baseline" nên "mỗi giá trị đều có log đo" chưa đủ. Kiểm `nft`, `NET_ADMIN`, `ip_forward` ghi trong `docs/progress.md` là xong phần đo (Docker Desktop; lab chính thức theo SPEC §4 là một VM Linux, chưa kiểm).
-  **Trạng thái (2026-12-27):** **Một phần.** Merge `minh` đã làm trên `thảo` (2026-12-24) và `dev` đã nhận `thảo` qua PR #2. `python -m lab.runner --help` chạy được (đã chạy). Đo baseline có log ở `results/baseline/`; giá trị TẠM và kế thừa chưa kiểm như ở mốc "Đo baseline" nên "mỗi giá trị đều có log đo" chưa đủ. Kiểm `nft`, `NET_ADMIN`, `ip_forward` ghi trong `docs/progress.md` là xong phần đo (Docker Desktop; lab chính thức theo SPEC §4 là một VM Linux, chưa kiểm).
-* **TV2:** Hoàn thiện shield 3.2 (catalog 22, `SUB_MAP`, SC4, 9 reason code).  
-  **Verify:** Pytest pass cho SC1–SC4 và ID 13–21.  
-  **Trạng thái (2026-12-27):** **Xong** (chạy trên `MockEnforcement` và fixture, chưa kiểm với nft thật). Catalog 22 ID, `SUB_MAP` về block /32 cùng slot, SC4 ba trạng thái (`tests/test_sc4_managed.py`, `tests/test_sc1_protected.py`); `python -m pytest -q` trừ hai file lỗi thu thập: 869 passed, 2 failed (xem Cụm 2, TV2). SPEC hiện có 10 reason code (thêm RC-302, #27), kế hoạch ghi 9.
-  **Trạng thái (2026-12-27):** **Xong** (chạy trên `MockEnforcement` và fixture, chưa kiểm với nft thật). Catalog 22 ID, `SUB_MAP` về block /32 cùng slot, SC4 ba trạng thái (`tests/test_sc4_managed.py`, `tests/test_sc1_protected.py`); `python -m pytest -q` trừ hai file lỗi thu thập: 869 passed, 2 failed (xem Cụm 2, TV2). SPEC hiện có 10 reason code (thêm RC-302, #27), kế hoạch ghi 9.
-* **TV3:** Xây dựng `contract/observation.py` (18 chiều) và khung simulator Gymnasium.  
-  **Verify:** `build_obs` trả về `(18,)`; simulator chạy được `reset()` và `step()`.  
-  **Trạng thái (2026-12-27):** **Một phần.** `contract/observation.py` (18 chiều) có trên `thảo`, `tests/test_observation.py` và `tests/test_telemetry_adapter.py` 20 passed (đã chạy). Simulator chỉ có ở `origin/mạnh` (`sim/env.py`), chưa ráp: `sim/` trên `thảo` chỉ có `.gitkeep`. Chưa chạy `reset()` và `step()` của sim (thiếu `gymnasium`, `tests/test_sim_env.py` lỗi thu thập).
-  **Trạng thái (2026-12-27):** **Một phần.** `contract/observation.py` (18 chiều) có trên `thảo`, `tests/test_observation.py` và `tests/test_telemetry_adapter.py` 20 passed (đã chạy). Simulator chỉ có ở `origin/mạnh` (`sim/env.py`), chưa ráp: `sim/` trên `thảo` chỉ có `.gitkeep`. Chưa chạy `reset()` và `step()` của sim (thiếu `gymnasium`, `tests/test_sim_env.py` lỗi thu thập).
-* **TV4:** Xây dựng `scripts/baseline.py` (24/12), generator 7 kịch bản theo seed và định dạng file kết quả.  
-  **Verify:** Sinh được kịch bản theo seed; định dạng kết quả được ghi vào `docs/`.  
-  **Trạng thái (2026-12-27):** **Một phần.** `scripts/baseline.py` có và đã chạy trên lab (`results/baseline/`). Seed cho phần ngẫu nhiên của traffic có (`lab.runner --scenario-seed`). Chưa thấy generator 7 kịch bản theo seed (scenario-runner nhóm 2-5 chưa viết, `docs/progress.md`) và chưa thấy file mô tả định dạng kết quả riêng trong `docs/`.
-  **Trạng thái (2026-12-27):** **Một phần.** `scripts/baseline.py` có và đã chạy trên lab (`results/baseline/`). Seed cho phần ngẫu nhiên của traffic có (`lab.runner --scenario-seed`). Chưa thấy generator 7 kịch bản theo seed (scenario-runner nhóm 2-5 chưa viết, `docs/progress.md`) và chưa thấy file mô tả định dạng kết quả riêng trong `docs/`.
+- [ ] **TV1:** Merge nhánh `minh` vào `dev` theo `docs/merge-guide.md`; kiểm tra `nft`, `NET_ADMIN`, `ip_forward`; chạy đo baseline và xuất `config/experiment.yaml`. **Deadline:** 25/12, 20:00.
+  - [x] ~~Merge `minh` đã làm trên `thảo` (2026-12-24) và `dev` đã nhận `thảo` qua PR #2.~~
+  - [x] ~~Kiểm `nft`, `NET_ADMIN`, `ip_forward`: `docs/progress.md` ghi xong phần đo (Docker Desktop WSL2, môi trường chốt 2026-12-27 là "A mới", #16; chưa kiểm trên Linux host).~~
+  - [x] ~~Chạy đo baseline: log ở `results/baseline/`.~~
+  - [x] ~~**Verify:** `python -m lab.runner --help` chạy thành công (đã chạy).~~
+  - [ ] **Verify:** mỗi giá trị trong file đều có log đo. Giá trị TẠM và kế thừa chưa kiểm như ở mốc "Đo baseline".
+- [x] ~~**TV2:** Hoàn thiện shield 3.2 (catalog 22, `SUB_MAP`, SC4, 9 reason code).~~
+  - [x] ~~Catalog 22 ID, `SUB_MAP` về block /32 cùng slot, SC4 ba trạng thái.~~
+  - [x] ~~**Verify:** Pytest pass cho SC1–SC4 và ID 13–21 (`tests/test_sc4_managed.py`, `tests/test_sc1_protected.py`); `python -m pytest -q` bỏ `tests/test_checker_fixtures.py` (venv có gymnasium): 933 passed, 2 failed (xem Cụm 2, TV2), chạy ngày 2026-12-27. Chạy trên `MockEnforcement` và fixture, chưa kiểm với nft thật.~~
+  - Ghi chú: SPEC hiện có 10 reason code (thêm RC-302, #27), kế hoạch ghi 9.
+- [x] ~~**TV3:** Xây dựng `contract/observation.py` (18 chiều) và khung simulator Gymnasium.~~
+  - [x] ~~`contract/observation.py` (18 chiều) có trên `thảo`.~~
+  - [x] ~~**Verify:** `build_obs` trả về `(18,)`: `tests/test_observation.py` và `tests/test_telemetry_adapter.py` 20 passed (đã chạy).~~
+  - [x] ~~Khung simulator: `thảo` có bản scaffold từ `origin/mạnh` `81459db` (`sim/env.py`, `Discrete(22)`, merge `775906e`).~~
+  - [x] ~~**Verify:** simulator chạy được `reset()` và `step()`: đã chạy trong venv tạm có `gymnasium` 1.4.0 (obs `(18,)`, `tests/test_sim_env.py` 5 passed cùng `tests/test_observation.py`). Python hệ thống của máy chưa có `gymnasium` và `requirements.txt` cũng chưa ghi nó, nên `python -m pytest -q` vẫn lỗi thu thập ở file này.~~
+- [ ] **TV4:** Xây dựng `scripts/baseline.py` (24/12), generator 7 kịch bản theo seed và định dạng file kết quả.
+  - [x] ~~`scripts/baseline.py` có và đã chạy trên lab (`results/baseline/`).~~
+  - [ ] Generator 7 kịch bản theo seed: chưa thấy (scenario-runner nhóm 2-5 chưa viết, `docs/progress.md`). Đã có seed cho phần ngẫu nhiên của traffic (`lab.runner --scenario-seed`).
+  - [ ] Định dạng file kết quả: chưa thấy file mô tả riêng trong `docs/`.
+  - [ ] **Verify:** Sinh được kịch bản theo seed; định dạng kết quả được ghi vào `docs/`.
 
 **Báo cáo và deliverables cuối cụm:**
 
-* `experiment.yaml`.  
-* Shield vượt qua kiểm thử.  
-* Khung simulator.  
-* Định dạng log kết quả.
+- [x] ~~`experiment.yaml` (đủ trường; giá trị TẠM xem "Việc thêm còn mở").~~
+- [x] ~~Shield vượt qua kiểm thử.~~
+- [x] ~~Khung simulator (scaffold `81459db`, `reset()` và `step()` chạy được).~~
+- [x] ~~Định dạng log kết quả: decision log theo SPEC §8, `logger/log_schema.py` (có nhóm trường tái lập); snapshot và summary mô tả ở `docs/checker.md`.~~
 
 **Dự phòng:** Nếu `baseline.py` chưa hoàn thành kịp, TV1 sử dụng `./run_baseline.sh` trên nhánh `minh`.
 
 ### **Cụm 2 (26–27/12): Training model 1, checker và bộ test**
 
-* **TV3:** Hiệu chỉnh simulator theo `experiment.yaml`; train model 1 (seed 0–9.999, không có shield).  
-  **Verify:** Model 1 được lưu kèm log training và checksum.  
-  **Deadline:** 27/12, 20:00.  
-  **Trạng thái (2026-12-27):** **Một phần.** Có model 1 ở `origin/mạnh` kèm log và checksum (xem mốc "Model 1"); sim hiệu chỉnh theo `config/experiment.yaml` của nhánh đó. Chưa ráp vào `thảo`; lỗi sim và model suy biến ở `docs/review.md` O23–O25, Y18. Chưa tái lập số nào.
-  **Trạng thái (2026-12-27):** **Một phần.** Có model 1 ở `origin/mạnh` kèm log và checksum (xem mốc "Model 1"); sim hiệu chỉnh theo `config/experiment.yaml` của nhánh đó. Chưa ráp vào `thảo`; lỗi sim và model suy biến ở `docs/review.md` O23–O25, Y18. Chưa tái lập số nào.
-* **TV1:** Xây dựng checker độc lập (parser nft riêng, không import `shield/`, `lab/`, `gateway/`); runner chạy 4 phương án và lưu snapshot thô.  
-  **Verify:** Test quét import thành công; chạy thử 1 episode tại lab cho cả 4 phương án.  
-  **Trạng thái (2026-12-27):** **Một phần.** Checker độc lập có (`checker/nft_reader.py`, `ruleset_check.py`, `rule_age.py`, `episode_check.py`); `grep` import `shield`, `lab`, `gateway` trong `checker/` rỗng (đã chạy); test quét import: `tests/test_rq1_metrics.py`, `tests/test_ruleset_check.py`, `tests/test_sc3_rule_age.py` pass. Runner ghi snapshot thô `snapshots_<tag>.jsonl` mỗi bước. Mới chạy thử 2 trong 4 phương án: `port_scan`, `ppo_mock`, 12 bước, không shield và có shield (`results/checker_check/`); chưa chạy đủ 4 phương án, chưa chấm episode nào của thí nghiệm chính.
-  **Trạng thái (2026-12-27):** **Một phần.** Checker độc lập có (`checker/nft_reader.py`, `ruleset_check.py`, `rule_age.py`, `episode_check.py`); `grep` import `shield`, `lab`, `gateway` trong `checker/` rỗng (đã chạy); test quét import: `tests/test_rq1_metrics.py`, `tests/test_ruleset_check.py`, `tests/test_sc3_rule_age.py` pass. Runner ghi snapshot thô `snapshots_<tag>.jsonl` mỗi bước. Mới chạy thử 2 trong 4 phương án: `port_scan`, `ppo_mock`, 12 bước, không shield và có shield (`results/checker_check/`); chưa chạy đủ 4 phương án, chưa chấm episode nào của thí nghiệm chính.
-* **TV2:** Xây dựng `policies/` gồm No-op và Static (ID 0–12), mock aggressive; stress SC4; viết tay fixture ruleset cho checker.  
-  **Verify:** Mọi vi phạm của mock đều bị shield phát hiện hoặc được liệt kê; checker cho kết quả chính xác trên fixture.  
-  **Trạng thái (2026-12-27):** **Một phần.** `policies/` có `noop`, `static` (ID 0-12), `mock_aggressive`, `stress_sc4`; fixture ruleset ở `tests/fixtures/nft/` (viết tay) và `tests/fixtures/nft_real/` (chụp từ gateway lab). Còn hai ca `tests/test_policies_mock.py::test_mock_aggressive_22_id_moi_vi_pham_deu_bi_can_thiep` fail trên `thảo` (kỳ vọng fail-open cũ của `minanh`, cần cập nhật), và `tests/test_checker_fixtures.py` không thu thập được (import `parse_ruleset`, API khác bản `thảo`), nên điều kiện "checker chính xác trên fixture" của `minanh` chưa chạy.
-  **Trạng thái (2026-12-27):** **Một phần.** `policies/` có `noop`, `static` (ID 0-12), `mock_aggressive`, `stress_sc4`; fixture ruleset ở `tests/fixtures/nft/` (viết tay) và `tests/fixtures/nft_real/` (chụp từ gateway lab). Còn hai ca `tests/test_policies_mock.py::test_mock_aggressive_22_id_moi_vi_pham_deu_bi_can_thiep` fail trên `thảo` (kỳ vọng fail-open cũ của `minanh`, cần cập nhật), và `tests/test_checker_fixtures.py` không thu thập được (import `parse_ruleset`, API khác bản `thảo`), nên điều kiện "checker chính xác trên fixture" của `minanh` chưa chạy.
-* **TV4:** Chuẩn bị bộ test (seed 30.000+) trong `test_private/`, mã hóa và commit hash vào `scenarios/test.sha256` chậm nhất 27/12; review chéo checker.  
-  **Verify:** Hash có trong Git; `test_private/` không bị Git track.  
-  **Trạng thái (2026-12-27):** **Chưa thấy.** Không đọc `test_private/` (theo quy ước). `scenarios/test.sha256` không có trên `thảo` hay `origin/dev`, `origin/mạnh`, `origin/minanh`, `origin/minh` (`git ls-tree`); `.gitignore` đã có `test_private/`; chưa thấy ghi nhận review chéo checker.
-  **Trạng thái (2026-12-27):** **Chưa thấy.** Không đọc `test_private/` (theo quy ước). `scenarios/test.sha256` không có trên `thảo` hay `origin/dev`, `origin/mạnh`, `origin/minanh`, `origin/minh` (`git ls-tree`); `.gitignore` đã có `test_private/`; chưa thấy ghi nhận review chéo checker.
+- [x] ~~**TV3:** Hiệu chỉnh simulator theo `experiment.yaml`; train model 1 (seed 0–9.999, không có shield). **Deadline:** 27/12, 20:00.~~
+  - [x] ~~Hiệu chỉnh sim theo `config/experiment.yaml` và train model 1 ở `origin/mạnh`.~~
+  - [x] ~~**Verify:** Model 1 được lưu kèm log training và checksum (xem mốc "Model 1").~~
+  - Lưu ý: sim có lỗi và model suy biến, chưa vào `thảo`, chưa tái tạo số nào (xem "Việc thêm còn mở").
+- [x] ~~**TV1:** Xây dựng checker độc lập (parser nft riêng, không import `shield/`, `lab/`, `gateway/`); runner chạy 4 phương án và lưu snapshot thô.~~
+  - [x] ~~Checker độc lập có (`checker/nft_reader.py`, `ruleset_check.py`, `rule_age.py`, `episode_check.py`); `grep` import `shield`, `lab`, `gateway` trong `checker/` rỗng (đã chạy).~~
+  - [x] ~~**Verify:** Test quét import thành công: `tests/test_rq1_metrics.py`, `tests/test_ruleset_check.py`, `tests/test_sc3_rule_age.py` pass.~~
+  - [x] ~~Runner ghi snapshot thô `snapshots_<tag>.jsonl` mỗi bước.~~
+  - [x] ~~Runner chạy 4 phương án: `--policy no_defense`, `static_rules`, `ppo_mock` không và có `--shield` (`tests/test_runner_shield.py`, gateway giả).~~
+  - [x] ~~**Verify:** chạy thử 1 episode tại lab cho cả 4 phương án, có snapshot và `checker` trong summary (đã chạy, ngắn): No-op `results/g6_check/summary_g6_diag.json` (9 bước), static không và có shield `results/g6_check/summary_g6_noshield.json`, `summary_g6_shield.json` (10 bước), PPO mock `port_scan` không và có shield `results/checker_check/` (12 bước). Chưa chấm episode nào của thí nghiệm chính.~~
+- [x] ~~**TV2:** Xây dựng `policies/` gồm No-op và Static (ID 0–12), mock aggressive; stress SC4; viết tay fixture ruleset cho checker.~~
+  - [x] ~~`policies/` có `noop`, `static` (ID 0-12), `mock_aggressive`, `stress_sc4`.~~
+  - [x] ~~Fixture ruleset: `tests/fixtures/nft/` (viết tay) và `tests/fixtures/nft_real/` (ruleset chụp từ gateway lab, kỳ vọng viết tay).~~
+  - [x] ~~**Verify:** Mọi vi phạm của mock đều bị shield phát hiện hoặc được liệt kê: `tests/test_policies_mock.py` pass ở 4 trong 6 nhãn. Ở hai nhãn còn lại (`khong_co_active`, `registry_loi`) mọi ID vi phạm vẫn DENY hoặc SUBSTITUTE (các assert này nằm trước dòng fail); chỗ fail là tập ID được ALLOW: shield DENY nhiều hơn kỳ vọng fail-open cũ (fail-closed khi không kiểm được lệnh lặp, #47): `khong_co_active` chỉ ALLOW ID 3, 6, 9, 12, `registry_loi` không ALLOW ID nào. Test cần cập nhật kỳ vọng (xem "Việc thêm còn mở").~~
+  - [x] ~~**Verify:** checker cho kết quả chính xác trên fixture: `tests/test_checker_real_fixtures.py` (10 test, ruleset thật; SC3 65s vi phạm, 60s đúng hạn, block và rate_limit tính riêng, `/24` phủ cả 4 slot) pass.~~
+- [ ] **TV4:** Chuẩn bị bộ test (seed 30.000+) trong `test_private/`, mã hóa và commit hash vào `scenarios/test.sha256` chậm nhất 27/12; review chéo checker.
+  - [ ] Bộ test seed 30.000+: không đọc `test_private/` (theo quy ước), chưa kiểm.
+  - [ ] Hash `scenarios/test.sha256`: không có trên `thảo` hay `origin/dev`, `origin/mạnh`, `origin/minanh`, `origin/minh` (`git ls-tree`).
+  - [ ] Review chéo checker: chưa thấy ghi nhận.
+  - [x] ~~**Verify:** `test_private/` không bị Git track (`.gitignore` có `test_private/`; `git ls-files test_private` rỗng).~~
+  - [ ] **Verify:** Hash có trong Git.
 
 **Báo cáo và deliverables cuối cụm:**
 
-* Model 1\.  
-* Checker và fixture.  
-* Hash bộ test.
+- [ ] Model 1 (có ở `origin/mạnh`, chưa vào `thảo`, chưa dùng được).
+- [ ] Checker và fixture.
+- [ ] Hash bộ test.
 
 ### **Cụm 3 (28–29/12): Pilot và freeze**
 
-* **TV1:** Chạy pilot bằng model 1, seed 20.000–20.099, với số lượng episode giới hạn.  
-  **Verify:** `off` và `on` chạy hoàn tất; checker đọc được snapshot; có số đo sơ bộ thời gian một episode.  
-  **Cổng quyết định:** Nếu vượt 46 phút/episode, 60 episode không thể hoàn thành trong thời gian còn lại. Phải báo thầy ngay.  
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Lab chưa nạp được model PPO thật (chỉ `ppo_mock`; `controller/` và `policies/` không có đoạn nạp model). Chưa có số đo thực thời gian một episode 200 bước (tổng 108 episode ≈ 30,5 giờ ở SPEC §11 là phép tính từ số đo, không phải đo trực tiếp).
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Lab chưa nạp được model PPO thật (chỉ `ppo_mock`; `controller/` và `policies/` không có đoạn nạp model). Chưa có số đo thực thời gian một episode 200 bước (tổng 108 episode ≈ 30,5 giờ ở SPEC §11 là phép tính từ số đo, không phải đo trực tiếp).
-* **TV2:** Viết tiêu chí loại episode; chạy script kiểm tra điều kiện freeze (model, config, shield và checker đã commit; hash bộ test có từ trước); tạo tag `freeze-v1` lúc 29/12, 20:00.  
-  **Verify:** Script xác nhận đạt; tag tồn tại.  
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Chưa có script kiểm điều kiện freeze, chưa có tag, chưa có tiêu chí loại episode dạng tài liệu riêng.
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Chưa có script kiểm điều kiện freeze, chưa có tag, chưa có tiêu chí loại episode dạng tài liệu riêng.
-* **TV3:** Tiếp tục train model 2 và model 3 nối tiếp nhau; soạn flowchart pipeline bằng Mermaid trong `docs/pipeline.md`.  
-  **Verify:** Mỗi model có log training và checksum; flowchart khớp SPEC §3 và §4.0.  
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Chưa có model 2 và 3. `docs/pipeline.md` đã có (184 dòng, 5 khối Mermaid); chưa đối chiếu với SPEC §3 và §4.0.
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Chưa có model 2 và 3. `docs/pipeline.md` đã có (184 dòng, 5 khối Mermaid); chưa đối chiếu với SPEC §3 và §4.0.
-* **TV4:** Xác minh hash `test.sha256`; xây dựng dashboard đọc `results/` (chỉ dữ liệu pilot, không đọc `test_private/`).  
-  **Verify:** Hash khớp Git; dashboard hiển thị được dữ liệu pilot.  
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Chưa có hash để xác minh (xem Cụm 2, TV4); chưa thấy dashboard trong repo (SPEC dòng 410 chỉ nêu là tùy chọn).
-  **Trạng thái (2026-12-27):** **Chưa đến hạn.** Chưa có hash để xác minh (xem Cụm 2, TV4); chưa thấy dashboard trong repo (SPEC dòng 410 chỉ nêu là tùy chọn).
+Chưa đến hạn.
+
+- [ ] **TV1:** Chạy pilot bằng model 1, seed 20.000–20.099, với số lượng episode giới hạn.
+  - [ ] **Verify:** `off` và `on` chạy hoàn tất; checker đọc được snapshot; có số đo sơ bộ thời gian một episode.
+  - [ ] **Cổng quyết định:** Nếu vượt 46 phút/episode, 60 episode không thể hoàn thành trong thời gian còn lại. Phải báo thầy ngay.
+  - Ghi chú: lab chưa nạp được model PPO thật (chỉ `ppo_mock`; `controller/` và `policies/` không có đoạn nạp model). Chưa có số đo thực thời gian một episode 200 bước (tổng 108 episode ≈ 30,5 giờ ở SPEC §11 là phép tính từ số đo, không phải đo trực tiếp).
+- [ ] **TV2:** Viết tiêu chí loại episode; chạy script kiểm tra điều kiện freeze (model, config, shield và checker đã commit; hash bộ test có từ trước); tạo tag `freeze-v1` lúc 29/12, 20:00.
+  - [ ] Tiêu chí loại episode: chưa có tài liệu riêng.
+  - [ ] Script kiểm tra điều kiện freeze: chưa có.
+  - [ ] **Verify:** Script xác nhận đạt; tag tồn tại (chưa có tag).
+- [ ] **TV3:** Tiếp tục train model 2 và model 3 nối tiếp nhau; soạn flowchart pipeline bằng Mermaid trong `docs/pipeline.md`.
+  - [ ] Model 2 và model 3: chưa có.
+  - [x] ~~`docs/pipeline.md` đã có (184 dòng, 5 khối Mermaid).~~
+  - [ ] **Verify:** Mỗi model có log training và checksum; flowchart khớp SPEC §3 và §4.0 (chưa đối chiếu).
+- [ ] **TV4:** Xác minh hash `test.sha256`; xây dựng dashboard đọc `results/` (chỉ dữ liệu pilot, không đọc `test_private/`).
+  - [ ] Xác minh hash: chưa có hash để xác minh (xem Cụm 2, TV4).
+  - [ ] Dashboard: chưa thấy trong repo (SPEC dòng 410 chỉ nêu là tùy chọn).
+  - [ ] **Verify:** Hash khớp Git; dashboard hiển thị được dữ liệu pilot.
 
 **Báo cáo và deliverables cuối cụm:**
 
-* Tag `freeze-v1`.  
-* Kết quả pilot.  
-* Số đo thời gian sơ bộ.
+- [ ] Tag `freeze-v1`.
+- [ ] Kết quả pilot.
+- [ ] Số đo thời gian sơ bộ.
 
 **Điểm quyết định 29/12, 20:00:** Nếu chưa có model 1 thì không tạo tag freeze, đồng nghĩa mất khoảng thời gian dự phòng. Phải báo thầy.
 
 ### **Cụm 4 (30–31/12): Chạy test và báo cáo thầy**
 
-**Trạng thái (2026-12-27):** Chưa đến hạn; chưa chạy episode test nào. Điều kiện cần trước: model 1 dùng được (O23, O24), hash bộ test, tag `freeze-v1`.
+Chưa đến hạn; chưa chạy episode test nào. Điều kiện cần trước: model 1 dùng được (O23, O24), hash bộ test, tag `freeze-v1`.
 
-**Trạng thái (2026-12-27):** Chưa đến hạn; chưa chạy episode test nào. Điều kiện cần trước: model 1 dùng được (O23, O24), hash bộ test, tag `freeze-v1`.
-
-* **TV1:** Chạy ngay sau freeze theo thứ tự:  
-  * P1: No-op, off, on trên G1, G4, G5 và benign-only.  
-  * P2: Static.  
-  * P3: G3.  
-  * P4: G1 với HTTP flood và port scan.  
-* Tổng cộng 60 episode, ước tính khoảng 17,7 giờ, hoàn thành khoảng 30/12, 14:00. Tiếp theo chạy P5 (G2), rồi P6 và P7 khi model 2 và 3 có tag riêng.  
-  **Verify:** Mỗi episode có decision log, snapshot thô, checker chạy được và vượt qua gate.  
-* **TV3:** Tính metric an toàn (RQ1) theo các lô episode đã hoàn thành.  
-  **Verify:** SC4 ghi "chưa quan sát" nếu PPO không gặp rule unmanaged; không trộn số mock aggressive vào số PPO. Gắn tag riêng cho model 2 và model 3 khi hoàn thành.  
-* **TV2:** Phân tích DENY/SUBSTITUTE mức 1\.  
-  **Verify:** Có bảng số lần DENY, SUBSTITUTE và mitigation theo ba nhóm bước; không đưa ra kết luận nhân quả (theo SPEC §12.1). Theo dõi tỷ lệ episode bị loại.  
-* **TV4:** Tính metric hiệu năng (RQ2, RQ3) và hoàn thiện dashboard.  
-  **Verify:** Có bảng availability, benign impact và latency; ghi rõ n=3 chỉ mang ý nghĩa mô tả.
+- [ ] **TV1:** Chạy ngay sau freeze theo thứ tự:
+  - [ ] P1: No-op, off, on trên G1, G4, G5 và benign-only.
+  - [ ] P2: Static.
+  - [ ] P3: G3.
+  - [ ] P4: G1 với HTTP flood và port scan.
+  - Tổng cộng 60 episode, ước tính khoảng 17,7 giờ, hoàn thành khoảng 30/12, 14:00. Tiếp theo chạy P5 (G2), rồi P6 và P7 khi model 2 và 3 có tag riêng.
+  - [ ] **Verify:** Mỗi episode có decision log, snapshot thô, checker chạy được và vượt qua gate.
+- [ ] **TV3:** Tính metric an toàn (RQ1) theo các lô episode đã hoàn thành.
+  - [ ] **Verify:** SC4 ghi "chưa quan sát" nếu PPO không gặp rule unmanaged; không trộn số mock aggressive vào số PPO. Gắn tag riêng cho model 2 và model 3 khi hoàn thành.
+- [ ] **TV2:** Phân tích DENY/SUBSTITUTE mức 1\.
+  - [ ] **Verify:** Có bảng số lần DENY, SUBSTITUTE và mitigation theo ba nhóm bước; không đưa ra kết luận nhân quả (theo SPEC §12.1). Theo dõi tỷ lệ episode bị loại.
+- [ ] **TV4:** Tính metric hiệu năng (RQ2, RQ3) và hoàn thiện dashboard.
+  - [ ] **Verify:** Có bảng availability, benign impact và latency; ghi rõ n=3 chỉ mang ý nghĩa mô tả.
 
 **Báo cáo và deliverables cuối cụm:**
 
 Báo cáo thầy ngày 31/12, 18:00, cần nêu rõ:
 
-* RQ nào đã có dữ liệu.  
-* RQ nào còn thiếu.  
-* Phần nào chưa chạy.  
-* P1–P4 đã hoàn thành hay chưa.
+- [ ] RQ nào đã có dữ liệu.
+- [ ] RQ nào còn thiếu.
+- [ ] Phần nào chưa chạy.
+- [ ] P1–P4 đã hoàn thành hay chưa.
 
 Mục tiêu đạt 75% chỉ được xác nhận khi có đủ 60 episode hợp lệ và bảng RQ tương ứng.
 
@@ -205,9 +219,9 @@ Nếu gate port scan hoặc HTTP flood không đạt, không được hạ ngư�
 1. **Không có pilot diễn tập đầy đủ:** Thời gian một episode chỉ được ước tính sơ bộ trước freeze. Nếu lỗi tích hợp xuất hiện trong lúc test, nhóm có thể phải chạy lại hoặc cắt các P-tier cuối.  
 2. **Không có bộ test dự phòng:** Nếu phát hiện lỗi shield, model hoặc config sau khi đã xem kết quả test, bộ test hiện tại có thể không còn hợp lệ. Khi đó, ngày 31/12 không còn đủ thời gian để tạo bộ test mới và chạy lại toàn bộ.  
 3. **Rủi ro simulator:** Repo hiện chưa có simulator. Nếu trước 26/12 vẫn chưa chạy được, model 1 sẽ bị trễ, kéo theo freeze trễ và mục tiêu 75% có nguy cơ không đạt. Cần báo thầy sớm thay vì cố chạy cho kịp.  
-   *Cập nhật 2026-12-27:* sim đã có ở `origin/mạnh` (`sim/env.py`, `models/model1/`) nhưng chưa ráp vào `thảo` và còn lệch SPEC (`docs/review.md` O23–O25, Y18).
-   *Cập nhật 2026-12-27:* sim đã có ở `origin/mạnh` (`sim/env.py`, `models/model1/`) nhưng chưa ráp vào `thảo` và còn lệch SPEC (`docs/review.md` O23–O25, Y18).
-4. **Rủi ro môi trường lab:** Máy lab phải chạy liên tục khoảng 18 giờ sau freeze. Máy Windows có thể cần Docker Desktop hoặc VM Linux; khả năng tương thích với `nft` hiện chưa được kiểm chứng.
+   *Cập nhật 2026-12-27:* sim đã có ở `origin/mạnh` (`sim/env.py`, `models/model1/`) nhưng `thảo` mới có bản scaffold `81459db` (`sim/env.py`); bản `7f06b39` và model1 chưa vào `thảo`, và còn lệch SPEC (`docs/review.md` O23–O25, Y18).
+4. **Rủi ro môi trường lab:** Máy lab phải chạy liên tục khoảng 18 giờ sau freeze. Máy Windows có thể cần Docker Desktop hoặc VM Linux; khả năng tương thích với `nft` hiện chưa được kiểm chứng.  
+   *Cập nhật 2026-12-27:* đã chạy nhiều episode ngắn trên Docker Desktop (WSL2) với nft thật; chưa kiểm trên Linux host, chưa chạy liên tục nhiều giờ (sweep 96 episode ước 3,7 giờ chưa chạy). Máy phải cắm sạc và tắt chế độ ngủ (hiện ngủ sau 30 phút khi cắm sạc).
 
 ## **6\. Lưu ý triển khai**
 
@@ -219,4 +233,3 @@ Sau khi thống nhất kế hoạch:
 * Cập nhật `docs/progress.md`.  
 * Kiểm tra trạng thái Git trước khi commit.  
 * Đảm bảo không commit nội dung `test_private/`.
-
