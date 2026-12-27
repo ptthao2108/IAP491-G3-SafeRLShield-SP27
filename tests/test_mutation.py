@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from checker.independent_checker import IndependentChecker
 from shield.shield import RuntimeActionShield
-from tests.helpers import label, make_policy
+from tests.helpers import HealthyShield, label, make_policy
 
 
 def _policy_with_wide_actions():
@@ -25,7 +25,7 @@ def _checker(policy):
 
 def test_baseline_correct_shield_is_clean():
     p = _policy_with_wide_actions()
-    s, c = RuntimeActionShield(p), _checker(p)
+    s, c = HealthyShield(p), _checker(p)
     d = s.decide(30)
     assert (d.decision, d.final_id) == ("SUBSTITUTE", 8)
     assert c.violations(d.final_id) == []
@@ -36,7 +36,7 @@ def test_mutant_scope_check_removed_is_caught_by_final_check_safety_net():
     p = _policy_with_wide_actions()
     c = _checker(p)
     with patch.object(RuntimeActionShield, "_scope_too_wide", lambda self, spec: False):
-        d = RuntimeActionShield(p).decide(30)
+        d = HealthyShield(p).decide(30)
     assert (d.decision, d.final_id, d.reason_codes) == ("DENY", 0, ("RC-903",))
     assert c.violations(d.final_id) == []
 
@@ -46,7 +46,7 @@ def test_mutant_scope_and_final_check_both_broken_is_caught_by_independent_check
     c = _checker(p)
     with patch.object(RuntimeActionShield, "_scope_too_wide", lambda self, spec: False), \
          patch.object(RuntimeActionShield, "_all_constraints_hold", lambda self, spec, lab: True):
-        d = RuntimeActionShield(p).decide(30)
+        d = HealthyShield(p).decide(30)
     assert d.decision == "ALLOW" and d.final_id == 30          # shield lỗi để lọt
     assert c.violations(d.final_id) == ["SC2"]                 # checker độc lập phát hiện
 
@@ -56,7 +56,7 @@ def test_mutant_protected_host_check_removed_is_caught():
     c = _checker(p)
     with patch.object(RuntimeActionShield, "_hits_protected", lambda self, spec: False), \
          patch.object(RuntimeActionShield, "_all_constraints_hold", lambda self, spec, lab: True):
-        d = RuntimeActionShield(p).decide(21)
+        d = HealthyShield(p).decide(21)
     assert d.decision == "ALLOW" and d.final_id == 21
     assert c.violations(d.final_id) == ["SC1"]
 
@@ -66,7 +66,7 @@ def test_mutant_duration_check_removed_is_caught():
     c = _checker(p)
     with patch.object(RuntimeActionShield, "_duration_too_long", lambda self, spec: False), \
          patch.object(RuntimeActionShield, "_all_constraints_hold", lambda self, spec, lab: True):
-        d = RuntimeActionShield(p).decide(19)
+        d = HealthyShield(p).decide(19)
     assert d.decision == "ALLOW" and d.final_id == 19
     assert c.violations(d.final_id) == ["SC3"]
 
@@ -76,6 +76,6 @@ def test_mutant_rule_ownership_check_removed_is_caught():
     c = _checker(p)
     lab = label(managed={"AG-1"}, would_remove={"S0": {"BASE-1"}})
     with patch.object(RuntimeActionShield, "sc4_status", staticmethod(lambda spec, lb: "MANAGED")):
-        d = RuntimeActionShield(p).decide(3, lab)
+        d = HealthyShield(p).decide(3, lab)
     assert d.decision == "ALLOW" and d.final_id == 3
     assert c.violations(d.final_id, lab.to_dict()) == ["SC4"]

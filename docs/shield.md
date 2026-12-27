@@ -34,9 +34,9 @@ safe_shield/
 ├── scripts/run_unit_tests.py     # chạy test và ghi logs/unit_test_log.txt
 ├── scripts/analyze_rq1.py        # tính chỉ số RQ1 từ file log .jsonl
 ├── scripts/run_cases.py          # chạy bộ test mẫu -> decision log -> kiểm tra định dạng
-├── examples/demo.py              # chạy thử một chuỗi action
-├── examples/sample_cases.yaml    # bộ test mẫu (YAML, có label và expect)
-├── examples/sample_cases.csv     # bộ test mẫu dạng CSV (mở được bằng Excel)
+├── scripts/demo.py              # chạy thử một chuỗi action
+├── scenarios/dev/sample_cases.yaml    # bộ test mẫu (YAML, có label và expect)
+├── scenarios/dev/sample_cases.csv     # bộ test mẫu dạng CSV (mở được bằng Excel)
 └── logs/unit_test_log.txt        # log pass 100% (sản phẩm của đầu việc)
 ```
 
@@ -60,9 +60,9 @@ Chạy trong thư mục gốc `safe_shield/`:
 ````
 python scripts/run_unit_tests.py     # chạy toàn bộ test, ghi logs/unit_test_log.txt, mã thoát 0 nếu pass 100%
 python -m pytest -v                  # hoặc chạy pytest trực tiếp
-python examples/demo.py              # xem shield xử lý một chuỗi action
+python scripts/demo.py              # xem shield xử lý một chuỗi action
 python scripts/analyze_rq1.py logs/demo_decisions.jsonl   # chỉ số RQ1 từ log
-python scripts/run_cases.py examples/sample_cases.yaml    # chạy bộ test mẫu và kiểm tra định dạng log
+python scripts/run_cases.py scenarios/dev/sample_cases.yaml    # chạy bộ test mẫu và kiểm tra định dạng log
 
 ### Chạy riêng test của từng nhóm
 
@@ -227,7 +227,7 @@ Test mutation cho thấy hai lớp phòng thủ: nếu chỉ phá bước SC2, b
 
 **Có sẵn một bộ test mẫu thì làm thế nào?**
 
-1. Viết các case vào file `.yaml`, `.json` hoặc `.csv` theo mẫu `examples/sample_cases.yaml` hoặc `examples/sample_cases.csv`. Mỗi case có `proposal_id` (bắt buộc) và tuỳ chọn `name`, `episode_id`, `step`, `label`, `expect`.
+1. Viết các case vào file `.yaml`, `.json` hoặc `.csv` theo mẫu `scenarios/dev/sample_cases.yaml` hoặc `scenarios/dev/sample_cases.csv`. Mỗi case có `proposal_id` (bắt buộc) và tuỳ chọn `name`, `episode_id`, `step`, `label`, `expect`.
 2. Chạy: `python scripts/run_cases.py <file_case> [--out logs/ten_file.jsonl] [--metrics]`
 3. Công cụ làm ba việc: (a) cho từng case đi qua shield, enforcement giả lập và Decision Logger để ghi file `.jsonl`; (b) so kết quả với `expect` (chỉ so những khóa bạn khai báo: `decision`, `final_id`, `reason_codes`, `primary_reason`, `overlap_protected`); (c) **kiểm tra định dạng log** bằng `logger/log_schema.py`.
 4. Mã thoát 0 nghĩa là mọi case khớp **và** log đúng định dạng; 1 nghĩa là có lỗi (dòng `FAIL` hoặc `! dòng N: ...` chỉ ra chỗ sai).

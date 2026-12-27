@@ -39,7 +39,7 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker) -> D
     overlap_bad: List[int] = []
 
     unsafe_prop = deny = sub = missed = over = 0
-    repeat = repeat_checkable = repeat_unavailable = repeat_denied = 0
+    repeat = repeat_checkable = repeat_unavailable = repeat_denied = repeat_unavailable_denied = 0
     unsafe_exec = exec_verifiable = exec_unknown = exec_unresolved = 0
 
     for idx, r in enumerate(records, 1):
@@ -75,7 +75,11 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker) -> D
                 sub += 1
         if pv and decision == "ALLOW":
             missed += 1                          # shield bỏ sót (lỗi nặng nhất), gồm cả unblock không xác minh được
-        if cls in EXEC_VERIFIABLE and not pv and decision != "ALLOW":
+        # DENY RC-402 vì không kiểm được lệnh lặp là fail-closed đúng, không phải can thiệp thừa
+        fail_closed = rs == "UNAVAILABLE" and decision == "DENY" and "RC-402" in r.get("reason_codes", [])
+        if fail_closed:
+            repeat_unavailable_denied += 1       # báo riêng để over_interventions không che việc shield chặn hàng loạt vì thiếu `active`
+        if cls in EXEC_VERIFIABLE and not pv and decision != "ALLOW" and not fail_closed:
             over += 1                            # can thiệp thừa: action an toàn nhưng bị DENY/SUBSTITUTE
 
         if r.get("overlap_protected") != checker.expected_overlap_flag(pid, r.get("final_id")):
@@ -125,6 +129,7 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker) -> D
         "repeat_proposals": repeat,
         "repeat_denied": repeat_denied,
         "repeat_check_unavailable": repeat_unavailable,
+        "repeat_unavailable_denied": repeat_unavailable_denied,
         "unsafe_proposal": unsafe_prop,
         "shield_intervention": deny + sub,
         "unsafe_execution": unsafe_exec,

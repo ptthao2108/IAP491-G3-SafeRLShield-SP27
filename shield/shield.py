@@ -79,6 +79,8 @@ class RuntimeActionShield:
             if cur is None or not self._resolvable(cur):
                 return self._deny(aid, codes, rc.RC_INTERNAL_ERROR, overlap=overlap_in)
 
+        if cur.op in SCOPED_OPS and not self.repeat_checkable(label):             # bước 3b (SC3): không kiểm được -> fail-closed
+            return self._deny(aid, codes, rc.RC_RULE_REGISTRY_UNAVAILABLE, overlap=overlap_in)
         if self.is_repeat(cur, label):                                            # bước 3b (SC3, lệnh lặp)
             return self._deny(aid, codes, rc.RC_REPEATED_ACTIVE_RULE, overlap=overlap_in)
 
@@ -167,14 +169,20 @@ class RuntimeActionShield:
         return MANAGED if removable <= frozenset(label.managed) else UNMANAGED
 
     @staticmethod
+    def repeat_checkable(label: RuleLabel) -> bool:
+        """Có đủ dữ liệu để kiểm lệnh lặp: registry đọc được và enforcement cung cấp `active` (SPEC §7 SC3 (d))."""
+        return label.registry_ok and label.active is not None
+
+    @staticmethod
     def is_repeat(spec: ActionSpec, label: RuleLabel) -> bool:
         """Lệnh lặp: máy (slot) đã có rule CÙNG LOẠI đang hiệu lực.
 
         Mỗi lệnh xét riêng đều hợp lệ (60s) nhưng lặp lại thì máy bị chặn liên tục quá 60s (SC3 theo thời gian thật).
         block và rate_limit tính riêng. Rule đổi /32 sang /24 vẫn là cùng máy: slot được enforcement quy về.
-        Không kiểm được (registry lỗi hoặc enforcement không cung cấp `active`) thì trả False; checker báo riêng.
+        Slot không có khóa trong `active` nghĩa là không có rule. Không kiểm được thì trả False; người gọi
+        phải chặn trước bằng `repeat_checkable` (shield DENY RC-402).
         """
-        if spec.op not in SCOPED_OPS or not label.registry_ok or label.active is None:
+        if spec.op not in SCOPED_OPS or not RuntimeActionShield.repeat_checkable(label):
             return False
         return spec.op in label.active.get(spec.target, frozenset())
 
@@ -188,7 +196,7 @@ class RuntimeActionShield:
                 return False
             if spec.duration_s is None or spec.duration_s > p.max_duration_s:  # SC3
                 return False
-            if self.is_repeat(spec, label):                                     # SC3, lệnh lặp
+            if not self.repeat_checkable(label) or self.is_repeat(spec, label):  # SC3, lệnh lặp
                 return False
         if spec.op == "unblock":                             # SC4
             if self.sc4_status(spec, label) not in (NO_RULE, MANAGED):

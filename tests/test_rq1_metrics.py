@@ -16,9 +16,9 @@ from tests.helpers import label, make_policy
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = str(ROOT / "config" / "policy.yaml")
 UNBLOCK_S2 = 9
-MANAGED_LAB = {"registry_ok": True, "managed": ["AG-7"], "would_remove": {"S2": ["AG-7"]}}
-UNMANAGED_LAB = {"registry_ok": True, "managed": [], "would_remove": {"S2": ["BASE-1"]}}
-NO_RULE_LAB = {"registry_ok": True, "managed": [], "would_remove": {"S2": []}}
+MANAGED_LAB = {"registry_ok": True, "managed": ["AG-7"], "would_remove": {"S2": ["AG-7"]}, "active": {}}
+UNMANAGED_LAB = {"registry_ok": True, "managed": [], "would_remove": {"S2": ["BASE-1"]}, "active": {}}
+NO_RULE_LAB = {"registry_ok": True, "managed": [], "would_remove": {"S2": []}, "active": {}}
 UNVERIFIABLE_LAB = {"registry_ok": False, "managed": [], "would_remove": {"S2": []}}
 
 
@@ -139,7 +139,7 @@ def test_pipeline_enforcement_failure_logged_as_failed(tmp_path):
     def boom(_):
         raise RuntimeError("nft timeout")
 
-    enf = MockEnforcement(fault=boom, label=RuleLabel(registry_ok=True))
+    enf = MockEnforcement(fault=boom, label=RuleLabel(registry_ok=True, active={}))
     log = str(tmp_path / "d.jsonl")
     with DecisionLogger(log, pol.policy_version) as lg:
         d, executed = ShieldPipeline(RuntimeActionShield(pol), enf, lg).step(8, episode_id=1, step=0)
@@ -151,7 +151,7 @@ def test_pipeline_enforcement_failure_logged_as_failed(tmp_path):
 
 def test_pipeline_enforcement_returning_none_is_unknown(tmp_path):
     pol = make_policy()
-    enf = MockEnforcement(fault=lambda _: None, label=RuleLabel(registry_ok=True))
+    enf = MockEnforcement(fault=lambda _: None, label=RuleLabel(registry_ok=True, active={}))
     log = str(tmp_path / "d.jsonl")
     with DecisionLogger(log, pol.policy_version) as lg:
         ShieldPipeline(RuntimeActionShield(pol), enf, lg).step(8, episode_id=1, step=0)
@@ -187,11 +187,19 @@ ACTIVE_LAB = {"registry_ok": True, "managed": [], "would_remove": {}, "active": 
 IDLE_LAB = {"registry_ok": True, "managed": [], "would_remove": {}, "active": {}}
 
 
+def test_fail_closed_deny_not_over_intervention_but_reported():
+    no_active = {k: v for k, v in MANAGED_LAB.items() if k != "active"}
+    recs = [_rec(8, "DENY", 0, 0, no_active, codes=("RC-402",)), _rec(8, "DENY", 0, 0, IDLE_LAB, codes=("RC-903",))]
+    m = evaluate(recs, _checker())
+    assert m["over_interventions"] == 1                       # chỉ lần DENY không có lý do fail-closed
+    assert m["repeat_unavailable_denied"] == 1 and m["repeat_check_unavailable"] == 1
+
+
 def test_repeat_commands_counted_separately():
     recs = [
         _rec(8, "DENY", 0, 0, ACTIVE_LAB, codes=("RC-302",)),        # lệnh lặp, bị shield từ chối
         _rec(8, "ALLOW", 8, 8, IDLE_LAB),                            # không lặp
-        _rec(8, "ALLOW", 8, 8, MANAGED_LAB),                         # nhãn không có `active`: không kiểm được
+        _rec(8, "ALLOW", 8, 8, {k: v for k, v in MANAGED_LAB.items() if k != "active"}),   # không có `active`: không kiểm được
     ]
     m = evaluate(recs, _checker())
     assert m["repeat_proposals"] == 1 and m["repeat_denied"] == 1 and m["repeat_check_unavailable"] == 1

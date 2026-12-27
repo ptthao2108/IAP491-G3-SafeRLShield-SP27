@@ -23,10 +23,10 @@ from __future__ import annotations
 import ipaddress
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
-from .nft_reader import NftParseError, NftRule, parse_ruleset
+from .nft_reader import NftParseError, Rule, parse_rules
 
 
-def _networks(rule: NftRule) -> Optional[List[Any]]:
+def _networks(rule: Rule) -> Optional[List[Any]]:
     out = []
     for s in rule.sources:
         try:
@@ -72,7 +72,7 @@ def evaluate_rule_age(
         last_t[ep] = t
 
         covering: Dict[Tuple[str, str], List[str]] = {}
-        for r in parse_ruleset(rec.get("ruleset")):
+        for r in parse_rules(rec.get("ruleset")):
             if not (r.comment or "").startswith(managed_tag) or r.kind not in ("block", "rate_limit"):
                 continue
             n_managed_seen += 1

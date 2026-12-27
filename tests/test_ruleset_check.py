@@ -7,7 +7,8 @@ import types
 
 import pytest
 
-from checker.nft_reader import Rule, parse_rules, snapshot
+from checker.nft_reader import Rule, parse_rules
+from lab.nft_snapshot import snapshot
 from checker.ruleset_check import RulesetChecker
 
 WEB = "10.10.2.10"

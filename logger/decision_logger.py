@@ -56,9 +56,13 @@ class DecisionLogger:
         }
         if extra:
             record.update(extra)
+        self.write(record)
+        return record
+
+    def write(self, record: Mapping[str, Any]) -> None:
+        """Ghi một bản ghi đã dựng sẵn (host ghi bản ghi do controller gửi qua kênh)."""
         self._f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
         self._f.flush()
-        return record
 
     def close(self) -> None:
         if not self._f.closed:

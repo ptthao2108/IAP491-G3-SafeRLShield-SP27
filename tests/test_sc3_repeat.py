@@ -15,6 +15,9 @@ from shield.pipeline import ShieldPipeline
 from shield.shield import RuntimeActionShield
 from tests.helpers import label, make_policy
 
+FORWARD_CHAIN = {"chain": {"family": "inet", "table": "saferl", "name": "forward", "handle": 1,
+                          "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}}
+
 BLOCK_S2, RATE_S2, BLOCK_S0 = 8, 7, 2
 UNBLOCK_S2 = 9
 
@@ -60,10 +63,12 @@ def test_unblock_and_no_op_not_affected(shield):
 
 
 def test_without_activity_data_repeat_cannot_be_checked(shield):
-    # Giới hạn có chủ đích: enforcement không cung cấp `active` hoặc registry lỗi thì shield không kiểm được lệnh lặp.
-    # Checker báo riêng (repeat_check_unavailable) thay vì coi là an toàn.
-    assert shield.decide(BLOCK_S2, label()).decision == "ALLOW"
-    assert shield.decide(BLOCK_S2, RuleLabel(registry_ok=False, active={"S2": frozenset({"block"})})).decision == "ALLOW"
+    # Fail-closed: enforcement không cung cấp `active` hoặc registry lỗi thì shield không kiểm được lệnh lặp -> DENY RC-402.
+    for lab in (label(active=None), RuleLabel(registry_ok=False, active={"S2": frozenset({"block"})})):
+        d = shield.decide(BLOCK_S2, lab)
+        assert (d.decision, d.final_id, d.reason_codes) == ("DENY", 0, ("RC-402",)), lab
+    d = RuntimeActionShield(shield.policy).decide(BLOCK_S2)                  # không truyền nhãn
+    assert (d.decision, d.reason_codes) == ("DENY", ("RC-402",))
 
 
 # ---------- nhãn ----------
@@ -151,7 +156,7 @@ class FakeGateway:
                                "right": self.policy.addresses[slot]}}, {"drop": None}]
             out.append({"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": h,
                                  "comment": f"saferl:{kind}:{slot}", "expr": expr}})
-        return {"nftables": out}
+        return {"nftables": [FORWARD_CHAIN, *out]}
 
 
 def _simulate(use_shield):
