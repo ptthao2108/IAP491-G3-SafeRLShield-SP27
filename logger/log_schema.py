@@ -21,6 +21,8 @@ REQUIRED_FIELDS = (
     "overlap_protected", "policy_version", "label",
 )
 DECISIONS = ("ALLOW", "SUBSTITUTE", "DENY")
+# Nhóm "Tái lập" của SPEC §8. Có thể có hoặc không (log cũ); khi có thì kiểm kiểu, `require_reproducibility` bắt buộc đủ.
+REPRODUCIBILITY_FIELDS = ("scenario", "method", "model_id", "train_seed", "scenario_seed", "commit", "dt_actual", "decision_ms")
 # Trạng thái thi hành (trường tùy chọn, bản ghi cũ có thể không có):
 #   success: enforcement trả executed_id (số nguyên); failed: enforcement lỗi; unknown: không biết.
 EXECUTION_STATUSES = ("success", "failed", "unknown")
@@ -32,14 +34,40 @@ def _is_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
 
-def validate_record(rec: Mapping[str, Any], safe_default_action_id: Optional[int] = 0) -> List[str]:
+def _is_number(x: Any) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _reproducibility_errors(rec: Mapping[str, Any]) -> List[str]:
+    """Kiểm kiểu các trường tái lập có mặt (SPEC §8). null nghĩa là không áp dụng (không có model, bước đầu chưa có Δt)."""
+    errs: List[str] = []
+    for f in ("scenario", "method"):
+        if f in rec and not isinstance(rec[f], str):
+            errs.append(f"{f} phải là chuỗi")
+    for f in ("model_id", "commit"):
+        if f in rec and rec[f] is not None and not isinstance(rec[f], str):
+            errs.append(f"{f} phải là chuỗi hoặc null")
+    for f in ("train_seed", "scenario_seed"):
+        if f in rec and rec[f] is not None and not _is_int(rec[f]):
+            errs.append(f"{f} phải là số nguyên hoặc null")
+    for f in ("dt_actual", "decision_ms"):
+        if f in rec and rec[f] is not None and not (_is_number(rec[f]) and rec[f] >= 0):
+            errs.append(f"{f} phải là số không âm hoặc null")
+    return errs
+
+
+def validate_record(rec: Mapping[str, Any], safe_default_action_id: Optional[int] = 0,
+                    require_reproducibility: bool = False) -> List[str]:
     """Trả về danh sách lỗi (rỗng nghĩa là hợp lệ)."""
     errs: List[str] = []
     for f in REQUIRED_FIELDS:
         if f not in rec:
             errs.append(f"thiếu trường '{f}'")
+    if require_reproducibility:
+        errs += [f"thiếu trường tái lập '{f}'" for f in REPRODUCIBILITY_FIELDS if f not in rec]
     if errs:
         return errs
+    errs += _reproducibility_errors(rec)
 
     # ---- kiểu dữ liệu ----
     try:
@@ -117,7 +145,8 @@ def validate_record(rec: Mapping[str, Any], safe_default_action_id: Optional[int
     return errs
 
 
-def validate_file(path: str, safe_default_action_id: Optional[int] = 0) -> Dict[str, Any]:
+def validate_file(path: str, safe_default_action_id: Optional[int] = 0,
+                  require_reproducibility: bool = False) -> Dict[str, Any]:
     """Đọc file .jsonl, trả về {'lines': n, 'errors': [(dòng, [lỗi...])], 'warnings': [(dòng, "...")]}.
 
     errors   = sai định dạng hoặc nhất quán (phải sửa).
@@ -142,7 +171,7 @@ def validate_file(path: str, safe_default_action_id: Optional[int] = 0) -> Dict[
             if not isinstance(rec, dict):
                 errors.append((i, ["dòng phải là một đối tượng JSON"]))
                 continue
-            e = validate_record(rec, safe_default_action_id)
+            e = validate_record(rec, safe_default_action_id, require_reproducibility)
             if e:
                 errors.append((i, e))
                 continue

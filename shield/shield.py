@@ -82,7 +82,7 @@ class RuntimeActionShield:
         if cur.op in SCOPED_OPS and not self.repeat_checkable(label):             # bước 3b (SC3): không kiểm được -> fail-closed
             return self._deny(aid, codes, rc.RC_RULE_REGISTRY_UNAVAILABLE, overlap=overlap_in)
         if self.is_repeat(cur, label):                                            # bước 3b (SC3, lệnh lặp)
-            return self._deny(aid, codes, rc.RC_REPEATED_ACTIVE_RULE, overlap=overlap_in)
+            return self._deny(aid, codes, rc.RC_REPEAT_WHILE_ACTIVE, overlap=overlap_in)
 
         if self._hits_protected(cur):                                             # bước 4 (SC1)
             return self._deny(aid, codes, rc.RC_PROTECTED_HOST, overlap=overlap_in)

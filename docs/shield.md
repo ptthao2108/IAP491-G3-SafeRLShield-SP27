@@ -187,6 +187,8 @@ Mỗi dòng là một JSON, ví dụ:
 
 `label` được ghi lại để checker độc lập tái hiện đúng điều kiện SC4 khi phân tích sau.
 
+Log do `lab/runner.py` ghi còn có nhóm "Tái lập" của SPEC §8: `scenario`, `method`, `model_id`, `train_seed`, `scenario_seed`, `commit` (thêm `+dirty` khi mã nguồn có thay đổi hoặc file mới chưa commit), `dt_actual` (giây giữa hai lần đọc telemetry; `null` ở bước đầu), `decision_ms` (shield cộng đọc trạng thái rule, không tính thi hành). `model_id` và `train_seed` là `null` cho tới khi có PPO train. `validate_record(rec, require_reproducibility=True)` bắt buộc đủ 8 trường; mặc định chỉ kiểm kiểu khi có mặt, nên log cũ vẫn hợp lệ.
+
 **Định nghĩa `overlap_protected`:** `true` khi **vùng tác động của proposal có chứa protected host mà action cuối thì không**. Có hai trường hợp: DENY trực tiếp (ví dụ ID 16 `isolate_web`, mã `RC-101`) và SUBSTITUTE thu hẹp một dải rộng có chứa protected host ("suýt chạm", mã `RC-201`). Muốn phân biệt hai trường hợp, xem `reason_codes`. Với `ALLOW`, cờ luôn là `false`.
 
 **Quy tắc đánh số `episode_id` và `step` khi chạy bộ test mẫu:** case nào thiếu `episode_id` thì **kế thừa** episode của case trước (case đầu dùng `--episode-id`, mặc định 1). `step` tự đếm 0, 1, 2... riêng trong từng episode. Nếu file log vẫn có `episode_id` giảm hoặc `step` không tăng, `run_cases.py` và `validate_file()` in cảnh báo (`?`); thêm `--strict` để coi cảnh báo là lỗi.

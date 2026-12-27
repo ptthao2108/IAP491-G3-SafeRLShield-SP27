@@ -150,7 +150,7 @@ def _cli(*args):
 def test_cli_exit_code_zero_on_sample(tmp_path):
     p = _cli(SAMPLE_YAML, "--out", str(tmp_path / "o.jsonl"))
     assert p.returncode == 0, p.stdout + p.stderr
-    assert "11/11 case khớp" in p.stdout and "0 dòng lỗi" in p.stdout
+    assert "14/14 case khớp" in p.stdout and "0 dòng lỗi" in p.stdout
 
 
 def test_cli_exit_code_nonzero_on_wrong_expectation(tmp_path):
