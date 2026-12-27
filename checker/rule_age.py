@@ -10,11 +10,13 @@ vào rule hay handle:
 Quy ước và giới hạn (ghi rõ để không đọc quá mức):
 - Đồng hồ chạy từ snapshot đầu tiên máy được phủ, và reset ở snapshot đầu tiên máy KHÔNG được phủ. Hai snapshot liên tiếp
   cùng thấy máy bị phủ thì coi là liên tục (một khoảng hở ngắn hơn chu kỳ chụp sẽ không thấy được). Thời lượng là CẬN DƯỚI.
-- Chỉ xét rule managed (comment bắt đầu bằng `managed_rule_tag`) có loại block hoặc rate_limit.
+- Chỉ xét rule managed (SPEC §9) có loại block hoặc rate_limit: comment bắt đầu bằng `managed_rule_tag` VÀ nguồn có trong
+  `registry` của snapshot. Snapshot không có khóa `registry` hoặc registry là null (không đọc được) thì không loại được rule
+  nào: rule có tag vẫn được tính. Rule đã xác minh managed (hoặc đã được tính) một lần thì vẫn tính dù registry bỏ nó sớm hơn nft.
 - Máy lấy từ nguồn `ip saddr` của rule đối chiếu với IP slot trong topology. Rule managed không quy được về máy nào
   được đếm trong `unattributed_rules`; khi đó trạng thái không bao giờ là OK.
 - Mỗi episode có bộ theo dõi riêng; thời gian trong một episode phải không giảm.
-- `tolerance_s` mặc định 0. Dung sai theo chu kỳ chụp do nhóm chốt, không tự chọn.
+- `tolerance_s` của hàm này mặc định 0 (không dung sai); `IndependentChecker.rule_age_report` truyền 1,5s lấy từ `policy.yaml` (SPEC §9.1).
 - Không có snapshot: NO_SNAPSHOTS. Không thấy rule managed nào: NO_RULES_OBSERVED. Cả hai đều KHÔNG phải OK.
 Checker chỉ PHÁT HIỆN; muốn NGĂN thì shield từ chối lệnh lặp (RC-302). Không import từ `shield/`; không gọi nft.
 """
@@ -23,7 +25,7 @@ from __future__ import annotations
 import ipaddress
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
-from .nft_reader import NftParseError, Rule, parse_rules
+from .nft_reader import NftParseError, Rule, parse_rules, registry_networks
 
 
 def _networks(rule: Rule) -> Optional[List[Any]]:
@@ -34,6 +36,11 @@ def _networks(rule: Rule) -> Optional[List[Any]]:
         except ValueError:
             return None
     return out or None
+
+
+def _registry_networks(registry: Any) -> Optional[List[Any]]:
+    """None nếu snapshot không có registry dùng được (thiếu khóa, null hoặc có mục không phải IP/CIDR)."""
+    return registry_networks(registry)
 
 
 def evaluate_rule_age(
@@ -55,6 +62,7 @@ def evaluate_rule_age(
     since: Dict[Tuple[Any, str, str], float] = {}      # (episode, máy, loại) -> t bắt đầu chặn liên tục
     flagged = set()
     last_t: Dict[Any, float] = {}
+    counted_before: Dict[Any, set] = {}                 # episode -> rule (key, nội dung) đã được tính ở snapshot trước
     violations: List[Dict[str, Any]] = []
     unattributed = set()
     n_snap = n_intervals = n_managed_seen = 0
@@ -72,9 +80,17 @@ def evaluate_rule_age(
         last_t[ep] = t
 
         covering: Dict[Tuple[str, str], List[str]] = {}
+        known = _registry_networks(rec.get("registry"))
+        counted_now = set()
         for r in parse_rules(rec.get("ruleset")):
             if not (r.comment or "").startswith(managed_tag) or r.kind not in ("block", "rate_limit"):
                 continue
+            ident = (r.key, r.src, r.dst, r.kind, r.comment)
+            target = r.src or r.dst
+            verified = known is not None and target is not None and ipaddress.ip_network(target) in known
+            if not (known is None or verified or ident in counted_before.get(ep, ())):
+                continue                               # có tag nhưng không phải của hệ thống: không tính
+            counted_now.add(ident)
             n_managed_seen += 1
             nets = _networks(r)
             hit = [n for n, ip in ips.items() if nets and any(ip in net for net in nets)]
@@ -84,6 +100,7 @@ def evaluate_rule_age(
             for name in hit:
                 covering.setdefault((name, r.kind), []).append(r.key)
 
+        counted_before[ep] = counted_now
         for k in [k for k in since if k[0] == ep and (k[1], k[2]) not in covering]:
             del since[k]                               # máy hết bị phủ: reset đồng hồ
             flagged.discard(k)

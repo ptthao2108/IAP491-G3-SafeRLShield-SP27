@@ -188,7 +188,7 @@ Không có shield thì ID 13-16 thực thi giống nhau (cả 4 slot cùng /24),
 | (a) Action có thời hạn quá tối đa (ID 17-20) | SUBSTITUTE về block 60s cùng slot | RC-301 |
 | (b) Sau mọi bước thay thế, action là block hoặc rate_limit mà slot đang có rule **cùng loại** (kiểm sau bước thay để block_long và /24 không lọt) | DENY | RC-302 |
 | (c) Nâng rate_limit lên block | không phải lệnh lặp (hai loại khác nhau) | - |
-| (d) Không đọc được trạng thái rule `[OPEN]` | đề xuất DENY (fail-closed) | RC-402 |
+| (d) Không đọc được trạng thái rule | DENY (fail-closed); *Đổi: chốt 2026-12-27 (#47), trước đó `[OPEN]`* | RC-402 |
 
 **SC4, `unblock` xét theo ruleset trước action** `[DRAFT]`
 

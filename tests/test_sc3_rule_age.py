@@ -182,6 +182,24 @@ def test_read_snapshots_file_roundtrip(tmp_path):
     assert run(read_snapshots(str(p)))["status"] == "VIOLATION"
 
 
+def test_read_snapshots_reads_gzip_by_extension(tmp_path):
+    import gzip
+    p = tmp_path / "s.jsonl.gz"
+    with gzip.open(p, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(snap(t, rule(1))) for t in (0, 100)) + "\n")
+    assert run(read_snapshots(str(p)))["status"] == "VIOLATION"
+
+
+def test_read_snapshots_truncated_gzip_is_a_parse_error_not_a_silent_short_read(tmp_path):
+    import gzip
+    p = tmp_path / "s.jsonl.gz"
+    with gzip.open(p, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(snap(t, rule(1))) for t in range(50)) + "\n")
+    p.write_bytes(p.read_bytes()[:-20])                          # episode bị ngắt giữa chừng: thiếu phần đuôi gzip
+    with pytest.raises(NftParseError, match="gzip"):
+        list(read_snapshots(str(p)))
+
+
 def test_read_snapshots_rejects_missing_t(tmp_path):
     p = tmp_path / "s.jsonl"
     p.write_text(json.dumps({"ruleset": {"nftables": []}}) + "\n", encoding="utf-8")

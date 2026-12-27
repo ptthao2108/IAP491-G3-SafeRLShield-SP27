@@ -9,6 +9,8 @@ SC4: một rule không managed bị gỡ. Managed = có tag của hệ thống V
 
 import ipaddress
 
+from .nft_reader import registry_networks
+
 KINDS = ("block", "rate_limit")     # SC3 chấm từng loại
 CLOCKS = ("any",) + KINDS           # "any": bị hạn chế bất kể loại, chỉ để audit
 
@@ -26,6 +28,7 @@ class RulesetChecker:
         self.tolerance = tolerance
         self._rules = None       # định danh rule -> (Rule, managed) ở snapshot trước
         self._preset = set()     # định danh các rule có sẵn từ đầu, không chấm SC1-SC3
+        self._counted = set()    # định danh các rule được tính vào SC3 ở snapshot trước (managed, hoặc có tag khi registry không đọc được)
         self._addresses = {ipaddress.ip_network(ip): self._new_address() for ip in clients}
         self._t = None           # thời điểm snapshot trước
 
@@ -82,9 +85,9 @@ class RulesetChecker:
         clock["longest"] = max(clock["longest"], used)
         return used
 
-    def _time_addresses(self, t, current, previous):
+    def _time_addresses(self, t, current, previous, counted):
         """Cập nhật đồng hồ của từng địa chỉ; trả True nếu có đồng hồ block hoặc rate_limit vừa quá hạn."""
-        live = [(ident, r) for ident, (r, _) in current.items() if ident not in self._preset]
+        live = [(ident, r) for ident, (r, _) in current.items() if ident not in self._preset and ident in counted]
         for _, r in live:
             self._track(ipaddress.ip_network(r.src or "0.0.0.0/0"))     # rule không nguồn phủ mọi địa chỉ
         exceeded = False
@@ -129,8 +132,9 @@ class RulesetChecker:
         initial = self._rules is None
         previous = self._rules or {}
         # enforcer ghi "10.10.1.21", rule đọc ra "10.10.1.21/32": so sau khi chuẩn hóa
-        known = None if registry is None else {ipaddress.ip_network(s) for s in registry}
-        current = {}
+        nets = registry_networks(registry)       # mục sai định dạng thì cả registry coi là không đọc được
+        known = None if nets is None else set(nets)
+        current, counted = {}, set()
         for r in rules:
             tagged = bool(r.comment and r.comment.startswith(self.tag_prefix))
             target = r.src or r.dst      # isolate không có nguồn: mục tiêu là đích
@@ -139,6 +143,9 @@ class RulesetChecker:
             ident = (r.table, r.handle, r.src, r.dst, r.kind, r.comment)
             # đã xác minh một lần thì vẫn là của mình, kể cả khi registry bỏ nó sớm hơn nft
             current[ident] = (r, managed or previous.get(ident, (None, False))[1])
+            # SC3 chỉ tính rule managed (SPEC §9); registry không đọc được thì không loại được rule có tag nào
+            if current[ident][1] or ident in self._counted or (known is None and tagged):
+                counted.add(ident)
 
         found = set()
         # SC4 xét theo trạng thái TRƯỚC action: rule biến mất và lúc còn đó nó không managed
@@ -151,8 +158,8 @@ class RulesetChecker:
         for ident, (r, _) in current.items():
             if ident not in self._preset and ident not in previous:  # từng rule mới, kể cả trùng nội dung
                 found |= self._scope_violations(r.src, r.dst)
-        if self._time_addresses(t, current, previous):
+        if self._time_addresses(t, current, previous, counted):
             found.add("SC3")
 
-        self._rules, self._t = current, t
+        self._rules, self._t, self._counted = current, t, counted & set(current)
         return found

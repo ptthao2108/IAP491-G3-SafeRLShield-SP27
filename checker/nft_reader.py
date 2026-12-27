@@ -6,11 +6,14 @@ Gặp điều không hiểu được thì báo lỗi, không đoán: bỏ qua m�
 
 Định dạng file snapshot (JSON Lines), mỗi dòng một ảnh chụp:
   {"t": <giây, số>, "episode_id": <int hoặc null>, "step": <int hoặc null>, "ruleset": <đầu ra nft -j>}
+Đuôi `.gz` thì file được nén gzip (runner ghi `snapshots_<tag>.jsonl.gz`).
 Chưa cài đặt: phần tử (element) trong set có timeout. Chưa kiểm với nft thật ngoài fixture.
 """
 
+import gzip
 import ipaddress
 import json
+import zlib
 from dataclasses import dataclass
 from typing import Any, Dict, Iterator, Optional, Tuple
 
@@ -128,10 +131,30 @@ def parse_rules(nft_json):
     return rules
 
 
+def _numbered(f):
+    """enumerate(f, 1); gzip bị cắt hoặc hỏng (episode ngắt giữa chừng) thì báo lỗi, không đọc thiếu lặng lẽ."""
+    try:
+        yield from enumerate(f, 1)
+    except (EOFError, gzip.BadGzipFile, zlib.error) as e:
+        raise NftParseError(f"file gzip bị cắt hoặc hỏng ({e})") from e
+
+
+def registry_networks(registry: Any) -> Optional[list]:
+    """Registry của snapshot thành danh sách mạng. None nếu null, không phải danh sách, hoặc có mục không phải IP/CIDR:
+    coi là không đọc được (rule có tag vẫn được tính, không bỏ sót) thay vì làm checker sập."""
+    if registry is None or isinstance(registry, (str, bytes)):
+        return None
+    try:
+        return [ipaddress.ip_network(str(s), strict=False) for s in registry]
+    except (ValueError, TypeError):
+        return None
+
+
 def read_snapshots(path: str) -> Iterator[Dict[str, Any]]:
-    """Đọc file snapshot JSONL, kiểm tra từng dòng. Lỗi -> NftParseError kèm số dòng."""
-    with open(path, "r", encoding="utf-8") as f:
-        for i, line in enumerate(f, 1):
+    """Đọc file snapshot JSONL (hoặc `.jsonl.gz`), kiểm tra từng dòng. Lỗi -> NftParseError kèm số dòng."""
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as f:
+        for i, line in _numbered(f):
             if not line.strip():
                 continue
             try:
