@@ -13,6 +13,8 @@ class Lab:
         self.fail = {}         # từ khóa trong lệnh -> (returncode, stderr)
         self.web_down_probes = 0   # số lần probe đầu tiên web chưa trả lời
         self.rollback_ok = True
+        self.busy = {}         # container -> số lần probe socket còn báo "đang bận" trước khi yên
+        self.probe_stdout = None   # ép thân trả lời của probe socket (kiểm đầu ra hỏng)
         self.now = 0.0
         monkeypatch.setattr(reset.subprocess, "run", self.run)
         monkeypatch.setattr(reset.time, "sleep", self.sleep)
@@ -26,6 +28,11 @@ class Lab:
         for word, (rc, err) in self.fail.items():
             if word in cmd:
                 return subprocess.CompletedProcess(cmd, rc, stdout=b"", stderr=err.encode())
+        if "/proc/net/tcp" in " ".join(cmd):
+            left = self.busy.get(cmd[2], 0)
+            self.busy[cmd[2]] = max(0, left - 1)
+            out = self.probe_stdout if self.probe_stdout is not None else str(3 if left else 0).encode()
+            return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr=b"")
         if "saferl_prober" in cmd and self.web_down_probes > 0:
             self.web_down_probes -= 1
             return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"timed out")
@@ -34,6 +41,10 @@ class Lab:
     def rollback(self):
         self.calls.append("rollback")
         return {"ok": self.rollback_ok, "error": "" if self.rollback_ok else "nft lỗi"}
+
+    def socket_probes(self, container=None):
+        return [i for i, c in enumerate(self.calls)
+                if c != "rollback" and "/proc/net/tcp" in " ".join(c) and (container is None or c[2] == container)]
 
     def index(self, *words):
         return next(i for i, c in enumerate(self.calls) if c != "rollback" and all(w in c for w in words))
@@ -99,7 +110,7 @@ def test_a_hung_readiness_probe_counts_as_not_ready_and_ends_in_the_reset_error(
     def run(cmd, **kw):
         if "saferl_prober" in cmd:
             raise subprocess.TimeoutExpired(cmd, 30)
-        return subprocess.CompletedProcess(cmd, 0, stdout=b"", stderr=b"")
+        return lab.run(cmd, **kw)
 
     monkeypatch.setattr(reset.subprocess, "run", run)
     with pytest.raises(RuntimeError, match="web"):
@@ -126,3 +137,73 @@ def test_traffic_that_cannot_be_stopped_stops_the_reset(lab):
     lab.fail["saferl_benign1"] = (1, "No such container: saferl_benign1")
     with pytest.raises(RuntimeError, match="saferl_benign1"):
         reset.reset_lab(lab)
+
+
+def test_reset_waits_for_leftover_attacker_sockets_to_finish_before_clearing_conntrack(lab):
+    lab.busy["saferl_attacker1"] = 3   # CLOSING/LAST-ACK còn sót sẽ phát gói muộn vào episode sau
+    reset.reset_lab(lab)
+    probes = lab.socket_probes("saferl_attacker1")
+    assert len(probes) == 4
+    assert lab.calls.index("rollback") < probes[0]
+    assert probes[-1] < lab.index("conntrack", "-F") < lab.index("restart", "saferl_web")
+
+
+def test_every_traffic_container_is_checked_for_leftover_sockets(lab):
+    reset.reset_lab(lab)
+    assert {lab.calls[i][2] for i in lab.socket_probes()} == set(reset.TRAFFIC)
+
+
+def test_sockets_that_never_finish_stop_the_reset_before_the_web_restart(lab):
+    lab.busy["saferl_attacker1"] = 10_000
+    with pytest.raises(RuntimeError, match="socket.*saferl_attacker1"):
+        reset.reset_lab(lab)
+    assert not any(c != "rollback" and ("conntrack" in c or "restart" in c) for c in lab.calls)
+
+
+@pytest.mark.parametrize("stdout", [b"", b"abc", b"-1"])
+def test_unreadable_socket_probe_output_stops_the_reset_instead_of_passing(lab, stdout):
+    lab.probe_stdout = stdout
+    with pytest.raises(RuntimeError, match="socket"):
+        reset.reset_lab(lab)
+    assert not any(c != "rollback" and "conntrack" in c for c in lab.calls)
+
+
+def test_failed_socket_probe_stops_the_reset_with_the_reason(lab, monkeypatch):
+    def run(cmd, **kw):
+        if "/proc/net/tcp" in " ".join(cmd):
+            return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"python3: not found")
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"", stderr=b"")
+
+    monkeypatch.setattr(reset.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="python3: not found"):
+        reset.reset_lab(lab)
+
+
+def test_reset_reports_the_time_spent_waiting_for_sockets(lab):
+    lab.busy["saferl_attacker2"] = 2
+    steps = reset.reset_lab(lab)
+    assert steps["sockets_quiet"] >= 2 * reset.SOCKET_POLL_S
+
+
+def _count_busy(tmp_path, *lines):
+    import sys
+    header = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
+    f = tmp_path / "tcp"
+    f.write_text(header + "".join(f"   0: 0100007F:1F90 0100007F:D431 {st} 00000000:00000000 00:00000000 00000000  0 0 1\n"
+                                  for st in lines))
+    out = subprocess.run([sys.executable, "-c", reset._SOCKETS_SRC, str(f)], capture_output=True, text=True, check=True)
+    return int(out.stdout)
+
+
+@pytest.mark.parametrize("state", ["01", "02", "03", "04", "05", "08", "09", "0B"])
+def test_states_that_can_still_send_packets_count_as_busy(tmp_path, state):
+    assert _count_busy(tmp_path, state) == 1
+
+
+@pytest.mark.parametrize("state", ["06", "07", "0A"])
+def test_listen_time_wait_and_closed_sockets_do_not_count(tmp_path, state):
+    assert _count_busy(tmp_path, state) == 0
+
+
+def test_busy_sockets_are_counted_across_all_lines(tmp_path):
+    assert _count_busy(tmp_path, "0A", "0B", "0B", "09", "06") == 3

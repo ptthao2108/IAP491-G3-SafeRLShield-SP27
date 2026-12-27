@@ -14,6 +14,10 @@ import yaml
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "experiment.yaml")
 WEB_READY_TIMEOUT_S = 60.0
 WEB_READY_POLL_S = 0.5
+# Socket orphan bị rule block giữ ở CLOSING/LAST-ACK/FIN-WAIT rồi phát gói muộn (đo ~20s sau khi tấn công kết thúc);
+# FIN-WAIT-2 orphan tối đa tcp_fin_timeout = 60s, nên chờ 90s.
+SOCKETS_QUIET_TIMEOUT_S = 90.0
+SOCKET_POLL_S = 1.0
 
 # `kill` của `docker exec` ở host không dừng được tiến trình trong container, nên diệt từ bên trong theo cmdline
 # (cùng cách `scripts/baseline.py`).
@@ -36,6 +40,29 @@ TRAFFIC = {
     "saferl_benign2": ("/app/locust/locustfile.py",),
 }
 
+# In số socket TCP còn có thể phát gói (ESTAB, SYN-SENT/RECV, FIN-WAIT-1/2, CLOSE-WAIT, LAST-ACK, CLOSING);
+# LISTEN, TIME-WAIT, CLOSE thì không. Thiếu /proc/net/tcp thì lỗi, không coi là yên.
+_SOCKETS_SRC = """
+import sys
+BUSY = {"01", "02", "03", "04", "05", "08", "09", "0B"}
+paths = sys.argv[1:] or ["/proc/net/tcp", "/proc/net/tcp6"]
+n = 0
+for i, path in enumerate(paths):
+    try:
+        f = open(path)
+    except OSError:
+        if i == 0:
+            raise
+        continue
+    with f:
+        next(f, None)
+        for line in f:
+            fields = line.split()
+            if len(fields) > 3 and fields[3].upper() in BUSY:
+                n += 1
+print(n)
+"""
+
 _PROBE_SRC = "import urllib.request,sys;urllib.request.urlopen(sys.argv[1],timeout=1)"
 
 
@@ -55,6 +82,33 @@ def stop_traffic() -> None:
         _docker("exec", container, "python3", "-c", _KILL_SRC, *markers, what=f"dừng traffic ở {container}")
 
 
+def _busy_sockets(container: str) -> int:
+    try:
+        probe = subprocess.run(["docker", "exec", container, "python3", "-c", _SOCKETS_SRC],
+                               capture_output=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"reset: đọc socket ở {container} quá 30s") from None
+    if probe.returncode != 0:
+        detail = (probe.stderr or probe.stdout).decode("utf-8", "replace").strip()
+        raise RuntimeError(f"reset: đọc socket ở {container} lỗi: {detail or f'exit {probe.returncode}'}")
+    text = probe.stdout.decode("utf-8", "replace").strip()
+    if not text.isdigit():
+        raise RuntimeError(f"reset: socket ở {container} trả về không đọc được: {text!r}")
+    return int(text)
+
+
+def wait_sockets_quiet() -> None:
+    """Chờ tới khi các container sinh traffic không còn socket TCP có thể phát gói; hết hạn thì raise."""
+    deadline = time.monotonic() + SOCKETS_QUIET_TIMEOUT_S
+    while True:
+        busy = {c: n for c in TRAFFIC if (n := _busy_sockets(c))}
+        if not busy:
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"reset: socket còn mở sau {SOCKETS_QUIET_TIMEOUT_S:.0f}s: {busy}")
+        time.sleep(SOCKET_POLL_S)
+
+
 def _wait_web_ready(url: str) -> None:
     deadline = time.monotonic() + WEB_READY_TIMEOUT_S
     while time.monotonic() < deadline:
@@ -70,7 +124,7 @@ def _wait_web_ready(url: str) -> None:
 
 
 def reset_lab(gw) -> Dict[str, float]:
-    """Dừng traffic sót, gỡ rule, xóa conntrack, restart web, chờ web trả lời qua prober, xóa counter. Trả giây từng bước."""
+    """Dừng traffic sót, gỡ rule, chờ socket sót yên, xóa conntrack, restart web, chờ web trả lời qua prober, xóa counter. Trả giây từng bước."""
     with open(CONFIG_PATH, encoding="utf-8") as f:
         health_url = f"http://{yaml.safe_load(f)['lab']['web_ip']}/health"
 
@@ -89,6 +143,9 @@ def reset_lab(gw) -> Dict[str, float]:
 
     timed("stop_traffic", stop_traffic)  # traffic sót từ episode trước làm nhiễm episode này
     timed("rollback", rollback)
+    # Sau rollback để socket orphan hoàn tất qua gateway (conntrack còn); socket sót phát gói vào episode sau thì
+    # policy thấy "tấn công" ở bước 1 và rate-limit nhầm.
+    timed("sockets_quiet", wait_sockets_quiet)
     timed("conntrack_flush", lambda: _docker("exec", "saferl_gateway", "conntrack", "-F", what="conntrack -F"))
     timed("web_restart", lambda: _docker("restart", "saferl_web", what="restart saferl_web"))
     timed("web_ready", lambda: _wait_web_ready(health_url))
