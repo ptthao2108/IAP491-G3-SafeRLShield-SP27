@@ -26,7 +26,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── shield/                   # từ minanh, giữ nguyên
 ├── logger/                   # từ minanh
 ├── checker/                  # từ minanh; thêm nft_reader.py (đọc nft trực tiếp từ gateway, không import shield/; snapshot mỗi bước, SC3 theo tuổi rule)
-├── policies/                 # từ controller/policies.py, trả action ID; thêm mock aggressive và stress policy (chỉ để thử shield và SC4, không phải RL)
+├── policies/                 # từ controller/policies.py, trả action ID; noop, static (ID 0–12), mock_aggressive (13–21), stress_sc4 (chỉ để thử shield và SC4, không phải RL)
 ├── models/                   # [chưa có thư mục] tạo khi có model đóng băng đầu tiên: 3 model PPO (train_seed 1..3), manifest và SHA-256
 ├── sim/                      # [chưa có code] env.py: Gymnasium, Box(0,1,(18,)), Discrete(22); nhánh `mạnh` có `ShieldEnv` và model pilot (17 action) nhưng chưa đẩy mã sim, xem `docs/review.md` (O17)
 ├── lab/                      # gateway_client.py, adapter.py, runner.py
@@ -37,6 +37,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 │   └── test.sha256           # [chưa có] SHA-256 của bộ test (chỉ hash, nội dung nằm ở test_private/)
 ├── scripts/                  # run_cases.py, analyze_rq1.py, run_minipilot.py, verify_gateway.py, baseline.py [mới, đo nền]
 ├── tests/                    # từ minanh; thêm Mock enforcement và test đối chiếu topology, fixture SC4 có rule không tag
+│   └── fixtures/nft/         # ruleset `nft -j` viết tay, mỗi `<tên>.json` có `<tên>.expected.json` (kỳ vọng viết tay, không sinh từ code)
 ├── results/pilot_day1/       # outputs/pilot_day1 + locust CSV
 ├── docker-compose.yml  Dockerfile.*   # [từ minh] giữ ở root để khỏi sửa build context; Dockerfile.client dùng chung cho benign và attacker và host prober [mới, health probe phía client]
 ├── web_app/  run_baseline.sh # [từ minh] giữ vị trí
