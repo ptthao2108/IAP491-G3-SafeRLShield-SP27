@@ -26,3 +26,20 @@ def test_episode_terminates_at_configured_horizon():
     _, _, terminated, _, _ = env.step(0)
     assert terminated is True
     env.close()
+
+
+def test_rule_transitions_follow_spec():
+    env = SafeRLShieldEnv()
+    env.reset(seed=1, options={"flows": [(2, "http_flood", 200, 0, 200)]})
+    assert env.step(7)[4]["executed_id"] == 7     # rate_limit S2
+    assert env.step(8)[4]["executed_id"] == 8     # nâng lên block
+    assert env.step(8)[4]["executed_id"] == 0     # không gia hạn
+    assert env.step(7)[4]["executed_id"] == 0     # không hạ cấp
+
+
+def test_scenario_seed_is_reproducible():
+    def run():
+        env = SafeRLShieldEnv()
+        env.reset(seed=123)
+        return np.stack([env.step(i % 22)[0] for i in range(200)])
+    assert np.array_equal(run(), run())

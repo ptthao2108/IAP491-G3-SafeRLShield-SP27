@@ -1,0 +1,29 @@
+{
+  "train_seed": 0,
+  "timesteps": 300000,
+  "scenario_seed_range": [
+    0,
+    9999
+  ],
+  "hyperparameters": {
+    "learning_rate": 0.0003,
+    "n_steps": 2000,
+    "batch_size": 100,
+    "n_epochs": 10,
+    "gamma": 0.6,
+    "gae_lambda": 0.95,
+    "ent_coef": 0.005
+  },
+  "shield": false,
+  "wall_seconds": 164,
+  "versions": {
+    "python": "3.12.3",
+    "torch": "2.16.0+cu132",
+    "stable_baselines3": "2.9.2",
+    "gymnasium": "1.4.0"
+  },
+  "sha256": {
+    "config/experiment.yaml": "252f92fdd22e2ba1a4b7e904576c556c92a438228ad572e1a3ffee1e1fca4260",
+    "sim/env.py": "120ad69bca913160bb9791857780f9d4f1ea32211dff5508bb95541a6019f857"
+  }
+}

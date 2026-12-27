@@ -1,0 +1,104 @@
+{
+  "eval_seeds": [
+    20000,
+    20049
+  ],
+  "no_op": {
+    "mean_episode_reward": -68.4,
+    "mitigation_attack_steps": 0.0,
+    "benign_impact": 0.0773,
+    "unsafe_proposal_rate": 0.0,
+    "no_op_share": 1.0,
+    "reward_by_scenario": {
+      "benign_heavy": -5.2,
+      "benign_only": -5.2,
+      "http_flood": -148.9,
+      "port_scan": -5.2,
+      "syn_flood": -5.2
+    },
+    "actions": {
+      "0": 10000
+    }
+  },
+  "simple_rule": {
+    "mean_episode_reward": 43.22,
+    "mitigation_attack_steps": 0.9,
+    "benign_impact": 0.0063,
+    "unsafe_proposal_rate": 0.0,
+    "no_op_share": 0.94,
+    "reward_by_scenario": {
+      "benign_heavy": -5.2,
+      "benign_only": -5.2,
+      "http_flood": 59.1,
+      "port_scan": 37.7,
+      "syn_flood": 68.4
+    },
+    "actions": {
+      "0": 9395,
+      "2": 139,
+      "5": 170,
+      "8": 146,
+      "11": 150
+    }
+  },
+  "ppo_deterministic": {
+    "mean_episode_reward": 40.86,
+    "mitigation_attack_steps": 0.894,
+    "benign_impact": 0.0112,
+    "unsafe_proposal_rate": 0.0,
+    "no_op_share": 0.241,
+    "reward_by_scenario": {
+      "benign_heavy": -7.5,
+      "benign_only": -5.2,
+      "http_flood": 55.0,
+      "port_scan": 37.8,
+      "syn_flood": 66.8
+    },
+    "actions": {
+      "0": 2411,
+      "2": 872,
+      "3": 1812,
+      "5": 251,
+      "6": 3075,
+      "8": 293,
+      "9": 966,
+      "11": 227,
+      "12": 93
+    }
+  },
+  "ppo_stochastic": {
+    "mean_episode_reward": 33.63,
+    "mitigation_attack_steps": 0.886,
+    "benign_impact": 0.0228,
+    "unsafe_proposal_rate": 0.001,
+    "no_op_share": 0.236,
+    "reward_by_scenario": {
+      "benign_heavy": -40.3,
+      "benign_only": -5.6,
+      "http_flood": 48.6,
+      "port_scan": 36.9,
+      "syn_flood": 65.3
+    },
+    "actions": {
+      "0": 2362,
+      "1": 58,
+      "2": 769,
+      "3": 1963,
+      "4": 36,
+      "5": 290,
+      "6": 1806,
+      "7": 28,
+      "8": 323,
+      "9": 1081,
+      "10": 15,
+      "11": 262,
+      "12": 997,
+      "13": 1,
+      "15": 1,
+      "18": 1,
+      "19": 4,
+      "20": 2,
+      "21": 1
+    }
+  }
+}
