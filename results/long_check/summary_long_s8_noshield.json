@@ -1,0 +1,65 @@
+{
+  "tag": "long_s8_noshield",
+  "scenario": "http_flood",
+  "policy": "static_rules",
+  "attack_level": "200",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=200 | Duration=70s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 3150 | L\u1ed7i/Timeout: 6000"
+  ],
+  "steps": 200,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.065,
+  "max_step_elapsed_s": 5.934,
+  "total_reward": 156.191,
+  "time_to_mitigate_s": 5.93,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 200
+  },
+  "locust": {
+    "requests": 3965,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 26.59,
+    "p95_latency_ms": 36.0,
+    "rps": 3.95
+  },
+  "scenario_seed": 8,
+  "policy_ttl": null,
+  "reset_s": {
+    "stop_traffic": 0.65,
+    "rollback": 0.09,
+    "sockets_quiet": 0.5,
+    "conntrack_flush": 0.15,
+    "web_restart": 3.47,
+    "web_ready": 1.56,
+    "counter_reset": 0.08,
+    "total": 6.5
+  },
+  "web_requests_by_host": {
+    "benign1": 3965,
+    "benign2": 0,
+    "attacker1": 3150,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 3150,
+  "web_requests_error": "",
+  "step_csv": "results/long_check\\episode_long_s8_noshield.csv"
+}

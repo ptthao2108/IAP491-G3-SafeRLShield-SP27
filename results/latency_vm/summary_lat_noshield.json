@@ -1,0 +1,50 @@
+{
+  "tag": "lat_noshield",
+  "scenario": "http_flood",
+  "policy": "static_rules",
+  "attack_level": "200",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=200 | Duration=40s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 1550 | L\u1ed7i/Timeout: 3400"
+  ],
+  "steps": 10,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 3.61,
+  "max_step_elapsed_s": 6.356,
+  "total_reward": 0.449,
+  "time_to_mitigate_s": 6.36,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 10
+  },
+  "locust": {
+    "error": "Missing /home/<user>/saferl_shield_run/results/lab_runs/locust/pilot_day1/lat_noshield_stats.csv"
+  },
+  "scenario_seed": 1,
+  "policy_ttl": null,
+  "web_requests_by_host": {
+    "benign1": 204,
+    "benign2": 0,
+    "attacker1": 1550,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 1550,
+  "web_requests_error": "",
+  "step_csv": "results/latency_vm/episode_lat_noshield.csv"
+}
