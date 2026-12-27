@@ -1,0 +1,123 @@
+
+######## PROBE (đợt D): A mới so với A cũ | benign rps nền A cũ=3.89  A mới=3.90
+ô chung: 7 | chỉ có ở A mới: [] | chỉ có ở A cũ: []
+
+[p95_ms] trung vị A mới trong dải A cũ: 3/7 ô
+    LỆCH D rate_limit_probe rl=50 ttl=None http_flood 200: A cũ 460.000..520.000 | A mới trung vị 430.000
+    LỆCH D rate_limit_probe rl=100 ttl=None http_flood 200: A cũ 470.000..530.000 | A mới trung vị 290.000
+    LỆCH D rate_limit_probe rl=300 ttl=None http_flood 200: A cũ 530.000..550.000 | A mới trung vị 490.000
+    LỆCH A no_defense rl=None ttl=None http_flood 200: A cũ 830.000..840.000 | A mới trung vị 770.000
+
+[availability] trung vị A mới trong dải A cũ: 7/7 ô
+
+[benign_lost] trung vị A mới trong dải A cũ: 6/7 ô
+    LỆCH A no_defense rl=None ttl=None http_flood 200: A cũ 0.172..0.195 | A mới trung vị 0.167
+
+[reduction] trung vị A mới trong dải A cũ: 2/6 ô
+    LỆCH D rate_limit_probe rl=50 ttl=None http_flood 200: A cũ 0.625..0.640 | A mới trung vị 0.689
+    LỆCH D rate_limit_probe rl=100 ttl=None http_flood 200: A cũ 0.645..0.651 | A mới trung vị 0.679
+    LỆCH D rate_limit_probe rl=150 ttl=None http_flood 200: A cũ 0.637..0.642 | A mới trung vị 0.685
+    LỆCH D rate_limit_probe rl=300 ttl=None http_flood 200: A cũ 0.572..0.583 | A mới trung vị 0.596
+nhiễu p95_ms: độ rộng trung vị 3 lượt A cũ 50.000 | A mới 60.000
+nhiễu benign_lost: độ rộng trung vị 3 lượt A cũ 0.023 | A mới 0.018
+
+######## TTL-TEST: A mới so với A cũ | benign rps nền A cũ=3.89  A mới=3.90
+ô chung: 3 | chỉ có ở A mới: [] | chỉ có ở A cũ: []
+
+[p95_ms] trung vị A mới trong dải A cũ: 1/3 ô
+    LỆCH A no_defense rl=None ttl=None http_flood 200: A cũ 780.000..830.000 | A mới trung vị 860.000
+    LỆCH D rate_limit_probe rl=150 ttl=60 http_flood 200: A cũ 270.000..450.000 | A mới trung vị 470.000
+
+[availability] trung vị A mới trong dải A cũ: 3/3 ô
+
+[benign_lost] trung vị A mới trong dải A cũ: 3/3 ô
+
+[reduction] trung vị A mới trong dải A cũ: 2/3 ô
+    LỆCH D rate_limit_probe rl=150 ttl=60 http_flood 200: A cũ 0.659..0.678 | A mới trung vị 0.657
+nhiễu p95_ms: độ rộng trung vị 3 lượt A cũ 80.000 | A mới 80.000
+nhiễu benign_lost: độ rộng trung vị 3 lượt A cũ 0.023 | A mới 0.020
+
+######## PROBE (đợt D): A mới so với B (Kali) | benign rps nền B (Kali)=3.90  A mới=3.90
+ô chung: 7 | chỉ có ở A mới: [] | chỉ có ở B (Kali): []
+
+[p95_ms] trung vị A mới trong dải B (Kali): 5/7 ô
+    LỆCH D rate_limit_probe rl=100 ttl=None http_flood 200: B (Kali) 370.000..570.000 | A mới trung vị 290.000
+    LỆCH A no_defense rl=None ttl=None http_flood 200: B (Kali) 910.000..950.000 | A mới trung vị 770.000
+
+[availability] trung vị A mới trong dải B (Kali): 7/7 ô
+
+[benign_lost] trung vị A mới trong dải B (Kali): 5/7 ô
+    LỆCH D rate_limit_probe rl=500 ttl=None http_flood 200: B (Kali) 0.023..0.038 | A mới trung vị 0.021
+    LỆCH A no_defense rl=None ttl=None http_flood 200: B (Kali) 0.182..0.215 | A mới trung vị 0.167
+
+[reduction] trung vị A mới trong dải B (Kali): 3/6 ô
+    LỆCH D rate_limit_probe rl=50 ttl=None http_flood 200: B (Kali) 0.699..0.726 | A mới trung vị 0.689
+    LỆCH D rate_limit_probe rl=100 ttl=None http_flood 200: B (Kali) 0.704..0.707 | A mới trung vị 0.679
+    LỆCH D rate_limit_probe rl=150 ttl=None http_flood 200: B (Kali) 0.672..0.678 | A mới trung vị 0.685
+nhiễu p95_ms: độ rộng trung vị 3 lượt B (Kali) 150.000 | A mới 60.000
+nhiễu benign_lost: độ rộng trung vị 3 lượt B (Kali) 0.023 | A mới 0.018
+
+######## TTL-TEST: A mới so với B (Kali) | benign rps nền B (Kali)=3.90  A mới=3.90
+ô chung: 3 | chỉ có ở A mới: [] | chỉ có ở B (Kali): []
+
+[p95_ms] trung vị A mới trong dải B (Kali): 2/3 ô
+    LỆCH A no_defense rl=None ttl=None http_flood 200: B (Kali) 920.000..960.000 | A mới trung vị 860.000
+
+[availability] trung vị A mới trong dải B (Kali): 3/3 ô
+
+[benign_lost] trung vị A mới trong dải B (Kali): 2/3 ô
+    LỆCH A no_defense rl=None ttl=None http_flood 200: B (Kali) 0.205..0.223 | A mới trung vị 0.185
+
+[reduction] trung vị A mới trong dải B (Kali): 1/3 ô
+    LỆCH D rate_limit_probe rl=150 ttl=30 http_flood 200: B (Kali) 0.625..0.644 | A mới trung vị 0.625
+    LỆCH D rate_limit_probe rl=150 ttl=60 http_flood 200: B (Kali) 0.670..0.690 | A mới trung vị 0.657
+nhiễu p95_ms: độ rộng trung vị 3 lượt B (Kali) 130.000 | A mới 80.000
+nhiễu benign_lost: độ rộng trung vị 3 lượt B (Kali) 0.018 | A mới 0.020
+
+[3] Mức rate-limit chọn (K4) và mitigation theo request (đợt D)
+--- A cũ probe
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+rate=  50 reduction=[0.64, 0.637, 0.625] benign_lost=[0.041, 0.026, 0.01] p95_ms=[520, 460, 500] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.645, 0.645, 0.651] benign_lost=[0.026, 0.023, 0.041] p95_ms=[500, 530, 470] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.637, 0.642, 0.641] benign_lost=[0.026, 0, 0.018] p95_ms=[520, 420, 520] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.583, 0.578, 0.572] benign_lost=[0.026, 0.015, 0.031] p95_ms=[540, 550, 530] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.513, 0.51, 0.51] benign_lost=[0.039, 0.01, 0.005] p95_ms=[470, 510, 520] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+--- B (Kali) probe
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+rate=  50 reduction=[0.725, 0.726, 0.699] benign_lost=[0.041, 0.013, 0.008] p95_ms=[510, 220, 470] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.704, 0.707, 0.706] benign_lost=[0.023, 0.008, 0.023] p95_ms=[500, 370, 570] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.678, 0.672, 0.677] benign_lost=[0.038, 0.021, 0.013] p95_ms=[410, 400, 550] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.582, 0.603, 0.586] benign_lost=[0.041, 0.031, 0.018] p95_ms=[490, 600, 560] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.505, 0.514, 0.515] benign_lost=[0.038, 0.023, 0.023] p95_ms=[520, 300, 260] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+--- A mới probe
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+rate=  50 reduction=[0.674, 0.69, 0.689] benign_lost=[0.031, 0.026, 0.018] p95_ms=[450, 430, 420] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.679, 0.678, 0.689] benign_lost=[0.026, 0.023, 0.003] p95_ms=[500, 290, 260] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.69, 0.685, 0.66] benign_lost=[0.013, 0.023, 0.003] p95_ms=[270, 450, 500] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.596, 0.595, 0.601] benign_lost=[0.036, 0.013, 0.018] p95_ms=[540, 490, 430] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.522, 0.511, 0.509] benign_lost=[0.023, 0.021, 0.015] p95_ms=[480, 500, 440] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+
+[4] TTL-test: mitigation theo TTL
+--- A cũ ttl
+rate= 150 ttl= 30s theo request (access log)=0.707  theo gói (báo thêm)=0.775
+rate= 150 ttl= 60s theo request (access log)=0.720  theo gói (báo thêm)=0.797
+--- B (Kali) ttl
+rate= 150 ttl= 30s theo request (access log)=0.687  theo gói (báo thêm)=0.766
+rate= 150 ttl= 60s theo request (access log)=0.701  theo gói (báo thêm)=0.789
+--- A mới ttl
+rate= 150 ttl= 30s theo request (access log)=0.704  theo gói (báo thêm)=0.772
+rate= 150 ttl= 60s theo request (access log)=0.706  theo gói (báo thêm)=0.785
+
+[6] Thời gian và hợp lệ
+  probe A cũ     :  21 episode, tổng    2855 s =  0.79 h, trung bình  135.9 s, hợp lệ 21/21 | không hợp lệ: không có
+  probe B (Kali) :  21 episode, tổng    2990 s =  0.83 h, trung bình  142.4 s, hợp lệ 21/21 | không hợp lệ: không có
+  probe A mới    :  21 episode, tổng    2857 s =  0.79 h, trung bình  136.1 s, hợp lệ 21/21 | không hợp lệ: không có
+  ttl   A cũ     :   9 episode, tổng    1225 s =  0.34 h, trung bình  136.1 s, hợp lệ 9/9 | không hợp lệ: không có
+  ttl   B (Kali) :   9 episode, tổng    1281 s =  0.36 h, trung bình  142.3 s, hợp lệ 9/9 | không hợp lệ: không có
+  ttl   A mới    :   9 episode, tổng    1228 s =  0.34 h, trung bình  136.4 s, hợp lệ 9/9 | không hợp lệ: không có

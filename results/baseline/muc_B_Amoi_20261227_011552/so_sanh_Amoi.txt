@@ -1,0 +1,129 @@
+######## A cũ  (d:/IAP491_SafeRL/IAP491-G3-SafeRLShield-SP27/results/baseline/muc_B_20261225_000808)
+luot: 27 | khong hop le: []
+benign-only, request xong moi vong: {1: 235, 2: 239, 3: 232}
+phase             n       avail benign_p95_ms    mat_%  probe_p95        conn/s   atk_cpu tel_max_s web_miss  conns
+idle              3 1.000..1.000~1.000             -        -     4..5~5        0..0~0 0.00..0.00~0.00 0.10..0.19~0.11        0 0..0~0
+benign            3 1.000..1.000~1.000     34..35~35        -     4..4~4        0..0~0 0.00..0.00~0.00 0.10..0.11~0.11        0 0..0~0
+http_flood_c100   3 1.000..1.000~1.000  374..454~388 11..19~18 382..390~388  313..316~315 0.30..0.30~0.30 0.90..1.04~0.96        0 100..103~100
+http_flood_c200   3 1.000..1.000~1.000  768..831~784 30..34~31 793..873~805  294..299~298 0.29..0.31~0.30 1.22..1.42~1.32        0 200..202~202
+http_flood_c400   3 1.000..1.000~1.000 1535..1714~1591 51..53~51 1550..1590~1566  276..289~280 0.23..0.26~0.24 2.06..2.13~2.12        0 400..401~400
+port_scan         3 1.000..1.000~1.000     34..35~34 -2..1~-0     4..5~5     67..67~67 0.00..0.00~0.00 0.10..0.17~0.16        0 0..0~0
+syn_500           3 1.000..1.000~1.000     33..33~33 -1..3~-1     3..3~3  451..452~452 0.07..0.07~0.07 0.81..0.83~0.83        0 0..0~0
+syn_2000          3 1.000..1.000~1.000     33..33~33   0..2~1     2..2~2 1504..1519~1511 0.11..0.12~0.11 1.80..2.02~1.85        0 0..0~0
+syn_max           3 1.000..1.000~1.000     33..33~33  -8..3~0     3..3~3 44480..45072~44782 0.96..0.97~0.96 3.03..3.35~3.09        0 0..0~0
+
+benign moi ket noi/s: 0.73..1.23~1.00 | goi/s: 14.2..16.5~15.2 | goi/s max: 16.7..20.6~18.3
+port_scan | attacker goi/s: 67..67~67 | SYN != cong 80: [3996, 3996, 3996] | web song sau: True | nft_read max: 0.09..0.14~0.10 | step dt max: 5.08..5.12~5.09
+syn_500 | attacker goi/s: 451..452~452 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.14~0.09 | step dt max: 5.09..5.09~5.09
+syn_2000 | attacker goi/s: 1504..1519~1511 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.10~0.10 | step dt max: 5.09..5.09~5.09
+syn_max | attacker goi/s: 44480..45072~44782 | SYN != cong 80: - | web song sau: True | nft_read max: 0.10..0.11~0.11 | step dt max: 5.09..5.17~5.12
+http_flood_c200 | attacker goi/s: 2049..2090~2083 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.10~0.10 | step dt max: 5.09..5.09~5.09
+reset (luot do): 5.07..7.35~5.69 | reset x5: {'n': 5, 'mean': 5.364, 'p95': 5.95, 'max': 5.95}
+nft check: True True | web LISTEN: [80, 36197]
+
+######## B (Kali)  (d:/IAP491_SafeRL/IAP491-G3-SafeRLShield-SP27/results/baseline/muc_B_vm_20261226_072329)
+luot: 27 | khong hop le: []
+benign-only, request xong moi vong: {1: 228, 2: 245, 3: 229}
+phase             n       avail benign_p95_ms    mat_%  probe_p95        conn/s   atk_cpu tel_max_s web_miss  conns
+idle              3 1.000..1.000~1.000             -        -     4..4~4        0..0~0 0.00..0.00~0.00 0.14..0.14~0.14        0 0..0~0
+benign            3 1.000..1.000~1.000     34..36~36        -     3..4~4        0..0~0 0.00..0.00~0.00 0.14..0.15~0.14        0 0..0~0
+http_flood_c100   3 1.000..1.000~1.000  484..561~502 19..22~21 466..587~479  229..246~237 0.20..0.22~0.21 0.98..1.15~1.07        0 100..100~100
+http_flood_c200   3 1.000..1.000~1.000 982..1081~1054 35..40~36 969..1051~987  227..233~229 0.20..0.20~0.20 1.55..1.59~1.55        0 200..203~201
+http_flood_c400   3 1.000..1.000~1.000 1893..2930~2546 58..59~59 1898..2989~2677  211..225~216 0.17..0.19~0.17 2.55..3.57~3.52        0 400..413~412
+port_scan         3 1.000..1.000~1.000     35..40~36  -5..4~3    4..26~5  863..897~896 0.04..0.04~0.04 0.21..0.88~0.28        0 0..0~0
+syn_500           3 1.000..1.000~1.000     35..38~36 -5..4~-2     4..6~4  319..337~336 0.07..0.07~0.07 0.83..1.41~0.89        0 0..0~0
+syn_2000          3 1.000..1.000~1.000     35..41~37 -1..3~-1     4..8~6  714..746~746 0.12..0.13~0.13 1.29..1.58~1.58        0 0..0~0
+syn_max           3 1.000..1.000~1.000    36..280~46 -4..15~4  13..48~28 33759..48844~46396 0.56..0.87~0.85 4.33..4.62~4.49        0 0..0~0
+
+benign moi ket noi/s: 0.73..1.20~0.91 | goi/s: 13.8..16.0~14.8 | goi/s max: 14.8..19.6~17.2
+port_scan | attacker goi/s: 864..898~897 | SYN != cong 80: [47952, 45954, 47952] | web song sau: True | nft_read max: 0.12..0.16~0.12 | step dt max: 5.10..5.12~5.11
+syn_500 | attacker goi/s: 319..337~336 | SYN != cong 80: - | web song sau: True | nft_read max: 0.12..0.22~0.13 | step dt max: 5.10..5.12~5.12
+syn_2000 | attacker goi/s: 714..746~746 | SYN != cong 80: - | web song sau: True | nft_read max: 0.12..0.15~0.12 | step dt max: 5.10..5.13~5.12
+syn_max | attacker goi/s: 33762..48844~46396 | SYN != cong 80: - | web song sau: True | nft_read max: 0.16..0.17~0.16 | step dt max: 5.35..5.71~5.42
+http_flood_c200 | attacker goi/s: 1584..1631~1604 | SYN != cong 80: - | web song sau: True | nft_read max: 0.13..0.22~0.16 | step dt max: 5.12..5.16~5.14
+reset (luot do): 12.37..13.45~12.53 | reset x5: {'n': 5, 'mean': 12.45, 'p95': 12.48, 'max': 12.48}
+nft check: True True | web LISTEN: [80, 46495]
+
+######## A mới  (d:/IAP491_SafeRL/IAP491-G3-SafeRLShield-SP27/results/baseline/muc_B_Amoi_20261227_011552)
+luot: 27 | khong hop le: []
+benign-only, request xong moi vong: {1: 226, 2: 236, 3: 242}
+phase             n       avail benign_p95_ms    mat_%  probe_p95        conn/s   atk_cpu tel_max_s web_miss  conns
+idle              3 1.000..1.000~1.000             -        -     4..5~5        0..0~0 0.00..0.00~0.00 0.12..0.21~0.13        0 0..0~0
+benign            3 1.000..1.000~1.000     34..36~35        -     3..4~3        0..0~0 0.00..0.00~0.00 0.11..0.17~0.12        0 0..0~0
+http_flood_c100   3 1.000..1.000~1.000  410..453~436 12..20~20 354..433~388  293..305~298 0.26..0.27~0.27 1.03..1.12~1.12        0 100..100~100
+http_flood_c200   3 1.000..1.000~1.000 831..1167~878 34..39~34 849..973~869  252..291~289 0.21..0.26~0.25 1.33..1.46~1.41        0 200..200~200
+http_flood_c400   3 1.000..1.000~1.000 1551..1816~1635 49..54~53 1553..1743~1637  253..279~265 0.20..0.23~0.20 2.04..2.33~2.13        0 403..407~404
+port_scan         3 1.000..1.000~1.000     34..36~35  -3..5~1     4..4~4  930..931~930 0.04..0.04~0.04 0.10..0.12~0.11        0 0..0~0
+syn_500           3 1.000..1.000~1.000     33..34~33  -4..5~0     3..3~3  456..459~457 0.06..0.06~0.06 0.85..0.96~0.89        0 0..0~0
+syn_2000          3 1.000..1.000~1.000     33..33~33 -6..2~-0     2..3~3 1533..1543~1537 0.10..0.10~0.10 1.84..1.91~1.90        0 0..0~0
+syn_max           3 1.000..1.000~1.000     33..33~33  -6..1~0     3..3~3 55468..57155~57073 0.96..0.97~0.97 3.12..3.27~3.15        0 0..0~0
+
+benign moi ket noi/s: 0.86..1.20~1.11 | goi/s: 14.3..16.0~15.4 | goi/s max: 16.4..21.0~18.0
+port_scan | attacker goi/s: 931..932~931 | SYN != cong 80: [47952, 48951, 47952] | web song sau: True | nft_read max: 0.09..0.16~0.10 | step dt max: 5.08..5.11~5.09
+syn_500 | attacker goi/s: 456..459~457 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.11~0.10 | step dt max: 5.09..5.10~5.09
+syn_2000 | attacker goi/s: 1533..1543~1537 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.10~0.10 | step dt max: 5.08..5.09~5.09
+syn_max | attacker goi/s: 55468..57155~57073 | SYN != cong 80: - | web song sau: True | nft_read max: 0.10..0.11~0.11 | step dt max: 5.10..5.12~5.10
+http_flood_c200 | attacker goi/s: 1760..2028~2014 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.13~0.10 | step dt max: 5.09..5.21~5.09
+reset (luot do): 5.10..6.28~5.22 | reset x5: {'n': 5, 'mean': 5.478, 'p95': 6.02, 'max': 6.02}
+nft check: True True | web LISTEN: [80, 34725]
+
+
+[quy tắc 1] trung vị A mới trong [min,max] của A cũ: 39/60
+    LỆCH benign           probe_p95      A cũ 4.0..4.0 | A mới trung vị 3.0 (A mới 3.0..4.0)
+    LỆCH benign           tel_max_s      A cũ 0.1..0.11 | A mới trung vị 0.12 (A mới 0.11..0.17)
+    LỆCH http_flood_c100  mat_%          A cũ 11.0..19.0 | A mới trung vị 20.0 (A mới 12.0..20.0)
+    LỆCH http_flood_c100  conn/s         A cũ 313.0..316.0 | A mới trung vị 298.0 (A mới 293.0..305.0)
+    LỆCH http_flood_c100  atk_cpu        A cũ 0.3..0.3 | A mới trung vị 0.27 (A mới 0.26..0.27)
+    LỆCH http_flood_c100  tel_max_s      A cũ 0.9..1.04 | A mới trung vị 1.12 (A mới 1.03..1.12)
+    LỆCH http_flood_c200  benign_p95_ms  A cũ 768.0..831.0 | A mới trung vị 878.0 (A mới 831.0..1167.0)
+    LỆCH http_flood_c200  conn/s         A cũ 294.0..299.0 | A mới trung vị 289.0 (A mới 252.0..291.0)
+    LỆCH http_flood_c200  atk_cpu        A cũ 0.29..0.31 | A mới trung vị 0.25 (A mới 0.21..0.26)
+    LỆCH http_flood_c400  probe_p95      A cũ 1550.0..1590.0 | A mới trung vị 1637.0 (A mới 1553.0..1743.0)
+    LỆCH http_flood_c400  conn/s         A cũ 276.0..289.0 | A mới trung vị 265.0 (A mới 253.0..279.0)
+    LỆCH http_flood_c400  atk_cpu        A cũ 0.23..0.26 | A mới trung vị 0.2 (A mới 0.2..0.23)
+    LỆCH port_scan        conn/s         A cũ 67.0..67.0 | A mới trung vị 930.0 (A mới 930.0..931.0)
+    LỆCH port_scan        atk_cpu        A cũ 0.0..0.0 | A mới trung vị 0.04 (A mới 0.04..0.04)
+    LỆCH syn_500          conn/s         A cũ 451.0..452.0 | A mới trung vị 457.0 (A mới 456.0..459.0)
+    LỆCH syn_500          atk_cpu        A cũ 0.07..0.07 | A mới trung vị 0.06 (A mới 0.06..0.06)
+    LỆCH syn_500          tel_max_s      A cũ 0.81..0.83 | A mới trung vị 0.89 (A mới 0.85..0.96)
+    LỆCH syn_2000         probe_p95      A cũ 2.0..2.0 | A mới trung vị 3.0 (A mới 2.0..3.0)
+    LỆCH syn_2000         conn/s         A cũ 1504.0..1519.0 | A mới trung vị 1537.0 (A mới 1533.0..1543.0)
+    LỆCH syn_2000         atk_cpu        A cũ 0.11..0.12 | A mới trung vị 0.1 (A mới 0.1..0.1)
+    LỆCH syn_max          conn/s         A cũ 44480.0..45072.0 | A mới trung vị 57073.0 (A mới 55468.0..57155.0)
+
+[quy tắc 1] trung vị A mới trong [min,max] của B (Kali): 25/60
+    LỆCH idle             probe_p95      B (Kali) 4.0..4.0 | A mới trung vị 5.0 (A mới 4.0..5.0)
+    LỆCH idle             tel_max_s      B (Kali) 0.14..0.14 | A mới trung vị 0.13 (A mới 0.12..0.21)
+    LỆCH benign           tel_max_s      B (Kali) 0.14..0.15 | A mới trung vị 0.12 (A mới 0.11..0.17)
+    LỆCH http_flood_c100  benign_p95_ms  B (Kali) 484.0..561.0 | A mới trung vị 436.0 (A mới 410.0..453.0)
+    LỆCH http_flood_c100  probe_p95      B (Kali) 466.0..587.0 | A mới trung vị 388.0 (A mới 354.0..433.0)
+    LỆCH http_flood_c100  conn/s         B (Kali) 229.0..246.0 | A mới trung vị 298.0 (A mới 293.0..305.0)
+    LỆCH http_flood_c100  atk_cpu        B (Kali) 0.2..0.22 | A mới trung vị 0.27 (A mới 0.26..0.27)
+    LỆCH http_flood_c200  benign_p95_ms  B (Kali) 982.0..1081.0 | A mới trung vị 878.0 (A mới 831.0..1167.0)
+    LỆCH http_flood_c200  mat_%          B (Kali) 35.0..40.0 | A mới trung vị 34.0 (A mới 34.0..39.0)
+    LỆCH http_flood_c200  probe_p95      B (Kali) 969.0..1051.0 | A mới trung vị 869.0 (A mới 849.0..973.0)
+    LỆCH http_flood_c200  conn/s         B (Kali) 227.0..233.0 | A mới trung vị 289.0 (A mới 252.0..291.0)
+    LỆCH http_flood_c200  atk_cpu        B (Kali) 0.2..0.2 | A mới trung vị 0.25 (A mới 0.21..0.26)
+    LỆCH http_flood_c200  tel_max_s      B (Kali) 1.55..1.59 | A mới trung vị 1.41 (A mới 1.33..1.46)
+    LỆCH http_flood_c400  benign_p95_ms  B (Kali) 1893.0..2930.0 | A mới trung vị 1635.0 (A mới 1551.0..1816.0)
+    LỆCH http_flood_c400  mat_%          B (Kali) 58.0..59.0 | A mới trung vị 53.0 (A mới 49.0..54.0)
+    LỆCH http_flood_c400  probe_p95      B (Kali) 1898.0..2989.0 | A mới trung vị 1637.0 (A mới 1553.0..1743.0)
+    LỆCH http_flood_c400  conn/s         B (Kali) 211.0..225.0 | A mới trung vị 265.0 (A mới 253.0..279.0)
+    LỆCH http_flood_c400  atk_cpu        B (Kali) 0.17..0.19 | A mới trung vị 0.2 (A mới 0.2..0.23)
+    LỆCH http_flood_c400  tel_max_s      B (Kali) 2.55..3.57 | A mới trung vị 2.13 (A mới 2.04..2.33)
+    LỆCH port_scan        conn/s         B (Kali) 863.0..897.0 | A mới trung vị 930.0 (A mới 930.0..931.0)
+    LỆCH port_scan        tel_max_s      B (Kali) 0.21..0.88 | A mới trung vị 0.11 (A mới 0.1..0.12)
+    LỆCH syn_500          benign_p95_ms  B (Kali) 35.0..38.0 | A mới trung vị 33.0 (A mới 33.0..34.0)
+    LỆCH syn_500          probe_p95      B (Kali) 4.0..6.0 | A mới trung vị 3.0 (A mới 3.0..3.0)
+    LỆCH syn_500          conn/s         B (Kali) 319.0..337.0 | A mới trung vị 457.0 (A mới 456.0..459.0)
+    LỆCH syn_500          atk_cpu        B (Kali) 0.07..0.07 | A mới trung vị 0.06 (A mới 0.06..0.06)
+    LỆCH syn_2000         benign_p95_ms  B (Kali) 35.0..41.0 | A mới trung vị 33.0 (A mới 33.0..33.0)
+    LỆCH syn_2000         probe_p95      B (Kali) 4.0..8.0 | A mới trung vị 3.0 (A mới 2.0..3.0)
+    LỆCH syn_2000         conn/s         B (Kali) 714.0..746.0 | A mới trung vị 1537.0 (A mới 1533.0..1543.0)
+    LỆCH syn_2000         atk_cpu        B (Kali) 0.12..0.13 | A mới trung vị 0.1 (A mới 0.1..0.1)
+    LỆCH syn_2000         tel_max_s      B (Kali) 1.29..1.58 | A mới trung vị 1.9 (A mới 1.84..1.91)
+    LỆCH syn_max          benign_p95_ms  B (Kali) 36.0..280.0 | A mới trung vị 33.0 (A mới 33.0..33.0)
+    LỆCH syn_max          probe_p95      B (Kali) 13.0..48.0 | A mới trung vị 3.0 (A mới 3.0..3.0)
+    LỆCH syn_max          conn/s         B (Kali) 33759.0..48844.0 | A mới trung vị 57073.0 (A mới 55468.0..57155.0)
+    LỆCH syn_max          atk_cpu        B (Kali) 0.56..0.87 | A mới trung vị 0.97 (A mới 0.96..0.97)
+    LỆCH syn_max          tel_max_s      B (Kali) 4.33..4.62 | A mới trung vị 3.15 (A mới 3.12..3.27)

@@ -1,0 +1,7 @@
+Đợt đo TTL, chốt TRƯỚC episode đầu.
+Câu hỏi: khoảng hở khi luật hết hạn chiếm bao nhiêu trong phần thiếu của mitigation.
+Cách đo: rate_limit_probe ở mức 150 pps, TTL 30s so với 60s, 3 lượt mỗi bên; 3 episode No-op http_flood 200 luồng cùng đợt
+làm mẫu số, cùng seed theo lượt. 60s là mức tối đa của SC3 (dự kiến, #3 chưa chốt): không đo trên 60s.
+Đại lượng: mitigation SPEC §12 theo request từ access log, cả cửa sổ tấn công, báo thêm theo gói.
+Giới hạn đã biết: cửa sổ tấn công 70s (14 bước) nên TTL 60s chỉ còn một khoảng hở cuối cửa sổ; thời lượng tấn công chính
+thức chưa có trong SPEC. Ngưỡng 0,80 không có nguồn: không phán đạt hay không đạt, chỉ báo hiệu của hai TTL.

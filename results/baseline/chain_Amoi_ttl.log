@@ -1,0 +1,12 @@
+tieu_chi.txt sha256=f7086df17c9938fc
+tieu_chi_bo_sung.txt sha256=858d550212269076
+[1/9] A_http_flood_200_no_defense_r1
+[2/9] D_http_flood_200_rate_limit_probe_rl150_ttl30_r1
+[3/9] D_http_flood_200_rate_limit_probe_rl150_ttl60_r1
+[4/9] A_http_flood_200_no_defense_r2
+[5/9] D_http_flood_200_rate_limit_probe_rl150_ttl30_r2
+[6/9] D_http_flood_200_rate_limit_probe_rl150_ttl60_r2
+[7/9] A_http_flood_200_no_defense_r3
+[8/9] D_http_flood_200_rate_limit_probe_rl150_ttl30_r3
+[9/9] D_http_flood_200_rate_limit_probe_rl150_ttl60_r3
+xong: 9/9 hợp lệ, thư mục D:\IAP491_SafeRL\IAP491-G3-SafeRLShield-SP27\results\baseline\20261227_025519_ttl_test

@@ -1,0 +1,2 @@
+Chạy lại 9 ô port_scan của sweep (A no_defense, B static_rules, B ppo_mock; 3 lượt), cùng lệnh/seed của threshold_sweep.
+Khác lần trước: traffic/attack_runner.py có nmap --host-timeout 10s. Tiêu chí giữ nguyên (tieu_chi.txt).

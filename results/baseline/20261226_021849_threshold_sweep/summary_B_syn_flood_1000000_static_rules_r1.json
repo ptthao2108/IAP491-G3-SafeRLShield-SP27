@@ -1,0 +1,55 @@
+{
+  "tag": "B_syn_flood_1000000_static_rules_r1",
+  "scenario": "syn_flood",
+  "policy": "static_rules",
+  "attack_level": "1000000",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[SYN_FLOOD] Target=10.10.2.10:80 | Rate~1000000 pkt/s | Duration=70s",
+    "[SYN_FLOOD] \u0110\u00e3 g\u1eedi t\u1ed5ng c\u1ed9ng 6058866 g\u00f3i SYN."
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 0.918,
+  "max_step_elapsed_s": 10.628,
+  "total_reward": 6.437,
+  "time_to_mitigate_s": 10.63,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 481,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 28.36,
+    "p95_latency_ms": 43.0,
+    "rps": 3.84
+  },
+  "scenario_seed": 545901055,
+  "policy_ttl": null,
+  "web_requests_by_host": {
+    "benign1": 481,
+    "benign2": 0,
+    "attacker1": 0,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 0,
+  "web_requests_error": "",
+  "step_csv": "/home/<user>/saferl/results/baseline/20261226_021849_threshold_sweep/episode_B_syn_flood_1000000_static_rules_r1.csv"
+}

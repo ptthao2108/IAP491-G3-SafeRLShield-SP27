@@ -1,0 +1,48 @@
+{
+  "tag": "B_benign_only_na_ppo_mock_r1",
+  "scenario": "benign_only",
+  "policy": "ppo_mock",
+  "attack_level": null,
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [],
+  "attack_exit_code": null,
+  "attack_exit_codes_by_attacker": {},
+  "attack_log_tail": [],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.002,
+  "min_step_elapsed_s": 4.963,
+  "max_step_elapsed_s": 5.039,
+  "total_reward": -490.0,
+  "time_to_mitigate_s": null,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 149,
+    "failures": 107,
+    "success_pct": 28.19,
+    "avg_latency_ms": 2870.08,
+    "p95_latency_ms": 4000.0,
+    "rps": 1.19
+  },
+  "scenario_seed": 334668297,
+  "policy_ttl": null,
+  "web_requests_by_host": {
+    "benign1": 42,
+    "benign2": 0,
+    "attacker1": 0,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 0,
+  "web_requests_error": "",
+  "step_csv": "/home/<user>/saferl/results/baseline/20261226_021849_threshold_sweep/episode_B_benign_only_na_ppo_mock_r1.csv"
+}
