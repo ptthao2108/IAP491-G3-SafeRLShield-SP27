@@ -1,0 +1,18 @@
+[
+  {"t": 0, "episode_id": 1, "step": 0, "ruleset": {"nftables": [
+    {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 40, "comment": "saferl:rate_limit:S3:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.22"}}, {"limit": {"rate": 150, "per": "second", "inv": true}}, {"drop": null}]}}]}},
+  {"t": 20, "episode_id": 1, "step": 4, "ruleset": {"nftables": [
+    {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 40, "comment": "saferl:rate_limit:S3:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.22"}}, {"limit": {"rate": 150, "per": "second", "inv": true}}, {"drop": null}]}},
+    {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 41, "comment": "saferl:block:S3:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.22"}}, {"drop": null}]}}]}},
+  {"t": 50, "episode_id": 1, "step": 10, "ruleset": {"nftables": [
+    {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 40, "comment": "saferl:rate_limit:S3:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.22"}}, {"limit": {"rate": 150, "per": "second", "inv": true}}, {"drop": null}]}},
+    {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 41, "comment": "saferl:block:S3:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.22"}}, {"drop": null}]}}]}},
+  {"t": 70, "episode_id": 1, "step": 14, "ruleset": {"nftables": [
+    {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 41, "comment": "saferl:block:S3:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.22"}}, {"drop": null}]}}]}}
+]

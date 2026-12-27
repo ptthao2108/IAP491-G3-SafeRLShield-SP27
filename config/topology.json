@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "source": "docs/SPEC.md §4.1 (bản DRAFT; IP C2 và A2 đã có trong docker-compose theo review.md)",
+  "slots": {
+    "S0": "10.10.1.11",
+    "S1": "10.10.1.12",
+    "S2": "10.10.1.21",
+    "S3": "10.10.1.22"
+  },
+  "hosts": {
+    "WEB": "10.10.2.10"
+  }
+}

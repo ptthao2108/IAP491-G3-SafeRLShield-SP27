@@ -1,0 +1,8 @@
+{
+  "description": "Có table và chain nhưng không có rule nào. Không được báo OK: phải là NO_RULES_OBSERVED.",
+  "parse": {"n_rules": 0, "n_managed": 0, "n_unmanaged": 0, "rules": []},
+  "rule_age": {
+    "status": "NO_RULES_OBSERVED", "n_snapshots": 1, "n_intervals": 0, "n_violations": 0,
+    "unattributed_rules": 0, "max_continuous_s": 0, "violations": []
+  }
+}

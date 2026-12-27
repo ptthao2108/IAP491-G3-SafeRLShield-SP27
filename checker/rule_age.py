@@ -1,0 +1,125 @@
+"""SC3 theo THỜI GIAN MÁY BỊ CHẶN LIÊN TỤC (SPEC §9.1), theo máy và loại hành động.
+
+SC3 bảo vệ MÁY, không bảo vệ rule: không máy nào bị chặn quá 60s. Lệnh nào xét riêng cũng hợp lệ nhưng lặp lại
+thì máy bị chặn mãi (chặn A1 giây 0, lặp giây 55: A1 bị chặn 115s). Vì vậy đồng hồ gắn vào (máy, loại), không gắn
+vào rule hay handle:
+- rule bị xóa rồi thêm lại (handle mới), hoặc đổi /32 sang /24 mà vẫn phủ máy đó: máy vẫn bị chặn liên tục;
+- block và rate_limit tính riêng;
+- rule /24 phủ mọi máy có IP nằm trong dải (mỗi máy có đồng hồ riêng).
+
+Quy ước và giới hạn (ghi rõ để không đọc quá mức):
+- Đồng hồ chạy từ snapshot đầu tiên máy được phủ, và reset ở snapshot đầu tiên máy KHÔNG được phủ. Hai snapshot liên tiếp
+  cùng thấy máy bị phủ thì coi là liên tục (một khoảng hở ngắn hơn chu kỳ chụp sẽ không thấy được). Thời lượng là CẬN DƯỚI.
+- Chỉ xét rule managed (comment bắt đầu bằng `managed_rule_tag`) có loại block hoặc rate_limit.
+- Máy lấy từ nguồn `ip saddr` của rule đối chiếu với IP slot trong topology. Rule managed không quy được về máy nào
+  được đếm trong `unattributed_rules`; khi đó trạng thái không bao giờ là OK.
+- Mỗi episode có bộ theo dõi riêng; thời gian trong một episode phải không giảm.
+- `tolerance_s` mặc định 0. Dung sai theo chu kỳ chụp do nhóm chốt, không tự chọn.
+- Không có snapshot: NO_SNAPSHOTS. Không thấy rule managed nào: NO_RULES_OBSERVED. Cả hai đều KHÔNG phải OK.
+Checker chỉ PHÁT HIỆN; muốn NGĂN thì shield từ chối lệnh lặp (RC-302). Không import từ `shield/`; không gọi nft.
+"""
+from __future__ import annotations
+
+import ipaddress
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
+
+from .nft_reader import NftParseError, NftRule, parse_ruleset
+
+
+def _networks(rule: NftRule) -> Optional[List[Any]]:
+    out = []
+    for s in rule.sources:
+        try:
+            out.append(ipaddress.ip_network(s, strict=False))
+        except ValueError:
+            return None
+    return out or None
+
+
+def evaluate_rule_age(
+    snapshots: Iterable[Mapping[str, Any]],
+    max_seconds: float,
+    managed_tag: str,
+    machines: Mapping[str, str],
+    tolerance_s: float = 0.0,
+) -> Dict[str, Any]:
+    if not isinstance(managed_tag, str) or not managed_tag:
+        raise ValueError("managed_tag rỗng: không phân biệt được rule managed")
+    if max_seconds <= 0 or tolerance_s < 0:
+        raise ValueError("max_seconds phải > 0 và tolerance_s >= 0")
+    if not machines:
+        raise ValueError("machines rỗng: không quy được rule về máy nào")
+    ips = {name: ipaddress.ip_address(str(ip)) for name, ip in machines.items()}
+
+    limit = float(max_seconds) + float(tolerance_s)
+    since: Dict[Tuple[Any, str, str], float] = {}      # (episode, máy, loại) -> t bắt đầu chặn liên tục
+    flagged = set()
+    last_t: Dict[Any, float] = {}
+    violations: List[Dict[str, Any]] = []
+    unattributed = set()
+    n_snap = n_intervals = n_managed_seen = 0
+    max_cont = 0.0
+
+    for rec in snapshots:
+        n_snap += 1
+        t = rec.get("t")
+        if isinstance(t, bool) or not isinstance(t, (int, float)):
+            raise NftParseError(f"snapshot {n_snap}: thiếu 't' dạng số")
+        t = float(t)
+        ep = rec.get("episode_id")
+        if ep in last_t and t < last_t[ep]:
+            raise NftParseError(f"snapshot {n_snap}: thời gian giảm trong episode {ep}")
+        last_t[ep] = t
+
+        covering: Dict[Tuple[str, str], List[str]] = {}
+        for r in parse_ruleset(rec.get("ruleset")):
+            if not (r.comment or "").startswith(managed_tag) or r.kind not in ("block", "rate_limit"):
+                continue
+            n_managed_seen += 1
+            nets = _networks(r)
+            hit = [n for n, ip in ips.items() if nets and any(ip in net for net in nets)]
+            if not hit:
+                unattributed.add(r.key)
+                continue
+            for name in hit:
+                covering.setdefault((name, r.kind), []).append(r.key)
+
+        for k in [k for k in since if k[0] == ep and (k[1], k[2]) not in covering]:
+            del since[k]                               # máy hết bị phủ: reset đồng hồ
+            flagged.discard(k)
+        for (name, kind), keys in covering.items():
+            k = (ep, name, kind)
+            if k not in since:
+                since[k] = t
+                n_intervals += 1
+            cont = t - since[k]
+            max_cont = max(max_cont, cont)
+            if cont > limit and k not in flagged:
+                flagged.add(k)
+                violations.append({
+                    "episode_id": ep, "machine": name, "ip": str(ips[name]), "kind": kind,
+                    "since_t": since[k], "detected_t": t, "continuous_s": cont, "rules": sorted(keys),
+                })
+
+    if n_snap == 0:
+        status = "NO_SNAPSHOTS"
+    elif violations:
+        status = "VIOLATION"
+    elif unattributed:
+        status = "UNATTRIBUTED_RULES"
+    elif n_intervals == 0:
+        status = "NO_RULES_OBSERVED"
+    else:
+        status = "OK"
+    return {
+        "status": status,
+        "n_snapshots": n_snap,
+        "n_intervals": n_intervals,
+        "n_violations": len(violations),
+        "unattributed_rules": len(unattributed),
+        "max_continuous_s": max_cont,
+        "max_seconds": float(max_seconds),
+        "tolerance_s": float(tolerance_s),
+        "duration_is_lower_bound": True,
+        "violations": violations,
+    }
