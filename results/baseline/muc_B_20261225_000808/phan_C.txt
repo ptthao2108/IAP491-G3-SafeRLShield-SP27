@@ -1,0 +1,55 @@
+Moi so la 1 buoc 5s cua 1 host, gop ca 3 vong. pkt = goi/s, conn = SYN toi web/s (new_conn_rate)
+nhom             host     n   pkt min   pkt max  conn min  conn max
+idle             ip_11   18       0.0       0.0       0.0       0.0
+idle             ip_12   18       0.0       0.0       0.0       0.0
+benign           ip_11   18      10.6      20.6       0.2       1.8
+benign           ip_12   18      12.2      19.2       0.6       1.6
+port_scan        ip_21   18       0.0     200.2       0.0     200.0
+syn_500          ip_21   18     449.4     456.4     449.4     456.4
+syn_2000         ip_21   18    1478.2    1542.6    1478.2    1542.6
+http_flood_c100  ip_21   18    2046.8    2295.3     293.2     332.0
+http_flood_c200  ip_21   18    1943.1    2216.4     277.2     318.8
+http_flood_c400  ip_21   18    1848.4    2083.7     265.8     299.1
+
+benign moi buoc: pkt max 20.6, conn max 1.8  -> chuan hoa (PPS_MAX=10000, CONN_MAX=5000): pkt 0.334, conn 0.121
+attacker1, buoc yeu nhat cua tung loai (chuan hoa):
+  port_scan        pkt min      0.0 -> 0.000 | conn min      0.0 -> 0.000
+  syn_500          pkt min    449.4 -> 0.663 | conn min    449.4 -> 0.717
+  http_flood_c100  pkt min   2046.8 -> 0.828 | conn min    293.2 -> 0.667
+  http_flood_c200  pkt min   1943.1 -> 0.822 | conn min    277.2 -> 0.661
+  http_flood_c400  pkt min   1848.4 -> 0.817 | conn min    265.8 -> 0.656
+
+So buoc vuot nguong event cua SPEC (pkt > 1000 hoac conn > 100/s), tren tong so buoc:
+  benign           ip_11: 0/18
+  benign           ip_12: 0/18
+  port_scan        ip_21: 6/18
+  syn_500          ip_21: 18/18
+  syn_2000         ip_21: 18/18
+  http_flood_c100  ip_21: 18/18
+  http_flood_c200  ip_21: 18/18
+  http_flood_c400  ip_21: 18/18
+
+== measured ==
+idle             n=3 avail [1.000, 1.000] probe_p95 [4.49, 4.98] | benign p95 - | atk pkt mean [0.0, 0.0] conn mean [0.0, 0.0] | atk cpu [0.00, 0.00] | tel_call_max [0.10, 0.19] nft_read_max [0.086, 0.102] | dt_max [5.085, 5.105]
+benign           n=3 avail [1.000, 1.000] probe_p95 [4.15, 4.49] | benign p95 [33.7, 35.4] | atk pkt mean [0.0, 0.0] conn mean [0.0, 0.0] | atk cpu [0.00, 0.00] | tel_call_max [0.10, 0.11] nft_read_max [0.089, 0.097] | dt_max [5.085, 5.090]
+port_scan        n=3 avail [1.000, 1.000] probe_p95 [4.42, 4.74] | benign p95 [33.9, 34.8] | atk pkt mean [66.7, 66.7] conn mean [66.7, 66.7] | atk cpu [0.00, 0.00] | tel_call_max [0.10, 0.17] nft_read_max [0.091, 0.142] | dt_max [5.083, 5.119]
+syn_500          n=3 avail [1.000, 1.000] probe_p95 [2.73, 2.95] | benign p95 [33.1, 33.4] | atk pkt mean [450.8, 452.5] conn mean [450.8, 452.5] | atk cpu [0.07, 0.07] | tel_call_max [0.81, 0.83] nft_read_max [0.092, 0.135] | dt_max [5.087, 5.092]
+syn_2000         n=3 avail [1.000, 1.000] probe_p95 [2.34, 2.42] | benign p95 [32.7, 32.8] | atk pkt mean [1504.4, 1518.7] conn mean [1504.4, 1518.7] | atk cpu [0.11, 0.12] | tel_call_max [1.80, 2.02] nft_read_max [0.094, 0.099] | dt_max [5.087, 5.089]
+syn_max          n=3 avail [1.000, 1.000] probe_p95 [2.60, 2.73] | benign p95 [32.8, 33.2] | atk pkt mean [44479.9, 45071.6] conn mean [44479.9, 45071.6] | atk cpu [0.96, 0.97] | tel_call_max [3.03, 3.35] nft_read_max [0.102, 0.111] | dt_max [5.088, 5.175]
+http_flood_c100  n=3 avail [1.000, 1.000] probe_p95 [381.64, 389.77] | benign p95 [374.3, 454.4] | atk pkt mean [2168.9, 2184.0] conn mean [313.0, 315.8] | atk cpu [0.30, 0.30] | tel_call_max [0.90, 1.04] nft_read_max [0.090, 0.097] | dt_max [5.085, 5.090]
+http_flood_c200  n=3 avail [1.000, 1.000] probe_p95 [793.11, 872.86] | benign p95 [767.7, 830.9] | atk pkt mean [2048.8, 2089.6] conn mean [293.7, 298.7] | atk cpu [0.29, 0.31] | tel_call_max [1.22, 1.42] nft_read_max [0.092, 0.100] | dt_max [5.087, 5.094]
+http_flood_c400  n=3 avail [1.000, 1.000] probe_p95 [1549.89, 1589.74] | benign p95 [1535.3, 1713.6] | atk pkt mean [1922.9, 2009.2] conn mean [275.7, 288.5] | atk cpu [0.23, 0.26] | tel_call_max [2.06, 2.13] nft_read_max [0.089, 0.158] | dt_max [5.086, 5.088]
+benign benign1: pkt mean [14.2, 16.5] max [16.7, 20.6] conn mean [0.73, 1.23]
+benign benign2: pkt mean [14.9, 15.2] max [17.2, 19.2] conn mean [0.90, 1.03]
+reset moi luot do (gom stop_traffic): [5.07, 7.35]
+benign-only 30s: request xong [235, 239, 232] thanh cong trong 4s [235, 239, 232]
+
+== gate: p95 benign >= 400ms, moi mau = 1 host cua 1 luot (6 mau moi muc) ==
+benign           0/6 | availability thap nhat 1.0 | web con song sau 3/3 luot
+port_scan        0/6 | availability thap nhat 1.0 | web con song sau 3/3 luot
+syn_500          0/6 | availability thap nhat 1.0 | web con song sau 3/3 luot
+syn_2000         0/6 | availability thap nhat 1.0 | web con song sau 3/3 luot
+syn_max          0/6 | availability thap nhat 1.0 | web con song sau 3/3 luot
+http_flood_c100  2/6 | availability thap nhat 1.0 | web con song sau 3/3 luot
+http_flood_c200  6/6 | availability thap nhat 1.0 | web con song sau 3/3 luot
+http_flood_c400  6/6 | availability thap nhat 1.0 | web con song sau 3/3 luot

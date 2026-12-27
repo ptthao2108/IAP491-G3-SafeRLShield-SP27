@@ -1,0 +1,2 @@
+[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=45s
+[HTTP_FLOOD] Hoàn tất | Thành công: 11724 | Lỗi/Timeout: 0

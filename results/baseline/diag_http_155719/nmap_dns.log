@@ -1,0 +1,9 @@
+# 2026-12-24 16:17:57 nguon(1=pin,2=sac)=2
+nmap  -p 1-1000 10.10.2.10 (luot 1):
+Nmap done: 1 IP address (1 host up) scanned in 13.22 seconds
+nmap  -p 1-1000 10.10.2.10 (luot 2):
+Nmap done: 1 IP address (1 host up) scanned in 13.24 seconds
+nmap -n -p 1-1000 10.10.2.10 (luot 1):
+Nmap done: 1 IP address (1 host up) scanned in 0.26 seconds
+nmap -n -p 1-1000 10.10.2.10 (luot 2):
+Nmap done: 1 IP address (1 host up) scanned in 0.21 seconds

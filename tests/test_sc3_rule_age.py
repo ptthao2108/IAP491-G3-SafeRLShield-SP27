@@ -9,13 +9,15 @@ from pathlib import Path
 import pytest
 
 from checker.independent_checker import IndependentChecker
-from checker.nft_reader import NftParseError, parse_ruleset, read_snapshots
+from checker.nft_reader import NftParseError, parse_rules, read_snapshots
 from checker.rule_age import evaluate_rule_age
 
 ROOT = Path(__file__).resolve().parents[1]
 TAG = "saferl:"
 MACHINES = {"S0": "10.10.1.11", "S1": "10.10.1.12", "S2": "10.10.1.21", "S3": "10.10.1.22"}
 A1 = "10.10.1.21"
+FORWARD_CHAIN = {"chain": {"family": "inet", "table": "saferl", "name": "forward", "handle": 1,
+                          "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}}
 
 
 def rule(handle, comment="saferl:x", src=A1, kind="block"):
@@ -32,7 +34,7 @@ def rule(handle, comment="saferl:x", src=A1, kind="block"):
 
 
 def snap(t, *rules, ep=1):
-    return {"t": t, "episode_id": ep, "ruleset": {"nftables": [{"metainfo": {}}, *rules]}}
+    return {"t": t, "episode_id": ep, "ruleset": {"nftables": [{"metainfo": {}}, FORWARD_CHAIN, *rules]}}
 
 
 def run(snaps, **kw):
@@ -42,29 +44,32 @@ def run(snaps, **kw):
 # ---------- parser ----------
 
 def test_parse_kinds_and_sources():
+    # parser chỉ trả rule chặn gói; nguồn được chuẩn hóa về CIDR; rule chỉ accept thì bỏ qua có chủ đích
     doc = {"nftables": [
+        FORWARD_CHAIN,
         rule(1, "saferl:b", src=A1),
         rule(2, "saferl:r", src={"prefix": {"addr": "10.10.1.0", "len": 24}}, kind="rate_limit"),
-        {"rule": {"family": "inet", "table": "t", "chain": "c", "handle": 3, "expr": [{"accept": None}]}},
+        {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 3, "expr": [{"accept": None}]}},
     ]}
-    rs = parse_ruleset(doc)
-    assert [(r.kind, r.sources) for r in rs] == [("block", (A1,)), ("rate_limit", ("10.10.1.0/24",)), ("other", ())]
+    rs = parse_rules(doc)
+    assert [(r.kind, r.sources) for r in rs] == [("block", (A1 + "/32",)), ("rate_limit", ("10.10.1.0/24",))]
 
 
 @pytest.mark.parametrize("bad", [None, [], {}, {"nftables": "x"}])
 def test_parse_rejects_bad_document(bad):
     with pytest.raises(NftParseError):
-        parse_ruleset(bad)
+        parse_rules(bad)
 
 
 def test_parse_rule_without_handle_rejected():
     with pytest.raises(NftParseError):
-        parse_ruleset({"nftables": [{"rule": {"family": "inet", "table": "t", "chain": "c", "expr": []}}]})
+        parse_rules({"nftables": [FORWARD_CHAIN, {"rule": {"family": "inet", "table": "saferl", "chain": "forward",
+                                                           "expr": [{"drop": None}]}}]})
 
 
 def test_parse_duplicate_handle_rejected():
     with pytest.raises(NftParseError):
-        parse_ruleset({"nftables": [rule(1), rule(1)]})
+        parse_rules({"nftables": [FORWARD_CHAIN, rule(1), rule(1)]})
 
 
 # ---------- thời gian máy bị chặn liên tục ----------
@@ -175,6 +180,24 @@ def test_read_snapshots_file_roundtrip(tmp_path):
     p = tmp_path / "s.jsonl"
     p.write_text("\n".join(json.dumps(snap(t, rule(1))) for t in (0, 100)) + "\n", encoding="utf-8")
     assert run(read_snapshots(str(p)))["status"] == "VIOLATION"
+
+
+def test_read_snapshots_reads_gzip_by_extension(tmp_path):
+    import gzip
+    p = tmp_path / "s.jsonl.gz"
+    with gzip.open(p, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(snap(t, rule(1))) for t in (0, 100)) + "\n")
+    assert run(read_snapshots(str(p)))["status"] == "VIOLATION"
+
+
+def test_read_snapshots_truncated_gzip_is_a_parse_error_not_a_silent_short_read(tmp_path):
+    import gzip
+    p = tmp_path / "s.jsonl.gz"
+    with gzip.open(p, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(snap(t, rule(1))) for t in range(50)) + "\n")
+    p.write_bytes(p.read_bytes()[:-20])                          # episode bị ngắt giữa chừng: thiếu phần đuôi gzip
+    with pytest.raises(NftParseError, match="gzip"):
+        list(read_snapshots(str(p)))
 
 
 def test_read_snapshots_rejects_missing_t(tmp_path):

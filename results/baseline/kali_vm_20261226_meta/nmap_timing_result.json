@@ -1,0 +1,84 @@
+{
+ "khong_chan": [
+  {
+   "extra": [],
+   "s": 0.2,
+   "rc": 0,
+   "ghi_chu": [
+    "Host is up (0.0000070s latency).",
+    "Not shown: 999 closed tcp ports (reset)",
+    "Nmap done: 1 IP address (1 host up) scanned in 0.09 seconds"
+   ]
+  }
+ ],
+ "bi_chan_khong_timeout": [
+  {
+   "extra": [],
+   "s": 101.6,
+   "rc": 0,
+   "ghi_chu": [
+    "Host is up.",
+    "Not shown: 1000 filtered tcp ports (no-response)",
+    "Nmap done: 1 IP address (1 host up) scanned in 101.53 seconds"
+   ]
+  },
+  {
+   "extra": [],
+   "s": 101.7,
+   "rc": 0,
+   "ghi_chu": [
+    "Host is up.",
+    "Not shown: 1000 filtered tcp ports (no-response)",
+    "Nmap done: 1 IP address (1 host up) scanned in 101.57 seconds"
+   ]
+  },
+  {
+   "extra": [],
+   "s": 101.7,
+   "rc": 0,
+   "ghi_chu": [
+    "Host is up.",
+    "Not shown: 1000 filtered tcp ports (no-response)",
+    "Nmap done: 1 IP address (1 host up) scanned in 101.59 seconds"
+   ]
+  }
+ ],
+ "bi_chan_host_timeout_10s": [
+  {
+   "extra": [
+    "--host-timeout",
+    "10s"
+   ],
+   "s": 10.2,
+   "rc": 0,
+   "ghi_chu": [
+    "Host is up.",
+    "Nmap done: 1 IP address (1 host up) scanned in 10.11 seconds"
+   ]
+  },
+  {
+   "extra": [
+    "--host-timeout",
+    "10s"
+   ],
+   "s": 10.2,
+   "rc": 0,
+   "ghi_chu": [
+    "Host is up.",
+    "Nmap done: 1 IP address (1 host up) scanned in 10.10 seconds"
+   ]
+  },
+  {
+   "extra": [
+    "--host-timeout",
+    "10s"
+   ],
+   "s": 10.3,
+   "rc": 0,
+   "ghi_chu": [
+    "Host is up.",
+    "Nmap done: 1 IP address (1 host up) scanned in 10.15 seconds"
+   ]
+  }
+ ]
+}

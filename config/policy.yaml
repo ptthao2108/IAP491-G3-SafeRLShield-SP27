@@ -8,6 +8,7 @@ shield_policy:
   safe_default_action_id: 0 # no_op, dùng khi DENY
   max_scope_prefix: 32 # SC2: chỉ cho phép /32
   max_duration_seconds: 60 # SC3: thời hạn tối đa (dự kiến, chưa được nhóm xác nhận)
+  sc3_tolerance_seconds: 1.5 # SC3: dung sai khi đo từ snapshot nft, bù chu kỳ dọn rule 1s của enforcer lab (SPEC §9.1, giá trị tự chọn)
   managed_rule_tag: "saferl:" # SC4: TIỀN TỐ của comment trên rule do agent/hệ thống tạo
 
   # SC1: tên các protected host, resolve sang IP qua config/topology.json. Không được rỗng.

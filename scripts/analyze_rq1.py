@@ -40,7 +40,7 @@ def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
-    args, snap_path, tolerance = [], None, 0.0
+    args, snap_path, tolerance = [], None, None   # None = dung sai trong policy (sc3_tolerance_seconds)
     it = iter(sys.argv[1:])
     for a in it:
         if a == "--snapshots":

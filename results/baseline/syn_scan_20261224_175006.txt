@@ -1,0 +1,16 @@
+# phase syn_rate vong thu_muc (web 0.35, attacker 1.0 theo compose; window=30s, attack-warmup=20s)
+benign 0 1 results/baseline/20261224_175009
+syn_flood 500 1 results/baseline/20261224_175122
+syn_flood 2000 1 results/baseline/20261224_175234
+syn_flood 1000000 1 results/baseline/20261224_175347
+port_scan 0 1 results/baseline/20261224_175459
+benign 0 2 results/baseline/20261224_175614
+syn_flood 500 2 results/baseline/20261224_175726
+syn_flood 2000 2 results/baseline/20261224_175839
+syn_flood 1000000 2 results/baseline/20261224_175951
+port_scan 0 2 results/baseline/20261224_180103
+benign 0 3 results/baseline/20261224_180217
+syn_flood 500 3 results/baseline/20261224_180330
+syn_flood 2000 3 results/baseline/20261224_180442
+syn_flood 1000000 3 results/baseline/20261224_180554
+port_scan 0 3 results/baseline/20261224_180706

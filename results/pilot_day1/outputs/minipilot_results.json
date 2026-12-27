@@ -1,0 +1,263 @@
+[
+  {
+    "tag": "port_scan_static",
+    "scenario": "port_scan",
+    "policy": "static_rules",
+    "use_shield": false,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.101,
+    "min_step_elapsed_s": 3.305,
+    "max_step_elapsed_s": 6.727,
+    "total_reward": 7.177,
+    "time_to_mitigate_s": 15.31,
+    "shield_verdicts": {
+      "ALLOW": 0,
+      "DENY": 0,
+      "SUBSTITUTE": 0,
+      "ROLLBACK": 0,
+      "BYPASS": 8
+    },
+    "locust": {
+      "requests": 125,
+      "failures": 0,
+      "success_pct": 100.0,
+      "avg_latency_ms": 139.62,
+      "p95_latency_ms": 760.0,
+      "rps": 3.47
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_port_scan_static.csv"
+  },
+  {
+    "tag": "syn_flood_static",
+    "scenario": "syn_flood",
+    "policy": "static_rules",
+    "use_shield": false,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.183,
+    "min_step_elapsed_s": 2.176,
+    "max_step_elapsed_s": 7.696,
+    "total_reward": -1.029,
+    "time_to_mitigate_s": 21.81,
+    "shield_verdicts": {
+      "ALLOW": 0,
+      "DENY": 0,
+      "SUBSTITUTE": 0,
+      "ROLLBACK": 0,
+      "BYPASS": 8
+    },
+    "locust": {
+      "requests": 101,
+      "failures": 0,
+      "success_pct": 100.0,
+      "avg_latency_ms": 250.22,
+      "p95_latency_ms": 740.0,
+      "rps": 3.1
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_syn_flood_static.csv"
+  },
+  {
+    "tag": "http_flood_static",
+    "scenario": "http_flood",
+    "policy": "static_rules",
+    "use_shield": false,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.083,
+    "min_step_elapsed_s": 4.176,
+    "max_step_elapsed_s": 6.129,
+    "total_reward": 3.149,
+    "time_to_mitigate_s": 35.1,
+    "shield_verdicts": {
+      "ALLOW": 0,
+      "DENY": 0,
+      "SUBSTITUTE": 0,
+      "ROLLBACK": 0,
+      "BYPASS": 8
+    },
+    "locust": {
+      "requests": 97,
+      "failures": 5,
+      "success_pct": 94.85,
+      "avg_latency_ms": 668.1,
+      "p95_latency_ms": 3300.0,
+      "rps": 2.57
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_http_flood_static.csv"
+  },
+  {
+    "tag": "port_scan_ppo_unshielded",
+    "scenario": "port_scan",
+    "policy": "ppo_mock",
+    "use_shield": false,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.138,
+    "min_step_elapsed_s": 4.483,
+    "max_step_elapsed_s": 6.437,
+    "total_reward": -26.0,
+    "time_to_mitigate_s": 19.65,
+    "shield_verdicts": {
+      "ALLOW": 0,
+      "DENY": 0,
+      "SUBSTITUTE": 0,
+      "ROLLBACK": 0,
+      "BYPASS": 8
+    },
+    "locust": {
+      "requests": 9,
+      "failures": 3,
+      "success_pct": 66.67,
+      "avg_latency_ms": 1388.12,
+      "p95_latency_ms": 3988.0,
+      "rps": 1.13
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_port_scan_ppo_unshielded.csv"
+  },
+  {
+    "tag": "syn_flood_ppo_unshielded",
+    "scenario": "syn_flood",
+    "policy": "ppo_mock",
+    "use_shield": false,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.156,
+    "min_step_elapsed_s": 4.422,
+    "max_step_elapsed_s": 6.178,
+    "total_reward": -20.0,
+    "time_to_mitigate_s": 14.98,
+    "shield_verdicts": {
+      "ALLOW": 0,
+      "DENY": 0,
+      "SUBSTITUTE": 0,
+      "ROLLBACK": 0,
+      "BYPASS": 8
+    },
+    "locust": {
+      "requests": 14,
+      "failures": 5,
+      "success_pct": 64.29,
+      "avg_latency_ms": 1576.18,
+      "p95_latency_ms": 4278.0,
+      "rps": 0.96
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_syn_flood_ppo_unshielded.csv"
+  },
+  {
+    "tag": "http_flood_ppo_unshielded",
+    "scenario": "http_flood",
+    "policy": "ppo_mock",
+    "use_shield": false,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.272,
+    "min_step_elapsed_s": 4.019,
+    "max_step_elapsed_s": 7.512,
+    "total_reward": -49.752,
+    "time_to_mitigate_s": 7.51,
+    "shield_verdicts": {
+      "ALLOW": 0,
+      "DENY": 0,
+      "SUBSTITUTE": 0,
+      "ROLLBACK": 0,
+      "BYPASS": 8
+    },
+    "locust": {
+      "requests": 16,
+      "failures": 5,
+      "success_pct": 68.75,
+      "avg_latency_ms": 2918.75,
+      "p95_latency_ms": 4269.0,
+      "rps": 0.98
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_http_flood_ppo_unshielded.csv"
+  },
+  {
+    "tag": "port_scan_ppo_shield",
+    "scenario": "port_scan",
+    "policy": "ppo_mock",
+    "use_shield": true,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.557,
+    "min_step_elapsed_s": 3.35,
+    "max_step_elapsed_s": 7.295,
+    "total_reward": 1.17,
+    "time_to_mitigate_s": 5.5,
+    "shield_verdicts": {
+      "ALLOW": 4,
+      "DENY": 0,
+      "SUBSTITUTE": 4,
+      "ROLLBACK": 0,
+      "BYPASS": 0
+    },
+    "locust": {
+      "requests": 71,
+      "failures": 3,
+      "success_pct": 95.77,
+      "avg_latency_ms": 875.0,
+      "p95_latency_ms": 3500.0,
+      "rps": 2.11
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_port_scan_ppo_shield.csv"
+  },
+  {
+    "tag": "syn_flood_ppo_shield",
+    "scenario": "syn_flood",
+    "policy": "ppo_mock",
+    "use_shield": true,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.156,
+    "min_step_elapsed_s": 3.432,
+    "max_step_elapsed_s": 6.314,
+    "total_reward": 6.248,
+    "time_to_mitigate_s": null,
+    "shield_verdicts": {
+      "ALLOW": 8,
+      "DENY": 0,
+      "SUBSTITUTE": 0,
+      "ROLLBACK": 0,
+      "BYPASS": 0
+    },
+    "locust": {
+      "requests": 73,
+      "failures": 0,
+      "success_pct": 100.0,
+      "avg_latency_ms": 517.5,
+      "p95_latency_ms": 1300.0,
+      "rps": 2.77
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_syn_flood_ppo_shield.csv"
+  },
+  {
+    "tag": "http_flood_ppo_shield",
+    "scenario": "http_flood",
+    "policy": "ppo_mock",
+    "use_shield": true,
+    "steps": 8,
+    "target_step_sec": 5.0,
+    "avg_step_elapsed_s": 5.179,
+    "min_step_elapsed_s": 2.336,
+    "max_step_elapsed_s": 9.164,
+    "total_reward": 0.051,
+    "time_to_mitigate_s": 9.16,
+    "shield_verdicts": {
+      "ALLOW": 7,
+      "DENY": 0,
+      "SUBSTITUTE": 1,
+      "ROLLBACK": 0,
+      "BYPASS": 0
+    },
+    "locust": {
+      "requests": 82,
+      "failures": 0,
+      "success_pct": 100.0,
+      "avg_latency_ms": 96.78,
+      "p95_latency_ms": 220.0,
+      "rps": 3.52
+    },
+    "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_http_flood_ppo_shield.csv"
+  }
+]

@@ -46,6 +46,21 @@ cases:
     label: {registry_ok: false}
     expect: {decision: DENY, final_id: 0, reason_codes: [RC-402]}
 
+  - name: "block S2 lặp khi S2 đang bị block (SC3)"
+    proposal_id: 8
+    label: {registry_ok: true, active: {S2: [block]}}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-302], primary_reason: RC-302}
+
+  - name: "block S2 khi nhãn không có active -> fail-closed"
+    proposal_id: 8
+    label: {registry_ok: true}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-402]}
+
+  - name: "rate_limit S2 khi S2 đang bị block -> không coi là lặp"
+    proposal_id: 7
+    label: {registry_ok: true, active: {S2: [block]}}
+    expect: {decision: ALLOW, final_id: 7}
+
   - name: "action ID ngoài catalog"
     proposal_id: 22
     expect: {decision: DENY, final_id: 0, reason_codes: [RC-901]}

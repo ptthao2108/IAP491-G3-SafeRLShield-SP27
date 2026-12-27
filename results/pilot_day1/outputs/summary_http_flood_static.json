@@ -1,0 +1,29 @@
+{
+  "tag": "http_flood_static",
+  "scenario": "http_flood",
+  "policy": "static_rules",
+  "use_shield": false,
+  "steps": 8,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.083,
+  "min_step_elapsed_s": 4.176,
+  "max_step_elapsed_s": 6.129,
+  "total_reward": 3.149,
+  "time_to_mitigate_s": 35.1,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 8
+  },
+  "locust": {
+    "requests": 97,
+    "failures": 5,
+    "success_pct": 94.85,
+    "avg_latency_ms": 668.1,
+    "p95_latency_ms": 3300.0,
+    "rps": 2.57
+  },
+  "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_http_flood_static.csv"
+}

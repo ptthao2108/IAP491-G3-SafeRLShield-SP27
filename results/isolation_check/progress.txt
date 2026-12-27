@@ -1,0 +1,9 @@
+seed 2 shield exit=0
+seed 2 noshield exit=0
+seed 5 shield exit=0
+seed 5 noshield exit=0
+seed 6 shield exit=0
+seed 6 noshield exit=0
+seed 7 shield exit=0
+seed 7 noshield exit=0
+DONE

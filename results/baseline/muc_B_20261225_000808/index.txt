@@ -1,0 +1,11 @@
+00:08:08 check_reset ma_thoat=0 results\baseline\20261225_000808
+00:08:37 vong1_chinh ma_thoat=0 results\baseline\20261225_000837 syncookies_sent=11342 listen_drops=0
+00:16:29 vong1_syn2000 ma_thoat=0 results\baseline\20261225_001629 syncookies_sent=65431 listen_drops=0
+00:17:42 vong1_synmax ma_thoat=0 results\baseline\20261225_001743 syncookies_sent=2255051 listen_drops=0
+00:18:56 vong2_chinh ma_thoat=0 results\baseline\20261225_001856 syncookies_sent=11424 listen_drops=0
+00:26:48 vong2_syn2000 ma_thoat=0 results\baseline\20261225_002649 syncookies_sent=65463 listen_drops=0
+00:28:01 vong2_synmax ma_thoat=0 results\baseline\20261225_002802 syncookies_sent=2326379 listen_drops=0
+00:29:15 vong3_chinh ma_thoat=0 results\baseline\20261225_002915 syncookies_sent=11402 listen_drops=0
+00:37:06 vong3_syn2000 ma_thoat=0 results\baseline\20261225_003707 syncookies_sent=65458 listen_drops=0
+00:38:20 vong3_synmax ma_thoat=0 results\baseline\20261225_003820 syncookies_sent=2323241 listen_drops=0
+XONG

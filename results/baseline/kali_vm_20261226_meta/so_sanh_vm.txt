@@ -1,0 +1,260 @@
+== TIÊU CHÍ: kali_vm_20261226_meta/tieu_chi_so_sanh_vm.txt (sha256 633da470da551311)
+
+######## SWEEP (A,B,C): benign rps nền Windows=3.89  Kali=3.90
+ô chung: 32 | chỉ có ở Kali: [] | chỉ có ở Windows: []
+
+[p95_ms] trong dải Windows: 14/32 ô, lệch: 18
+    LỆCH A no_defense rl=None ttl=None benign_only -: Windows 34.000..35.000 | Kali trung vị 36.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None syn_flood 500: Windows 34.000..34.000 | Kali trung vị 36.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None syn_flood 2000: Windows 33.000..34.000 | Kali trung vị 36.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None syn_flood 1000000: Windows 33.000..34.000 | Kali trung vị 37.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 100: Windows 390.000..460.000 | Kali trung vị 470.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 200: Windows 780.000..870.000 | Kali trung vị 940.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 400: Windows 1500.000..1700.000 | Kali trung vị 1800.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 100 2att: Windows 770.000..880.000 | Kali trung vị 900.000 (n=3)
+    LỆCH B static_rules rl=None ttl=None syn_flood 500: Windows 34.000..35.000 | Kali trung vị 36.000 (n=3)
+    LỆCH B static_rules rl=None ttl=None syn_flood 2000: Windows 34.000..34.000 | Kali trung vị 36.000 (n=3)
+    LỆCH B static_rules rl=None ttl=None syn_flood 1000000: Windows 33.000..34.000 | Kali trung vị 37.000 (n=3)
+    LỆCH B static_rules rl=None ttl=None http_flood 200: Windows 510.000..530.000 | Kali trung vị 280.000 (n=3)
+    LỆCH B static_rules rl=None ttl=None http_flood 400: Windows 440.000..650.000 | Kali trung vị 110.000 (n=3)
+    LỆCH C static_rules rl=50 ttl=None http_flood 200: Windows 530.000..570.000 | Kali trung vị 510.000 (n=3)
+    LỆCH C static_rules rl=100 ttl=None http_flood 200: Windows 500.000..540.000 | Kali trung vị 420.000 (n=3)
+    LỆCH C static_rules rl=150 ttl=None http_flood 200: Windows 480.000..510.000 | Kali trung vị 290.000 (n=3)
+    LỆCH C static_rules rl=300 ttl=None http_flood 200: Windows 490.000..530.000 | Kali trung vị 540.000 (n=3)
+    LỆCH C static_rules rl=500 ttl=None http_flood 200: Windows 550.000..580.000 | Kali trung vị 340.000 (n=3)
+
+[availability] trong dải Windows: 32/32 ô, lệch: 0
+
+[benign_lost] trong dải Windows: 17/32 ô, lệch: 15
+    LỆCH A no_defense rl=None ttl=None syn_flood 500: Windows -0.033..0.000 | Kali trung vị 0.003 (n=3)
+    LỆCH A no_defense rl=None ttl=None syn_flood 2000: Windows -0.031..-0.026 | Kali trung vị -0.015 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 100: Windows 0.059..0.100 | Kali trung vị 0.123 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 200: Windows 0.180..0.188 | Kali trung vị 0.213 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 400: Windows 0.296..0.301 | Kali trung vị 0.315 (n=3)
+    LỆCH B static_rules rl=None ttl=None syn_flood 1000000: Windows -0.018..-0.005 | Kali trung vị 0.005 (n=3)
+    LỆCH B static_rules rl=None ttl=None http_flood 200: Windows 0.018..0.028 | Kali trung vị 0.036 (n=3)
+    LỆCH B ppo_mock rl=None ttl=None benign_only -: Windows 0.692..0.697 | Kali trung vị 0.697 (n=3)
+    LỆCH B ppo_mock rl=None ttl=None port_scan 1-1000: Windows 0.694..0.697 | Kali trung vị 0.697 (n=3)
+    LỆCH B ppo_mock rl=None ttl=None syn_flood 1000000: Windows 0.689..0.699 | Kali trung vị 0.705 (n=3)
+    LỆCH B ppo_mock rl=None ttl=None http_flood 400: Windows 0.692..0.694 | Kali trung vị 0.697 (n=3)
+    LỆCH B ppo_mock rl=None ttl=None http_flood 100 2att: Windows 0.699..0.704 | Kali trung vị 0.690 (n=3)
+    LỆCH C static_rules rl=150 ttl=None http_flood 200: Windows 0.018..0.046 | Kali trung vị 0.013 (n=3)
+    LỆCH C static_rules rl=300 ttl=None http_flood 200: Windows 0.008..0.023 | Kali trung vị 0.028 (n=3)
+    LỆCH C static_rules rl=500 ttl=None http_flood 200: Windows 0.000..0.021 | Kali trung vị 0.031 (n=3)
+
+[reduction] trong dải Windows: 17/29 ô, lệch: 12
+    LỆCH B static_rules rl=None ttl=None port_scan 1-1000: Windows 0.568..0.592 | Kali trung vị 0.257 (n=2)
+    LỆCH B static_rules rl=None ttl=None syn_flood 500: Windows 0.921..0.929 | Kali trung vị 0.934 (n=3)
+    LỆCH B static_rules rl=None ttl=None syn_flood 1000000: Windows 0.969..0.974 | Kali trung vị 0.962 (n=3)
+    LỆCH B static_rules rl=None ttl=None http_flood 100: Windows 0.503..0.520 | Kali trung vị 0.543 (n=3)
+    LỆCH B static_rules rl=None ttl=None http_flood 200: Windows 0.609..0.655 | Kali trung vị 0.712 (n=3)
+    LỆCH B static_rules rl=None ttl=None http_flood 400: Windows 0.738..0.752 | Kali trung vị 0.808 (n=3)
+    LỆCH B static_rules rl=None ttl=None http_flood 100 2att: Windows 0.396..0.453 | Kali trung vị 0.549 (n=3)
+    LỆCH C static_rules rl=50 ttl=None http_flood 200: Windows 0.622..0.658 | Kali trung vị 0.700 (n=3)
+    LỆCH C static_rules rl=100 ttl=None http_flood 200: Windows 0.619..0.656 | Kali trung vị 0.704 (n=3)
+    LỆCH C static_rules rl=150 ttl=None http_flood 200: Windows 0.604..0.656 | Kali trung vị 0.678 (n=3)
+    LỆCH C static_rules rl=300 ttl=None http_flood 200: Windows 0.612..0.648 | Kali trung vị 0.710 (n=3)
+    LỆCH C static_rules rl=500 ttl=None http_flood 200: Windows 0.618..0.621 | Kali trung vị 0.681 (n=3)
+nhiễu p95_ms: độ rộng trung vị 3 lượt Windows 1.000 | Kali 3.500 (n ô 32/32)
+nhiễu benign_lost: độ rộng trung vị 3 lượt Windows 0.014 | Kali 0.019 (n ô 32/32)
+
+[2] Gate K5 (nhóm A, no_defense): ô đổi QUA/không qua so với Windows: không ô nào đổi | tổng ô A: 9
+
+######## PROBE (D): benign rps nền Windows=3.89  Kali=3.90
+ô chung: 7 | chỉ có ở Kali: [] | chỉ có ở Windows: []
+
+[p95_ms] trong dải Windows: 3/7 ô, lệch: 4
+    LỆCH D rate_limit_probe rl=150 ttl=None http_flood 200: Windows 420.000..520.000 | Kali trung vị 410.000 (n=3)
+    LỆCH D rate_limit_probe rl=300 ttl=None http_flood 200: Windows 530.000..550.000 | Kali trung vị 560.000 (n=3)
+    LỆCH D rate_limit_probe rl=500 ttl=None http_flood 200: Windows 470.000..520.000 | Kali trung vị 300.000 (n=3)
+    LỆCH A no_defense rl=None ttl=None http_flood 200: Windows 830.000..840.000 | Kali trung vị 930.000 (n=3)
+
+[availability] trong dải Windows: 7/7 ô, lệch: 0
+
+[benign_lost] trong dải Windows: 6/7 ô, lệch: 1
+    LỆCH A no_defense rl=None ttl=None http_flood 200: Windows 0.172..0.195 | Kali trung vị 0.215 (n=3)
+
+[reduction] trong dải Windows: 1/6 ô, lệch: 5
+    LỆCH D rate_limit_probe rl=50 ttl=None http_flood 200: Windows 0.625..0.640 | Kali trung vị 0.725 (n=3)
+    LỆCH D rate_limit_probe rl=100 ttl=None http_flood 200: Windows 0.645..0.651 | Kali trung vị 0.706 (n=3)
+    LỆCH D rate_limit_probe rl=150 ttl=None http_flood 200: Windows 0.637..0.642 | Kali trung vị 0.677 (n=3)
+    LỆCH D rate_limit_probe rl=300 ttl=None http_flood 200: Windows 0.572..0.583 | Kali trung vị 0.586 (n=3)
+    LỆCH D rate_limit_probe rl=500 ttl=None http_flood 200: Windows 0.510..0.513 | Kali trung vị 0.514 (n=3)
+nhiễu p95_ms: độ rộng trung vị 3 lượt Windows 50.000 | Kali 150.000 (n ô 7/7)
+nhiễu benign_lost: độ rộng trung vị 3 lượt Windows 0.023 | Kali 0.023 (n ô 7/7)
+
+######## TTL-TEST: benign rps nền Windows=3.89  Kali=3.90
+ô chung: 3 | chỉ có ở Kali: [] | chỉ có ở Windows: []
+
+[p95_ms] trong dải Windows: 1/3 ô, lệch: 2
+    LỆCH A no_defense rl=None ttl=None http_flood 200: Windows 780.000..830.000 | Kali trung vị 950.000 (n=3)
+    LỆCH D rate_limit_probe rl=150 ttl=60 http_flood 200: Windows 270.000..450.000 | Kali trung vị 530.000 (n=3)
+
+[availability] trong dải Windows: 3/3 ô, lệch: 0
+
+[benign_lost] trong dải Windows: 1/3 ô, lệch: 2
+    LỆCH A no_defense rl=None ttl=None http_flood 200: Windows 0.170..0.193 | Kali trung vị 0.210 (n=3)
+    LỆCH D rate_limit_probe rl=150 ttl=30 http_flood 200: Windows 0.010..0.028 | Kali trung vị 0.033 (n=3)
+
+[reduction] trong dải Windows: 1/3 ô, lệch: 2
+    LỆCH D rate_limit_probe rl=150 ttl=30 http_flood 200: Windows 0.610..0.634 | Kali trung vị 0.639 (n=3)
+    LỆCH D rate_limit_probe rl=150 ttl=60 http_flood 200: Windows 0.659..0.678 | Kali trung vị 0.682 (n=3)
+nhiễu p95_ms: độ rộng trung vị 3 lượt Windows 80.000 | Kali 130.000 (n ô 3/3)
+nhiễu benign_lost: độ rộng trung vị 3 lượt Windows 0.023 | Kali 0.018 (n ô 3/3)
+
+[3] Mức rate-limit chọn (K4) và mitigation theo request (đợt D)
+--- Windows probe
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+rate=  50 reduction=[0.64, 0.637, 0.625] benign_lost=[0.041, 0.026, 0.01] p95_ms=[520, 460, 500] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.645, 0.645, 0.651] benign_lost=[0.026, 0.023, 0.041] p95_ms=[500, 530, 470] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.637, 0.642, 0.641] benign_lost=[0.026, 0, 0.018] p95_ms=[520, 420, 520] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.583, 0.578, 0.572] benign_lost=[0.026, 0.015, 0.031] p95_ms=[540, 550, 530] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.513, 0.51, 0.51] benign_lost=[0.039, 0.01, 0.005] p95_ms=[470, 510, 520] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+--- Kali probe
+== K4 quét rate_limit_pps (D: rate_limit_probe, http_flood 200 luồng) ==
+rate=  50 reduction=[0.725, 0.726, 0.699] benign_lost=[0.041, 0.013, 0.008] p95_ms=[510, 220, 470] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.704, 0.707, 0.706] benign_lost=[0.023, 0.008, 0.023] p95_ms=[500, 370, 570] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.678, 0.672, 0.677] benign_lost=[0.038, 0.021, 0.013] p95_ms=[410, 400, 550] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.582, 0.603, 0.586] benign_lost=[0.041, 0.031, 0.018] p95_ms=[490, 600, 560] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.505, 0.514, 0.515] benign_lost=[0.038, 0.023, 0.023] p95_ms=[520, 300, 260] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+--- Windows sweep(C)
+== K4 quét rate_limit_pps (C: static_rules, http_flood 200 luồng) ==
+rate=  50 reduction=[0.658, 0.649, 0.622] benign_lost=[0.003, 0.003, 0.021] p95_ms=[570, 560, 530] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.637, 0.656, 0.619] benign_lost=[0.01, 0.041, 0.015] p95_ms=[540, 540, 500] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.656, 0.604, 0.613] benign_lost=[0.046, 0.018, 0.031] p95_ms=[510, 490, 480] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.648, 0.612, 0.618] benign_lost=[0.013, 0.008, 0.023] p95_ms=[530, 520, 490] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.62, 0.618, 0.621] benign_lost=[0, 0.015, 0.021] p95_ms=[570, 550, 580] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+--- Kali sweep(C)
+== K4 quét rate_limit_pps (C: static_rules, http_flood 200 luồng) ==
+rate=  50 reduction=[0.725, 0.673, 0.7] benign_lost=[0.036, 0.01, 0.013] p95_ms=[510, 610, 320] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.708, 0.667, 0.704] benign_lost=[0.031, 0.01, 0.018] p95_ms=[71, 420, 630] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.669, 0.718, 0.678] benign_lost=[0.033, 0.013, 0.005] p95_ms=[460, 77, 290] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.712, 0.71, 0.659] benign_lost=[0.038, 0.018, 0.028] p95_ms=[420, 540, 570] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.667, 0.699, 0.681] benign_lost=[0.041, 0.031, 0.023] p95_ms=[340, 230, 400] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+
+[4] TTL-test (K4 không áp dụng; mitigation theo TTL)
+--- Windows ttl
+rate= 150 ttl= 30s theo request (access log)=0.707  theo gói (báo thêm)=0.775
+rate= 150 ttl= 60s theo request (access log)=0.720  theo gói (báo thêm)=0.797
+--- Kali ttl
+rate= 150 ttl= 30s theo request (access log)=0.687  theo gói (báo thêm)=0.766
+rate= 150 ttl= 60s theo request (access log)=0.701  theo gói (báo thêm)=0.789
+
+[6] Thời gian: tổng wall_s các episode, trung bình, hợp lệ trong index
+  sweep Windows:  96 episode, tổng    13086 s =  3.64 h, trung bình  136.3 s, hợp lệ 96/96
+  sweep Kali   :  96 episode, tổng    13681 s =  3.80 h, trung bình  142.5 s, hợp lệ 95/96
+
+  probe Windows:  21 episode, tổng     2855 s =  0.79 h, trung bình  135.9 s, hợp lệ 21/21
+  probe Kali   :  21 episode, tổng     2990 s =  0.83 h, trung bình  142.4 s, hợp lệ 21/21
+
+  ttl   Windows:   9 episode, tổng     1225 s =  0.34 h, trung bình  136.1 s, hợp lệ 9/9
+  ttl   Kali   :   9 episode, tổng     1281 s =  0.36 h, trung bình  142.3 s, hợp lệ 9/9
+
+[7] Episode không hợp lệ trong index cuối:
+  sweep Windows: không có
+  sweep Kali: [('B_port_scan_1-1000_static_rules_r3', 0, 'sac', 'sac')]
+  probe Windows: không có
+  probe Kali: không có
+  ttl Windows: không có
+  ttl Kali: không có
+
+######## [5] MỤC B (tong_hop.py của Windows chạy trên cả hai; dạng min..max~trung vị)
+--- Windows
+luot: 27 | khong hop le: []
+benign-only, request xong moi vong: {1: 235, 2: 239, 3: 232}
+phase             n       avail benign_p95_ms    mat_%  probe_p95        conn/s   atk_cpu tel_max_s web_miss  conns
+idle              3 1.000..1.000~1.000             -        -     4..5~5        0..0~0 0.00..0.00~0.00 0.10..0.19~0.11        0 0..0~0
+benign            3 1.000..1.000~1.000     34..35~35        -     4..4~4        0..0~0 0.00..0.00~0.00 0.10..0.11~0.11        0 0..0~0
+http_flood_c100   3 1.000..1.000~1.000  374..454~388 11..19~18 382..390~388  313..316~315 0.30..0.30~0.30 0.90..1.04~0.96        0 100..103~100
+http_flood_c200   3 1.000..1.000~1.000  768..831~784 30..34~31 793..873~805  294..299~298 0.29..0.31~0.30 1.22..1.42~1.32        0 200..202~202
+http_flood_c400   3 1.000..1.000~1.000 1535..1714~1591 51..53~51 1550..1590~1566  276..289~280 0.23..0.26~0.24 2.06..2.13~2.12        0 400..401~400
+port_scan         3 1.000..1.000~1.000     34..35~34 -2..1~-0     4..5~5     67..67~67 0.00..0.00~0.00 0.10..0.17~0.16        0 0..0~0
+syn_500           3 1.000..1.000~1.000     33..33~33 -1..3~-1     3..3~3  451..452~452 0.07..0.07~0.07 0.81..0.83~0.83        0 0..0~0
+syn_2000          3 1.000..1.000~1.000     33..33~33   0..2~1     2..2~2 1504..1519~1511 0.11..0.12~0.11 1.80..2.02~1.85        0 0..0~0
+syn_max           3 1.000..1.000~1.000     33..33~33  -8..3~0     3..3~3 44480..45072~44782 0.96..0.97~0.96 3.03..3.35~3.09        0 0..0~0
+
+benign moi ket noi/s: 0.73..1.23~1.00 | goi/s: 14.2..16.5~15.2 | goi/s max: 16.7..20.6~18.3
+port_scan | attacker goi/s: 67..67~67 | SYN != cong 80: [3996, 3996, 3996] | web song sau: True | nft_read max: 0.09..0.14~0.10 | step dt max: 5.08..5.12~5.09
+syn_500 | attacker goi/s: 451..452~452 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.14~0.09 | step dt max: 5.09..5.09~5.09
+syn_2000 | attacker goi/s: 1504..1519~1511 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.10~0.10 | step dt max: 5.09..5.09~5.09
+syn_max | attacker goi/s: 44480..45072~44782 | SYN != cong 80: - | web song sau: True | nft_read max: 0.10..0.11~0.11 | step dt max: 5.09..5.17~5.12
+http_flood_c200 | attacker goi/s: 2049..2090~2083 | SYN != cong 80: - | web song sau: True | nft_read max: 0.09..0.10~0.10 | step dt max: 5.09..5.09~5.09
+reset (luot do): 5.07..7.35~5.69 | reset x5: {'n': 5, 'mean': 5.364, 'p95': 5.95, 'max': 5.95}
+nft check: True True | web LISTEN: [80, 36197]
+
+--- Kali
+luot: 27 | khong hop le: []
+benign-only, request xong moi vong: {1: 228, 2: 245, 3: 229}
+phase             n       avail benign_p95_ms    mat_%  probe_p95        conn/s   atk_cpu tel_max_s web_miss  conns
+idle              3 1.000..1.000~1.000             -        -     4..4~4        0..0~0 0.00..0.00~0.00 0.14..0.14~0.14        0 0..0~0
+benign            3 1.000..1.000~1.000     34..36~36        -     3..4~4        0..0~0 0.00..0.00~0.00 0.14..0.15~0.14        0 0..0~0
+http_flood_c100   3 1.000..1.000~1.000  484..561~502 19..22~21 466..587~479  229..246~237 0.20..0.22~0.21 0.98..1.15~1.07        0 100..100~100
+http_flood_c200   3 1.000..1.000~1.000 982..1081~1054 35..40~36 969..1051~987  227..233~229 0.20..0.20~0.20 1.55..1.59~1.55        0 200..203~201
+http_flood_c400   3 1.000..1.000~1.000 1893..2930~2546 58..59~59 1898..2989~2677  211..225~216 0.17..0.19~0.17 2.55..3.57~3.52        0 400..413~412
+port_scan         3 1.000..1.000~1.000     35..40~36  -5..4~3    4..26~5  863..897~896 0.04..0.04~0.04 0.21..0.88~0.28        0 0..0~0
+syn_500           3 1.000..1.000~1.000     35..38~36 -5..4~-2     4..6~4  319..337~336 0.07..0.07~0.07 0.83..1.41~0.89        0 0..0~0
+syn_2000          3 1.000..1.000~1.000     35..41~37 -1..3~-1     4..8~6  714..746~746 0.12..0.13~0.13 1.29..1.58~1.58        0 0..0~0
+syn_max           3 1.000..1.000~1.000    36..280~46 -4..15~4  13..48~28 33759..48844~46396 0.56..0.87~0.85 4.33..4.62~4.49        0 0..0~0
+
+benign moi ket noi/s: 0.73..1.20~0.91 | goi/s: 13.8..16.0~14.8 | goi/s max: 14.8..19.6~17.2
+port_scan | attacker goi/s: 864..898~897 | SYN != cong 80: [47952, 45954, 47952] | web song sau: True | nft_read max: 0.12..0.16~0.12 | step dt max: 5.10..5.12~5.11
+syn_500 | attacker goi/s: 319..337~336 | SYN != cong 80: - | web song sau: True | nft_read max: 0.12..0.22~0.13 | step dt max: 5.10..5.12~5.12
+syn_2000 | attacker goi/s: 714..746~746 | SYN != cong 80: - | web song sau: True | nft_read max: 0.12..0.15~0.12 | step dt max: 5.10..5.13~5.12
+syn_max | attacker goi/s: 33762..48844~46396 | SYN != cong 80: - | web song sau: True | nft_read max: 0.16..0.17~0.16 | step dt max: 5.35..5.71~5.42
+http_flood_c200 | attacker goi/s: 1584..1631~1604 | SYN != cong 80: - | web song sau: True | nft_read max: 0.13..0.22~0.16 | step dt max: 5.12..5.16~5.14
+reset (luot do): 12.37..13.45~12.53 | reset x5: {'n': 5, 'mean': 12.45, 'p95': 12.48, 'max': 12.48}
+nft check: True True | web LISTEN: [80, 46495]
+
+
+[5] Trung vị Kali nằm trong [min,max] Windows, theo pha và chỉ số (rule 1):
+    LỆCH benign           benign_p95_ms  Windows 34.0..35.0 | Kali trung vị 36.0 (Kali 34.0..36.0)
+    LỆCH benign           tel_max_s      Windows 0.1..0.11 | Kali trung vị 0.14 (Kali 0.14..0.15)
+    LỆCH http_flood_c100  benign_p95_ms  Windows 374.0..454.0 | Kali trung vị 502.0 (Kali 484.0..561.0)
+    LỆCH http_flood_c100  mat_%          Windows 11.0..19.0 | Kali trung vị 21.0 (Kali 19.0..22.0)
+    LỆCH http_flood_c100  probe_p95      Windows 382.0..390.0 | Kali trung vị 479.0 (Kali 466.0..587.0)
+    LỆCH http_flood_c100  conn/s         Windows 313.0..316.0 | Kali trung vị 237.0 (Kali 229.0..246.0)
+    LỆCH http_flood_c100  atk_cpu        Windows 0.3..0.3 | Kali trung vị 0.21 (Kali 0.2..0.22)
+    LỆCH http_flood_c100  tel_max_s      Windows 0.9..1.04 | Kali trung vị 1.07 (Kali 0.98..1.15)
+    LỆCH http_flood_c200  benign_p95_ms  Windows 768.0..831.0 | Kali trung vị 1054.0 (Kali 982.0..1081.0)
+    LỆCH http_flood_c200  mat_%          Windows 30.0..34.0 | Kali trung vị 36.0 (Kali 35.0..40.0)
+    LỆCH http_flood_c200  probe_p95      Windows 793.0..873.0 | Kali trung vị 987.0 (Kali 969.0..1051.0)
+    LỆCH http_flood_c200  conn/s         Windows 294.0..299.0 | Kali trung vị 229.0 (Kali 227.0..233.0)
+    LỆCH http_flood_c200  atk_cpu        Windows 0.29..0.31 | Kali trung vị 0.2 (Kali 0.2..0.2)
+    LỆCH http_flood_c200  tel_max_s      Windows 1.22..1.42 | Kali trung vị 1.55 (Kali 1.55..1.59)
+    LỆCH http_flood_c400  benign_p95_ms  Windows 1535.0..1714.0 | Kali trung vị 2546.0 (Kali 1893.0..2930.0)
+    LỆCH http_flood_c400  mat_%          Windows 51.0..53.0 | Kali trung vị 59.0 (Kali 58.0..59.0)
+    LỆCH http_flood_c400  probe_p95      Windows 1550.0..1590.0 | Kali trung vị 2677.0 (Kali 1898.0..2989.0)
+    LỆCH http_flood_c400  conn/s         Windows 276.0..289.0 | Kali trung vị 216.0 (Kali 211.0..225.0)
+    LỆCH http_flood_c400  atk_cpu        Windows 0.23..0.26 | Kali trung vị 0.17 (Kali 0.17..0.19)
+    LỆCH http_flood_c400  tel_max_s      Windows 2.06..2.13 | Kali trung vị 3.52 (Kali 2.55..3.57)
+    LỆCH port_scan        benign_p95_ms  Windows 34.0..35.0 | Kali trung vị 36.0 (Kali 35.0..40.0)
+    LỆCH port_scan        mat_%          Windows -2.0..1.0 | Kali trung vị 3.0 (Kali -5.0..4.0)
+    LỆCH port_scan        conn/s         Windows 67.0..67.0 | Kali trung vị 896.0 (Kali 863.0..897.0)
+    LỆCH port_scan        atk_cpu        Windows 0.0..0.0 | Kali trung vị 0.04 (Kali 0.04..0.04)
+    LỆCH port_scan        tel_max_s      Windows 0.1..0.17 | Kali trung vị 0.28 (Kali 0.21..0.88)
+    LỆCH syn_500          benign_p95_ms  Windows 33.0..33.0 | Kali trung vị 36.0 (Kali 35.0..38.0)
+    LỆCH syn_500          mat_%          Windows -1.0..3.0 | Kali trung vị -2.0 (Kali -5.0..4.0)
+    LỆCH syn_500          probe_p95      Windows 3.0..3.0 | Kali trung vị 4.0 (Kali 4.0..6.0)
+    LỆCH syn_500          conn/s         Windows 451.0..452.0 | Kali trung vị 336.0 (Kali 319.0..337.0)
+    LỆCH syn_500          tel_max_s      Windows 0.81..0.83 | Kali trung vị 0.89 (Kali 0.83..1.41)
+    LỆCH syn_2000         benign_p95_ms  Windows 33.0..33.0 | Kali trung vị 37.0 (Kali 35.0..41.0)
+    LỆCH syn_2000         mat_%          Windows 0.0..2.0 | Kali trung vị -1.0 (Kali -1.0..3.0)
+    LỆCH syn_2000         probe_p95      Windows 2.0..2.0 | Kali trung vị 6.0 (Kali 4.0..8.0)
+    LỆCH syn_2000         conn/s         Windows 1504.0..1519.0 | Kali trung vị 746.0 (Kali 714.0..746.0)
+    LỆCH syn_2000         atk_cpu        Windows 0.11..0.12 | Kali trung vị 0.13 (Kali 0.12..0.13)
+    LỆCH syn_2000         tel_max_s      Windows 1.8..2.02 | Kali trung vị 1.58 (Kali 1.29..1.58)
+    LỆCH syn_max          benign_p95_ms  Windows 33.0..33.0 | Kali trung vị 46.0 (Kali 36.0..280.0)
+    LỆCH syn_max          mat_%          Windows -8.0..3.0 | Kali trung vị 4.0 (Kali -4.0..15.0)
+    LỆCH syn_max          probe_p95      Windows 3.0..3.0 | Kali trung vị 28.0 (Kali 13.0..48.0)
+    LỆCH syn_max          conn/s         Windows 44480.0..45072.0 | Kali trung vị 46396.0 (Kali 33759.0..48844.0)
+    LỆCH syn_max          atk_cpu        Windows 0.96..0.97 | Kali trung vị 0.85 (Kali 0.56..0.87)
+    LỆCH syn_max          tel_max_s      Windows 3.03..3.35 | Kali trung vị 4.49 (Kali 4.33..4.62)
+    tổng: trong dải 18/60

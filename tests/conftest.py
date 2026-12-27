@@ -2,7 +2,7 @@ import pytest
 
 from shield.config import Policy
 from shield.shield import RuntimeActionShield
-from tests.helpers import POLICY_PATH
+from tests.helpers import POLICY_PATH, HealthyShield
 
 
 @pytest.fixture(scope="session")
@@ -12,4 +12,4 @@ def policy():
 
 @pytest.fixture()
 def shield(policy):
-    return RuntimeActionShield(policy)
+    return HealthyShield(policy)

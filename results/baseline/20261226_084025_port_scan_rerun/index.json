@@ -1,0 +1,182 @@
+[
+ {
+  "group": "A",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "no_defense",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 1,
+  "tag": "A_port_scan_1-1000_no_defense_r1",
+  "seed": 315650203,
+  "returncode": 0,
+  "wall_s": 143.2,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_A_port_scan_1-1000_no_defense_r1.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_A_port_scan_1-1000_no_defense_r1.csv"
+ },
+ {
+  "group": "B",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "static_rules",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 1,
+  "tag": "B_port_scan_1-1000_static_rules_r1",
+  "seed": 315650203,
+  "returncode": 0,
+  "wall_s": 141.8,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_B_port_scan_1-1000_static_rules_r1.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_B_port_scan_1-1000_static_rules_r1.csv"
+ },
+ {
+  "group": "B",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "ppo_mock",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 1,
+  "tag": "B_port_scan_1-1000_ppo_mock_r1",
+  "seed": 315650203,
+  "returncode": 0,
+  "wall_s": 142.1,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_B_port_scan_1-1000_ppo_mock_r1.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_B_port_scan_1-1000_ppo_mock_r1.csv"
+ },
+ {
+  "group": "A",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "no_defense",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 2,
+  "tag": "A_port_scan_1-1000_no_defense_r2",
+  "seed": 2346262817,
+  "returncode": 0,
+  "wall_s": 142.2,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_A_port_scan_1-1000_no_defense_r2.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_A_port_scan_1-1000_no_defense_r2.csv"
+ },
+ {
+  "group": "B",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "static_rules",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 2,
+  "tag": "B_port_scan_1-1000_static_rules_r2",
+  "seed": 2346262817,
+  "returncode": 0,
+  "wall_s": 142.9,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_B_port_scan_1-1000_static_rules_r2.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_B_port_scan_1-1000_static_rules_r2.csv"
+ },
+ {
+  "group": "B",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "ppo_mock",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 2,
+  "tag": "B_port_scan_1-1000_ppo_mock_r2",
+  "seed": 2346262817,
+  "returncode": 0,
+  "wall_s": 141.8,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_B_port_scan_1-1000_ppo_mock_r2.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_B_port_scan_1-1000_ppo_mock_r2.csv"
+ },
+ {
+  "group": "A",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "no_defense",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 3,
+  "tag": "A_port_scan_1-1000_no_defense_r3",
+  "seed": 4242411959,
+  "returncode": 0,
+  "wall_s": 142.0,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_A_port_scan_1-1000_no_defense_r3.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_A_port_scan_1-1000_no_defense_r3.csv"
+ },
+ {
+  "group": "B",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "static_rules",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 3,
+  "tag": "B_port_scan_1-1000_static_rules_r3",
+  "seed": 4242411959,
+  "returncode": 0,
+  "wall_s": 142.0,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_B_port_scan_1-1000_static_rules_r3.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_B_port_scan_1-1000_static_rules_r3.csv"
+ },
+ {
+  "group": "B",
+  "scenario": "port_scan",
+  "level": "1-1000",
+  "policy": "ppo_mock",
+  "attackers": [
+   "attacker1"
+  ],
+  "rate_limit_pps": null,
+  "rep": 3,
+  "tag": "B_port_scan_1-1000_ppo_mock_r3",
+  "seed": 4242411959,
+  "returncode": 0,
+  "wall_s": 142.3,
+  "power_before": "sac",
+  "power_after": "sac",
+  "valid": true,
+  "summary": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/summary_B_port_scan_1-1000_ppo_mock_r3.json",
+  "csv": "/home/<user>/saferl/results/baseline/20261226_084025_port_scan_rerun/episode_B_port_scan_1-1000_ppo_mock_r3.csv"
+ }
+]

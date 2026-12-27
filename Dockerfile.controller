@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+
+# Thư viện ngoài: pyyaml (policy, shield, adapter) và numpy (observation). Code lab được mount chỉ đọc ở /app/repo (docker-compose.yml).
+RUN pip install --no-cache-dir "pyyaml>=6.0" numpy
+
+WORKDIR /app/repo
+ENV PYTHONPATH=/app/repo PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 GATEWAY_URL=http://10.10.99.2:8000
+CMD ["sleep", "infinity"]

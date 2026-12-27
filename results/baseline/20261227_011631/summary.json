@@ -1,0 +1,1461 @@
+{
+  "args": {
+    "phases": "idle,benign,http_flood,port_scan,syn_flood",
+    "window": 30,
+    "warmup": 10,
+    "attack_warmup": 20,
+    "repeats": 1,
+    "web_cpus": null,
+    "attacker_cpus": null,
+    "dt": 5.0,
+    "users": 5,
+    "syn_rate": 500,
+    "http_concurrency": "100,200,400",
+    "ports": "1-1000",
+    "reset_repeats": 5,
+    "attackers": [
+      "attacker1"
+    ]
+  },
+  "host": "Windows-11-10.0.26300-SP0",
+  "git_head": "4141ab9ff1556464423fb589f18cf7125b61866b",
+  "git_dirty": [
+    " M README.md",
+    " M checker/nft_reader.py",
+    " M docs/merge-guide.md",
+    " M docs/progress.md",
+    " M docs/review.md",
+    " M docs/structure.md",
+    " M lab/runner.py",
+    " D logger/.gitkeep",
+    " D scenarios/dev/.gitkeep",
+    " M scripts/baseline.py",
+    " D shield/.gitkeep",
+    " M tests/test_attack_runner.py",
+    " M tests/test_baseline.py",
+    " M tests/test_ruleset_check.py",
+    " M tests/test_runner.py",
+    " M tests/test_web_app.py",
+    " M traffic/attack_runner.py",
+    "?? checker/independent_checker.py",
+    "?? checker/metrics.py",
+    "?? checker/rule_age.py",
+    "?? config/policy.yaml",
+    "?? config/topology.json",
+    "?? conftest.py",
+    "?? docs/Task.md",
+    "?? docs/checker.md",
+    "?? docs/paper.md",
+    "?? docs/pipeline.md",
+    "?? docs/shield.md",
+    "?? lab/enforcement_adapter.py",
+    "?? lab/nft_snapshot.py",
+    "?? lab/preflight.py",
+    "?? lab/proposal_map.py",
+    "?? logger/__init__.py",
+    "?? logger/decision_logger.py",
+    "?? logger/log_schema.py",
+    "?? pytest.ini",
+    "?? reports/",
+    "?? requirements.txt",
+    "?? research_notes/",
+    "?? scenarios/dev/sample_cases.csv",
+    "?? scenarios/dev/sample_cases.yaml",
+    "?? scripts/analyze_rq1.py",
+    "?? scripts/demo.py",
+    "?? scripts/lab_up.py",
+    "?? scripts/run_cases.py",
+    "?? scripts/run_unit_tests.py",
+    "?? shield/__init__.py",
+    "?? shield/case_runner.py",
+    "?? shield/config.py",
+    "?? shield/enforcement.py",
+    "?? shield/models.py",
+    "?? shield/pipeline.py",
+    "?? shield/reason_codes.py",
+    "?? shield/shield.py",
+    "?? tests/__init__.py",
+    "?? tests/conftest.py",
+    "?? tests/helpers.py",
+    "?? tests/test_checker_fuzz.py",
+    "?? tests/test_gateway_enforcement.py",
+    "?? tests/test_logger_pipeline.py",
+    "?? tests/test_managed_tag.py",
+    "?? tests/test_mutation.py",
+    "?? tests/test_policy_ttl.py",
+    "?? tests/test_preflight.py",
+    "?? tests/test_proposal_map.py",
+    "?? tests/test_rq1_metrics.py",
+    "?? tests/test_run_cases.py",
+    "?? tests/test_runner_shield.py",
+    "?? tests/test_sc1_protected.py",
+    "?? tests/test_sc3_repeat.py",
+    "?? tests/test_sc3_rule_age.py",
+    "?? tests/test_sc3_two_checkers_agree.py",
+    "?? tests/test_sc4_managed.py",
+    "?? tests/test_shield_unit.py"
+  ],
+  "git_diff_sha256": "0de1a72de9e2b672ae0bea13720f3d343369f558c77435a8fd470da3fd17514b",
+  "config": {
+    "probe_interval_s": 0.5,
+    "probe_success_timeout_ms": 4000,
+    "benign_slow_threshold_ms": 4000,
+    "benign_requests_per_conn": 4,
+    "lab": {
+      "web_ip": "10.10.2.10",
+      "hosts": {
+        "benign1": "10.10.1.11",
+        "benign2": "10.10.1.12",
+        "attacker1": "10.10.1.21",
+        "attacker2": "10.10.1.22"
+      }
+    }
+  },
+  "cpus": {
+    "gateway": 0.4,
+    "web": 0.35,
+    "attacker1": 1.0,
+    "benign1": 0.25,
+    "prober": 1.0
+  },
+  "idle": {
+    "valid": true,
+    "invalid_reasons": [],
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.001,
+        "periods": 2,
+        "throttled": 0
+      },
+      "web": {
+        "cpus_used": 0.011,
+        "periods": 178,
+        "throttled": 0
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "web_received_rps": {
+      "n": 5,
+      "mean": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "benign_window": {},
+    "benign_good": null,
+    "benign_done": null,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "stop_traffic": 0.79,
+      "rollback": 0.1,
+      "conntrack_flush": 0.1,
+      "web_restart": 3.53,
+      "web_ready": 1.53,
+      "counter_reset": 0.09,
+      "total": 6.14
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 2.33,
+      "latency_p95_ms": 4.4
+    },
+    "probe_max_ms": 24.36,
+    "probe_slow_ratio": {
+      ">100ms": 0.0,
+      ">500ms": 0.0,
+      ">1000ms": 0.0,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {},
+    "cpu_percent": {
+      "web": {
+        "n": 16,
+        "mean": 0.975,
+        "p95": 3.08,
+        "max": 3.08
+      },
+      "attacker1": {
+        "n": 16,
+        "mean": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "gateway": {
+        "n": 16,
+        "mean": 1.594,
+        "p95": 10.41,
+        "max": 10.41
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.015,
+      "p95": 5.09,
+      "max": 5.09
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.089,
+      "p95": 0.095,
+      "max": 0.095
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 0.132,
+      "p95": 0.211,
+      "max": 0.211
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 32.832,
+      "p95": 85.84,
+      "max": 85.84
+    }
+  },
+  "benign": {
+    "valid": true,
+    "invalid_reasons": [],
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.001,
+        "periods": 2,
+        "throttled": 0
+      },
+      "web": {
+        "cpus_used": 0.027,
+        "periods": 290,
+        "throttled": 0
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "web_received_rps": {
+      "n": 5,
+      "mean": 7.52,
+      "p95": 8.4,
+      "max": 8.4
+    },
+    "benign_window": {
+      "benign1": {
+        "requests": 112,
+        "failures": 0,
+        "median_ms": 22.8,
+        "p95_ms": 34.8
+      },
+      "benign2": {
+        "requests": 114,
+        "failures": 0,
+        "median_ms": 22.8,
+        "p95_ms": 33.8
+      }
+    },
+    "benign_good": 226,
+    "benign_done": 226,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "stop_traffic": 0.85,
+      "rollback": 0.09,
+      "conntrack_flush": 0.1,
+      "web_restart": 3.43,
+      "web_ready": 0.86,
+      "counter_reset": 0.09,
+      "total": 5.42
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 1.88,
+      "latency_p95_ms": 3.45
+    },
+    "probe_max_ms": 20.26,
+    "probe_slow_ratio": {
+      ">100ms": 0.0,
+      ">500ms": 0.0,
+      ">1000ms": 0.0,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {
+      "benign1": {
+        "requests": 247,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 35.0
+      },
+      "benign2": {
+        "requests": 252,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 35.0
+      }
+    },
+    "cpu_percent": {
+      "web": {
+        "n": 16,
+        "mean": 2.392,
+        "p95": 4.4,
+        "max": 4.4
+      },
+      "attacker1": {
+        "n": 16,
+        "mean": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "gateway": {
+        "n": 16,
+        "mean": 1.307,
+        "p95": 6.02,
+        "max": 6.02
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 14.383,
+          "p95": 17.0,
+          "max": 17.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.965,
+          "p95": 1.6,
+          "max": 1.6
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 14.282,
+          "p95": 16.4,
+          "max": 16.4
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.865,
+          "p95": 1.4,
+          "max": 1.4
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.019,
+      "p95": 5.112,
+      "max": 5.112
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.086,
+      "p95": 0.087,
+      "max": 0.087
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 0.111,
+      "p95": 0.167,
+      "max": 0.167
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 12.433,
+      "p95": 13.57,
+      "max": 13.57
+    }
+  },
+  "http_flood_c100": {
+    "valid": true,
+    "invalid_reasons": [],
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.259,
+        "periods": 317,
+        "throttled": 1
+      },
+      "web": {
+        "cpus_used": 0.354,
+        "periods": 317,
+        "throttled": 317
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 99.667,
+      "p95": 100,
+      "max": 100
+    },
+    "web_received_rps": {
+      "n": 5,
+      "mean": 307.72,
+      "p95": 317.8,
+      "max": 317.8
+    },
+    "benign_window": {
+      "benign1": {
+        "requests": 97,
+        "failures": 0,
+        "median_ms": 274.2,
+        "p95_ms": 452.9
+      },
+      "benign2": {
+        "requests": 101,
+        "failures": 0,
+        "median_ms": 278.0,
+        "p95_ms": 449.1
+      }
+    },
+    "benign_good": 198,
+    "benign_done": 198,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "stop_traffic": 0.63,
+      "rollback": 0.08,
+      "conntrack_flush": 0.08,
+      "web_restart": 3.4,
+      "web_ready": 0.82,
+      "counter_reset": 0.09,
+      "total": 5.11
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 283.78,
+      "latency_p95_ms": 388.47
+    },
+    "probe_max_ms": 501.16,
+    "probe_slow_ratio": {
+      ">100ms": 1.0,
+      ">500ms": 0.0167,
+      ">1000ms": 0.0,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {
+      "benign1": {
+        "requests": 218,
+        "failures": 0,
+        "median_ms": 250.0,
+        "p95_ms": 400.0
+      },
+      "benign2": {
+        "requests": 222,
+        "failures": 0,
+        "median_ms": 240.0,
+        "p95_ms": 390.0
+      }
+    },
+    "cpu_percent": {
+      "web": {
+        "n": 17,
+        "mean": 32.812,
+        "p95": 35.89,
+        "max": 35.89
+      },
+      "attacker1": {
+        "n": 17,
+        "mean": 24.913,
+        "p95": 59.52,
+        "max": 59.52
+      },
+      "gateway": {
+        "n": 17,
+        "mean": 4.677,
+        "p95": 19.83,
+        "max": 19.83
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 13.798,
+          "p95": 18.4,
+          "max": 18.4
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.932,
+          "p95": 1.8,
+          "max": 1.8
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 15.543,
+          "p95": 19.4,
+          "max": 19.4
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 1.295,
+          "p95": 1.8,
+          "max": 1.8
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 2116.583,
+          "p95": 2241.2,
+          "max": 2241.2
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 305.245,
+          "p95": 324.46,
+          "max": 324.46
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.015,
+      "p95": 5.091,
+      "max": 5.091
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.093,
+      "p95": 0.096,
+      "max": 0.096
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 0.896,
+      "p95": 1.122,
+      "max": 1.122
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 798.888,
+      "p95": 1015.88,
+      "max": 1015.88
+    },
+    "attack_log_tail": {
+      "attacker1": [
+        "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=52s",
+        "[HTTP_FLOOD] Hoàn tất | Thành công: 16060 | Lỗi/Timeout: 0"
+      ]
+    },
+    "benign_lost_share": 0.1239
+  },
+  "http_flood_c200": {
+    "valid": true,
+    "invalid_reasons": [],
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.246,
+        "periods": 320,
+        "throttled": 4
+      },
+      "web": {
+        "cpus_used": 0.354,
+        "periods": 321,
+        "throttled": 321
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 200.0,
+      "p95": 200,
+      "max": 200
+    },
+    "web_received_rps": {
+      "n": 5,
+      "mean": 296.4,
+      "p95": 307.4,
+      "max": 307.4
+    },
+    "benign_window": {
+      "benign1": {
+        "requests": 74,
+        "failures": 0,
+        "median_ms": 636.0,
+        "p95_ms": 831.2
+      },
+      "benign2": {
+        "requests": 76,
+        "failures": 0,
+        "median_ms": 671.8,
+        "p95_ms": 883.3
+      }
+    },
+    "benign_good": 150,
+    "benign_done": 150,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "stop_traffic": 0.64,
+      "rollback": 0.09,
+      "conntrack_flush": 0.1,
+      "web_restart": 3.47,
+      "web_ready": 0.86,
+      "counter_reset": 0.09,
+      "total": 5.26
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 679.54,
+      "latency_p95_ms": 869.24
+    },
+    "probe_max_ms": 1002.34,
+    "probe_slow_ratio": {
+      ">100ms": 1.0,
+      ">500ms": 1.0,
+      ">1000ms": 0.0167,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {
+      "benign1": {
+        "requests": 182,
+        "failures": 0,
+        "median_ms": 590.0,
+        "p95_ms": 770.0
+      },
+      "benign2": {
+        "requests": 183,
+        "failures": 0,
+        "median_ms": 590.0,
+        "p95_ms": 810.0
+      }
+    },
+    "cpu_percent": {
+      "web": {
+        "n": 17,
+        "mean": 32.644,
+        "p95": 35.32,
+        "max": 35.32
+      },
+      "attacker1": {
+        "n": 17,
+        "mean": 22.848,
+        "p95": 50.27,
+        "max": 50.27
+      },
+      "gateway": {
+        "n": 17,
+        "mean": 4.677,
+        "p95": 18.2,
+        "max": 18.2
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 10.133,
+          "p95": 11.2,
+          "max": 11.2
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.632,
+          "p95": 1.0,
+          "max": 1.0
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 11.4,
+          "p95": 12.4,
+          "max": 12.4
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.898,
+          "p95": 1.4,
+          "max": 1.4
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 2014.08,
+          "p95": 2066.12,
+          "max": 2066.12
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 288.973,
+          "p95": 296.59,
+          "max": 296.59
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.015,
+      "p95": 5.09,
+      "max": 5.09
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.09,
+      "p95": 0.093,
+      "max": 0.093
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 1.23,
+      "p95": 1.335,
+      "max": 1.335
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 1132.373,
+      "p95": 1231.45,
+      "max": 1231.45
+    },
+    "attack_log_tail": {
+      "attacker1": [
+        "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=200 | Duration=52s",
+        "[HTTP_FLOOD] Hoàn tất | Thành công: 15242 | Lỗi/Timeout: 0"
+      ]
+    },
+    "benign_lost_share": 0.3363
+  },
+  "http_flood_c400": {
+    "valid": true,
+    "invalid_reasons": [],
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.227,
+        "periods": 325,
+        "throttled": 0
+      },
+      "web": {
+        "cpus_used": 0.353,
+        "periods": 327,
+        "throttled": 327
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 374.5,
+      "p95": 407,
+      "max": 407
+    },
+    "web_received_rps": {
+      "n": 5,
+      "mean": 283.16,
+      "p95": 285.2,
+      "max": 285.2
+    },
+    "benign_window": {
+      "benign1": {
+        "requests": 57,
+        "failures": 0,
+        "median_ms": 1404.3,
+        "p95_ms": 1600.2
+      },
+      "benign2": {
+        "requests": 59,
+        "failures": 0,
+        "median_ms": 1405.3,
+        "p95_ms": 1551.3
+      }
+    },
+    "benign_good": 116,
+    "benign_done": 116,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "stop_traffic": 0.62,
+      "rollback": 0.09,
+      "conntrack_flush": 0.1,
+      "web_restart": 3.43,
+      "web_ready": 0.83,
+      "counter_reset": 0.09,
+      "total": 5.16
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 1426.22,
+      "latency_p95_ms": 1552.51
+    },
+    "probe_max_ms": 1641.59,
+    "probe_slow_ratio": {
+      ">100ms": 1.0,
+      ">500ms": 1.0,
+      ">1000ms": 1.0,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {
+      "benign1": {
+        "requests": 149,
+        "failures": 0,
+        "median_ms": 1300.0,
+        "p95_ms": 1600.0
+      },
+      "benign2": {
+        "requests": 148,
+        "failures": 0,
+        "median_ms": 1300.0,
+        "p95_ms": 1500.0
+      }
+    },
+    "cpu_percent": {
+      "web": {
+        "n": 17,
+        "mean": 32.578,
+        "p95": 35.06,
+        "max": 35.06
+      },
+      "attacker1": {
+        "n": 17,
+        "mean": 21.583,
+        "p95": 57.92,
+        "max": 57.92
+      },
+      "gateway": {
+        "n": 17,
+        "mean": 4.609,
+        "p95": 15.3,
+        "max": 15.3
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 8.807,
+          "p95": 11.0,
+          "max": 11.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.698,
+          "p95": 1.0,
+          "max": 1.0
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 8.275,
+          "p95": 9.4,
+          "max": 9.4
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.598,
+          "p95": 0.8,
+          "max": 0.8
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 1942.083,
+          "p95": 2034.36,
+          "max": 2034.36
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 278.8,
+          "p95": 292.79,
+          "max": 292.79
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.014,
+      "p95": 5.084,
+      "max": 5.084
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.093,
+      "p95": 0.109,
+      "max": 0.109
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 1.932,
+      "p95": 2.036,
+      "max": 2.036
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 1840.893,
+      "p95": 1941.35,
+      "max": 1941.35
+    },
+    "attack_log_tail": {
+      "attacker1": [
+        "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=400 | Duration=52s",
+        "[HTTP_FLOOD] Hoàn tất | Thành công: 15024 | Lỗi/Timeout: 0"
+      ]
+    },
+    "benign_lost_share": 0.4867
+  },
+  "port_scan": {
+    "valid": true,
+    "invalid_reasons": [],
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.04,
+        "periods": 80,
+        "throttled": 0
+      },
+      "web": {
+        "cpus_used": 0.028,
+        "periods": 283,
+        "throttled": 0
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "web_received_rps": {
+      "n": 5,
+      "mean": 7.8,
+      "p95": 8.2,
+      "max": 8.2
+    },
+    "benign_window": {
+      "benign1": {
+        "requests": 117,
+        "failures": 0,
+        "median_ms": 22.6,
+        "p95_ms": 34.4
+      },
+      "benign2": {
+        "requests": 116,
+        "failures": 0,
+        "median_ms": 22.9,
+        "p95_ms": 34.8
+      }
+    },
+    "benign_good": 233,
+    "benign_done": 233,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "stop_traffic": 0.59,
+      "rollback": 0.1,
+      "conntrack_flush": 0.12,
+      "web_restart": 3.45,
+      "web_ready": 0.85,
+      "counter_reset": 0.09,
+      "total": 5.19
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 2.57,
+      "latency_p95_ms": 4.49
+    },
+    "probe_max_ms": 17.32,
+    "probe_slow_ratio": {
+      ">100ms": 0.0,
+      ">500ms": 0.0,
+      ">1000ms": 0.0,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {
+      "benign1": {
+        "requests": 252,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 35.0
+      },
+      "benign2": {
+        "requests": 258,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 35.0
+      }
+    },
+    "cpu_percent": {
+      "web": {
+        "n": 17,
+        "mean": 2.608,
+        "p95": 5.32,
+        "max": 5.32
+      },
+      "attacker1": {
+        "n": 17,
+        "mean": 3.473,
+        "p95": 4.39,
+        "max": 4.39
+      },
+      "gateway": {
+        "n": 17,
+        "mean": 1.131,
+        "p95": 6.71,
+        "max": 6.71
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 14.658,
+          "p95": 16.6,
+          "max": 16.6
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.798,
+          "p95": 1.2,
+          "max": 1.2
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 15.19,
+          "p95": 17.8,
+          "max": 17.8
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 1.13,
+          "p95": 1.4,
+          "max": 1.4
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 931.33,
+          "p95": 1001.26,
+          "max": 1001.26
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 930.332,
+          "p95": 1000.05,
+          "max": 1000.05
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.015,
+      "p95": 5.092,
+      "max": 5.092
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.089,
+      "p95": 0.092,
+      "max": 0.092
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 0.103,
+      "p95": 0.104,
+      "max": 0.104
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 15.015,
+      "p95": 15.71,
+      "max": 15.71
+    },
+    "scan_syn_to_non80_packets": 47952,
+    "attack_log_tail": {
+      "attacker1": [
+        "[PORT_SCAN] Target=10.10.2.10 | Ports=1-1000 | Duration=52s",
+        "[PORT_SCAN] Hoàn tất 48 lượt quét."
+      ]
+    },
+    "benign_lost_share": -0.031
+  },
+  "syn_flood": {
+    "valid": true,
+    "invalid_reasons": [],
+    "power": {
+      "before": "sac",
+      "after": "sac",
+      "valid": true
+    },
+    "cpu_throttle": {
+      "attacker1": {
+        "cpus_used": 0.058,
+        "periods": 313,
+        "throttled": 0
+      },
+      "web": {
+        "cpus_used": 0.024,
+        "periods": 282,
+        "throttled": 0
+      }
+    },
+    "web_conns_from_attacker": {
+      "n": 6,
+      "mean": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "web_received_rps": {
+      "n": 5,
+      "mean": 7.76,
+      "p95": 8.2,
+      "max": 8.2
+    },
+    "benign_window": {
+      "benign1": {
+        "requests": 114,
+        "failures": 0,
+        "median_ms": 22.8,
+        "p95_ms": 33.3
+      },
+      "benign2": {
+        "requests": 120,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 33.6
+      }
+    },
+    "benign_good": 234,
+    "benign_done": 234,
+    "web_metrics_missing": 0,
+    "reset_s": {
+      "stop_traffic": 0.54,
+      "rollback": 0.09,
+      "conntrack_flush": 0.09,
+      "web_restart": 3.47,
+      "web_ready": 1.6,
+      "counter_reset": 0.1,
+      "total": 5.88
+    },
+    "probes": {
+      "n": 60,
+      "availability": 1.0,
+      "latency_p50_ms": 2.1,
+      "latency_p95_ms": 2.97
+    },
+    "probe_max_ms": 17.13,
+    "probe_slow_ratio": {
+      ">100ms": 0.0,
+      ">500ms": 0.0,
+      ">1000ms": 0.0,
+      ">2000ms": 0.0,
+      ">4000ms": 0.0
+    },
+    "benign_locust": {
+      "benign1": {
+        "requests": 250,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 34.0
+      },
+      "benign2": {
+        "requests": 257,
+        "failures": 0,
+        "median_ms": 23.0,
+        "p95_ms": 34.0
+      }
+    },
+    "cpu_percent": {
+      "web": {
+        "n": 17,
+        "mean": 2.48,
+        "p95": 5.92,
+        "max": 5.92
+      },
+      "attacker1": {
+        "n": 17,
+        "mean": 5.419,
+        "p95": 7.08,
+        "max": 7.08
+      },
+      "gateway": {
+        "n": 17,
+        "mean": 5.18,
+        "p95": 22.28,
+        "max": 22.28
+      }
+    },
+    "web_up_after": true,
+    "hosts": {
+      "benign1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 15.257,
+          "p95": 17.0,
+          "max": 17.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 1.197,
+          "p95": 1.8,
+          "max": 1.8
+        }
+      },
+      "benign2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 15.257,
+          "p95": 17.0,
+          "max": 17.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.965,
+          "p95": 1.4,
+          "max": 1.4
+        }
+      },
+      "attacker1": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 456.38,
+          "p95": 462.38,
+          "max": 462.38
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 456.38,
+          "p95": 462.38,
+          "max": 462.38
+        }
+      },
+      "attacker2": {
+        "pkt_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "new_conn_rate": {
+          "n": 6,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "step_dt_s": {
+      "n": 6,
+      "mean": 5.014,
+      "p95": 5.087,
+      "max": 5.087
+    },
+    "nft_read_s": {
+      "n": 6,
+      "mean": 0.086,
+      "p95": 0.088,
+      "max": 0.088
+    },
+    "telemetry_call_s": {
+      "n": 6,
+      "mean": 0.681,
+      "p95": 0.853,
+      "max": 0.853
+    },
+    "gateway_collect_ms": {
+      "n": 6,
+      "mean": 592.472,
+      "p95": 767.07,
+      "max": 767.07
+    },
+    "attack_log_tail": {
+      "attacker1": [
+        "[SYN_FLOOD] Target=10.10.2.10:80 | Rate~500 pkt/s | Duration=52s",
+        "[SYN_FLOOD] Đã gửi tổng cộng 23760 gói SYN."
+      ]
+    },
+    "benign_lost_share": -0.0354
+  }
+}

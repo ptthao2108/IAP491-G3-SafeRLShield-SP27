@@ -1,0 +1,15 @@
+Tiêu chí so sánh Kali VM với Docker Desktop (Windows). Chốt 2026-12-26 TRƯỚC khi có số Kali. Đề xuất, chưa kiểm; căn cứ là nhiễu lặp lại đã đo ở Windows (3 lượt mỗi ô).
+
+Nguồn Windows: sweep 20261225_132932_threshold_sweep (96), rate_probe 20261225_194049 (21), ttl_test 20261225_211959 (9), muc_B_20261225_000808.
+Nguồn Kali: ~/saferl/results/baseline (sweep, probe, ttl-test) và muc_B_vm_* .
+
+1. Với mỗi ô (cấu hình, 3 lượt) và mỗi chỉ số (p95_ms, availability, benign_lost, mitigation theo request nếu có):
+   "trong dải" nếu trung vị 3 lượt Kali nằm trong [min, max] của 3 lượt Windows cùng ô; ngược lại "lệch".
+   Báo số ô trong dải / lệch cho từng chỉ số và liệt kê mọi ô lệch. Không đặt ngưỡng đạt/không đạt chung.
+2. Phân loại gate K5 (QUA/không qua) của từng ô nhóm A: phải giống Windows. Báo mọi ô đổi.
+3. Mức rate-limit được chọn theo bộ K2, K3, K4 của tieu_chi.txt: so giá trị chọn ở Kali với Windows.
+4. TTL: các ô static_rules/ppo_mock ở sweep Windows chạy TTL mặc định 30 trước 2026-12-26; Kali dùng 60. Dùng ttl_test của Kali để ghi chênh TTL 30/60; ô nào có policy hành động được ghi chú "khác TTL mặc định".
+5. Mục B: so các chỉ số cùng tên với tong_hop của Windows bằng quy tắc 1.
+6. Thời gian: tổng wall_s các episode Kali (và từng đợt), đối chiếu với ước tính 3,7 giờ (công thức) và tổng wall_s Windows.
+7. Episode không hợp lệ: báo số lượng và nguyên nhân, không loại âm thầm. Chỉ số tính trên episode hợp lệ.
+8. Nhiễu của VM: lấy từ độ rộng (max-min) 3 lượt mỗi ô Kali so với Windows.

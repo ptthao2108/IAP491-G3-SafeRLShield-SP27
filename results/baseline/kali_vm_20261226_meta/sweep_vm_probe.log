@@ -1,0 +1,24 @@
+tieu_chi.txt sha256=f7086df17c9938fc
+tieu_chi_bo_sung.txt sha256=a4fd92a6e7416dd8
+[1/21] D_http_flood_200_rate_limit_probe_rl50_r1
+[2/21] D_http_flood_200_rate_limit_probe_rl100_r1
+[3/21] D_http_flood_200_rate_limit_probe_rl150_r1
+[4/21] D_http_flood_200_rate_limit_probe_rl300_r1
+[5/21] D_http_flood_200_rate_limit_probe_rl500_r1
+[6/21] D_benign_only_na_rate_limit_probe_rl150_r1
+[7/21] A_http_flood_200_no_defense_r1
+[8/21] D_http_flood_200_rate_limit_probe_rl50_r2
+[9/21] D_http_flood_200_rate_limit_probe_rl100_r2
+[10/21] D_http_flood_200_rate_limit_probe_rl150_r2
+[11/21] D_http_flood_200_rate_limit_probe_rl300_r2
+[12/21] D_http_flood_200_rate_limit_probe_rl500_r2
+[13/21] D_benign_only_na_rate_limit_probe_rl150_r2
+[14/21] A_http_flood_200_no_defense_r2
+[15/21] D_http_flood_200_rate_limit_probe_rl50_r3
+[16/21] D_http_flood_200_rate_limit_probe_rl100_r3
+[17/21] D_http_flood_200_rate_limit_probe_rl150_r3
+[18/21] D_http_flood_200_rate_limit_probe_rl300_r3
+[19/21] D_http_flood_200_rate_limit_probe_rl500_r3
+[20/21] D_benign_only_na_rate_limit_probe_rl150_r3
+[21/21] A_http_flood_200_no_defense_r3
+xong: 21/21 hợp lệ, thư mục /home/<user>/saferl/results/baseline/20261226_061218_rate_probe

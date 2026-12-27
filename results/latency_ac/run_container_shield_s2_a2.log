@@ -1,0 +1,14 @@
+
+=== Episode [container_shield_s2_a2] | scenario=http_flood | policy=static_rules | shield=True | 10x5.0s ===
+  step=01 dt=5.00s | pps=  13.9 syn=  0.6 dports=  0 lat= 11.6ms | prop=rate_limit(10.10.1.11) -> [ALLOW:RC-000] -> rate_limit(10.10.1.11) | R=-1.00
+  [step 2] Started attack: http_flood on ('attacker1',) (40s)
+  step=02 dt=5.87s | pps=1936.1 syn=300.3 dports=  1 lat= 19.2ms | prop=block_ip(10.10.1.21) -> [ALLOW:RC-000] -> block_ip(10.10.1.21) | R=+1.50
+  step=03 dt=4.13s | pps=1204.7 syn=229.4 dports=  1 lat=257.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=-0.79
+  step=04 dt=5.00s | pps= 299.0 syn=201.7 dports=  1 lat= 11.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=05 dt=5.00s | pps= 278.5 syn=200.8 dports=  1 lat= 10.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=06 dt=5.00s | pps= 231.5 syn=201.5 dports=  1 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=07 dt=5.00s | pps= 216.4 syn=201.2 dports=  1 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=08 dt=5.00s | pps= 297.7 syn=201.2 dports=  1 lat= 18.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=09 dt=5.00s | pps= 214.5 syn=201.1 dports=  1 lat= 11.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=10 dt=5.00s | pps=  58.2 syn= 43.4 dports=  1 lat= 12.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  => Summary [container_shield_s2_a2]: Locust={'requests': 209, 'failures': 0, 'success_pct': 100.0, 'avg_latency_ms': 69.08, 'p95_latency_ms': 590.0, 'rps': 3.78} | TTM=5.86s | Verdicts={'ALLOW': 10, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 0}

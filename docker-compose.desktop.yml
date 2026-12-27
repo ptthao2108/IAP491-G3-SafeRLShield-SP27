@@ -1,0 +1,29 @@
+# Override cho Docker Desktop (Engine 29.x): mạng `internal: true` làm Docker drop gói đi qua
+# container gateway (đo 2026-12-24: counter trên gateway đứng ở 0).
+#   docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d
+# Bỏ `internal` thì container có đường ra internet, nên mọi host sinh traffic bị gỡ default route:
+# chúng chỉ còn đi được tới 10.10.1.0/24 và 10.10.2.0/24 (qua gateway).
+x-client: &client
+  command: >
+    sh -c "
+      ip route del default &&
+      ip route replace 10.10.2.0/24 via 10.10.1.1 &&
+      sleep infinity
+    "
+
+services:
+  benign1: *client
+  benign2: *client
+  attacker1: *client
+  attacker2: *client
+  prober: *client
+
+networks:
+  client_net:
+    internal: false
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  dmz_net:
+    internal: false
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

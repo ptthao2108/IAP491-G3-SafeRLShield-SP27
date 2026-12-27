@@ -1,0 +1,2628 @@
+{
+ "_chụp": "enforcer: block_ip 10.10.1.21 ttl 60",
+ "nftables": [
+  {
+   "metainfo": {
+    "version": "1.0.9",
+    "release_name": "Old Doc Yak #3",
+    "json_schema_version": 1
+   }
+  },
+  {
+   "table": {
+    "family": "ip",
+    "name": "nat",
+    "handle": 1
+   }
+  },
+  {
+   "chain": {
+    "family": "ip",
+    "table": "nat",
+    "name": "DOCKER_OUTPUT",
+    "handle": 1
+   }
+  },
+  {
+   "chain": {
+    "family": "ip",
+    "table": "nat",
+    "name": "OUTPUT",
+    "handle": 2,
+    "type": "nat",
+    "hook": "output",
+    "prio": -100,
+    "policy": "accept"
+   }
+  },
+  {
+   "chain": {
+    "family": "ip",
+    "table": "nat",
+    "name": "DOCKER_POSTROUTING",
+    "handle": 4
+   }
+  },
+  {
+   "chain": {
+    "family": "ip",
+    "table": "nat",
+    "name": "POSTROUTING",
+    "handle": 5,
+    "type": "nat",
+    "hook": "postrouting",
+    "prio": 100,
+    "policy": "accept"
+   }
+  },
+  {
+   "rule": {
+    "family": "ip",
+    "table": "nat",
+    "chain": "DOCKER_OUTPUT",
+    "handle": 9,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "127.0.0.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 53
+      }
+     },
+     {
+      "counter": {
+       "packets": 0,
+       "bytes": 0
+      }
+     },
+     {
+      "xt": {
+       "type": "target",
+       "name": "DNAT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "ip",
+    "table": "nat",
+    "chain": "DOCKER_OUTPUT",
+    "handle": 7,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "127.0.0.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "udp",
+         "field": "dport"
+        }
+       },
+       "right": 53
+      }
+     },
+     {
+      "counter": {
+       "packets": 0,
+       "bytes": 0
+      }
+     },
+     {
+      "xt": {
+       "type": "target",
+       "name": "DNAT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "ip",
+    "table": "nat",
+    "chain": "OUTPUT",
+    "handle": 3,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "127.0.0.11"
+      }
+     },
+     {
+      "counter": {
+       "packets": 0,
+       "bytes": 0
+      }
+     },
+     {
+      "jump": {
+       "target": "DOCKER_OUTPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "ip",
+    "table": "nat",
+    "chain": "DOCKER_POSTROUTING",
+    "handle": 10,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "127.0.0.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "sport"
+        }
+       },
+       "right": 34893
+      }
+     },
+     {
+      "counter": {
+       "packets": 0,
+       "bytes": 0
+      }
+     },
+     {
+      "xt": {
+       "type": "target",
+       "name": "SNAT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "ip",
+    "table": "nat",
+    "chain": "DOCKER_POSTROUTING",
+    "handle": 8,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "127.0.0.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "udp",
+         "field": "sport"
+        }
+       },
+       "right": 50450
+      }
+     },
+     {
+      "counter": {
+       "packets": 0,
+       "bytes": 0
+      }
+     },
+     {
+      "xt": {
+       "type": "target",
+       "name": "SNAT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "ip",
+    "table": "nat",
+    "chain": "POSTROUTING",
+    "handle": 6,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "127.0.0.11"
+      }
+     },
+     {
+      "counter": {
+       "packets": 0,
+       "bytes": 0
+      }
+     },
+     {
+      "jump": {
+       "target": "DOCKER_POSTROUTING"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "table": {
+    "family": "inet",
+    "name": "saferl_defense",
+    "handle": 2
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "total_cnt",
+    "table": "saferl_defense",
+    "handle": 1,
+    "packets": 10467,
+    "bytes": 753785
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "syn_cnt",
+    "table": "saferl_defense",
+    "handle": 2,
+    "packets": 2047,
+    "bytes": 122820
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "http_cnt",
+    "table": "saferl_defense",
+    "handle": 3,
+    "packets": 10467,
+    "bytes": 753785
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_11_tot",
+    "table": "saferl_defense",
+    "handle": 4,
+    "packets": 381,
+    "bytes": 34720
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_11_syn",
+    "table": "saferl_defense",
+    "handle": 5,
+    "packets": 166,
+    "bytes": 9960
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_11_http",
+    "table": "saferl_defense",
+    "handle": 6,
+    "packets": 381,
+    "bytes": 34720
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_11_scan",
+    "table": "saferl_defense",
+    "handle": 7,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_12_tot",
+    "table": "saferl_defense",
+    "handle": 8,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_12_syn",
+    "table": "saferl_defense",
+    "handle": 9,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_12_http",
+    "table": "saferl_defense",
+    "handle": 10,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_12_scan",
+    "table": "saferl_defense",
+    "handle": 11,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_21_tot",
+    "table": "saferl_defense",
+    "handle": 12,
+    "packets": 10023,
+    "bytes": 714509
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_21_syn",
+    "table": "saferl_defense",
+    "handle": 13,
+    "packets": 1871,
+    "bytes": 112260
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_21_http",
+    "table": "saferl_defense",
+    "handle": 14,
+    "packets": 10023,
+    "bytes": 714509
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_21_scan",
+    "table": "saferl_defense",
+    "handle": 15,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_22_tot",
+    "table": "saferl_defense",
+    "handle": 16,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_22_syn",
+    "table": "saferl_defense",
+    "handle": 17,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_22_http",
+    "table": "saferl_defense",
+    "handle": 18,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "ip_22_scan",
+    "table": "saferl_defense",
+    "handle": 19,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_11_tot",
+    "table": "saferl_defense",
+    "handle": 20,
+    "packets": 134,
+    "bytes": 13147
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_11_syn",
+    "table": "saferl_defense",
+    "handle": 21,
+    "packets": 9,
+    "bytes": 540
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_11_http",
+    "table": "saferl_defense",
+    "handle": 22,
+    "packets": 134,
+    "bytes": 13147
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_11_scan",
+    "table": "saferl_defense",
+    "handle": 23,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_12_tot",
+    "table": "saferl_defense",
+    "handle": 24,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_12_syn",
+    "table": "saferl_defense",
+    "handle": 25,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_12_http",
+    "table": "saferl_defense",
+    "handle": 26,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_12_scan",
+    "table": "saferl_defense",
+    "handle": 27,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_21_tot",
+    "table": "saferl_defense",
+    "handle": 28,
+    "packets": 8979,
+    "bytes": 653421
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_21_syn",
+    "table": "saferl_defense",
+    "handle": 29,
+    "packets": 1321,
+    "bytes": 79260
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_21_http",
+    "table": "saferl_defense",
+    "handle": 30,
+    "packets": 8979,
+    "bytes": 653421
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_21_scan",
+    "table": "saferl_defense",
+    "handle": 31,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_22_tot",
+    "table": "saferl_defense",
+    "handle": 32,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_22_syn",
+    "table": "saferl_defense",
+    "handle": 33,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_22_http",
+    "table": "saferl_defense",
+    "handle": 34,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "counter": {
+    "family": "inet",
+    "name": "post_ip_22_scan",
+    "table": "saferl_defense",
+    "handle": 35,
+    "packets": 0,
+    "bytes": 0
+   }
+  },
+  {
+   "chain": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "name": "telemetry",
+    "handle": 36,
+    "type": "filter",
+    "hook": "forward",
+    "prio": -10,
+    "policy": "accept"
+   }
+  },
+  {
+   "chain": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "name": "forward",
+    "handle": 37,
+    "type": "filter",
+    "hook": "forward",
+    "prio": 0,
+    "policy": "accept"
+   }
+  },
+  {
+   "chain": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "name": "post_drop",
+    "handle": 57,
+    "type": "filter",
+    "hook": "forward",
+    "prio": 10,
+    "policy": "accept"
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 38,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": {
+        "prefix": {
+         "addr": "10.10.1.0",
+         "len": 24
+        }
+       }
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "total_cnt"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 39,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": {
+        "prefix": {
+         "addr": "10.10.1.0",
+         "len": 24
+        }
+       }
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "syn_cnt"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 40,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": {
+        "prefix": {
+         "addr": "10.10.1.0",
+         "len": 24
+        }
+       }
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "http_cnt"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 41,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "ip_11_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 42,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_11_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 43,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "ip_11_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 44,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_11_scan"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 45,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "ip_12_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 46,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_12_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 47,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "ip_12_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 48,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_12_scan"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 49,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "ip_21_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 50,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_21_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 51,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "ip_21_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 52,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_21_scan"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 53,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "ip_22_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 54,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_22_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 55,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "ip_22_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "telemetry",
+    "handle": 56,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "ip_22_scan"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "forward",
+    "handle": 196,
+    "comment": "saferl:block_ip:10.10.1.21:ttl=60",
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "drop": null
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 58,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "post_ip_11_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 59,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_11_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 60,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "post_ip_11_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 61,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.11"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_11_scan"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 62,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "post_ip_12_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 63,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_12_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 64,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "post_ip_12_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 65,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.12"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_12_scan"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 66,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "post_ip_21_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 67,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_21_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 68,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "post_ip_21_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 69,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.21"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_21_scan"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 70,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "counter": "post_ip_22_tot"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 71,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_22_syn"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 72,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "counter": "post_ip_22_http"
+     }
+    ]
+   }
+  },
+  {
+   "rule": {
+    "family": "inet",
+    "table": "saferl_defense",
+    "chain": "post_drop",
+    "handle": 73,
+    "expr": [
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "saddr"
+        }
+       },
+       "right": "10.10.1.22"
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "payload": {
+         "protocol": "ip",
+         "field": "daddr"
+        }
+       },
+       "right": "10.10.2.10"
+      }
+     },
+     {
+      "match": {
+       "op": "!=",
+       "left": {
+        "payload": {
+         "protocol": "tcp",
+         "field": "dport"
+        }
+       },
+       "right": 80
+      }
+     },
+     {
+      "match": {
+       "op": "==",
+       "left": {
+        "&": [
+         {
+          "payload": {
+           "protocol": "tcp",
+           "field": "flags"
+          }
+         },
+         [
+          "fin",
+          "syn",
+          "rst",
+          "ack"
+         ]
+        ]
+       },
+       "right": "syn"
+      }
+     },
+     {
+      "counter": "post_ip_22_scan"
+     }
+    ]
+   }
+  }
+ ]
+}

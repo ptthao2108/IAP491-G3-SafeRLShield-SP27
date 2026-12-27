@@ -1,0 +1,9 @@
+step,timestamp,step_elapsed_s,attack_active,collect_ms,total_pps,syn_pps,http_pps,conntrack_total,syn_half_open,attacker1_dports,attacker1_syn_conns,attacker1_http_conns,health_ok,health_latency_ms,web_rps_10s,proposed_action,proposed_target,proposed_ttl,shield_verdict,shield_reason,shield_ms,final_action,final_target,final_ttl,enforce_ms,active_rules_count,reward
+1,1797986137.349,6.178,0,418.0,0.0,0.0,0.0,8,0,0,0,0,1,39.79,0.0,rate_limit,10.10.1.11,30,BYPASS,NO_SHIELD,0.0,rate_limit,10.10.1.11,30,591.32,0,-1.0
+2,1797986142.364,4.422,1,424.44,0.8,0.0,0.8,8,0,0,0,0,1,32.67,0.0,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,1,1.0
+3,1797986147.363,5.468,1,436.42,0.0,0.0,0.0,8,0,0,0,0,1,73.97,0.0,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,1,1.0
+4,1797986152.335,5.09,1,395.05,7.44,1.21,7.44,9,0,0,0,0,1,45.63,0.5,block_subnet,10.10.1.0/24,90,BYPASS,NO_SHIELD,0.0,block_subnet,10.10.1.0/24,90,437.37,1,-7.0
+5,1797986157.379,5.684,1,436.76,11.1,0.2,11.1,10,0,0,0,0,1,37.69,0.8,block_subnet,10.10.1.0/24,90,BYPASS,NO_SHIELD,0.0,block_subnet,10.10.1.0/24,90,1114.08,2,-7.0
+6,1797986162.293,4.5,1,364.54,7.53,2.44,7.53,11,0,0,0,0,1,32.64,0.4,block_subnet,10.10.1.0/24,90,BYPASS,NO_SHIELD,0.0,block_subnet,10.10.1.0/24,90,681.38,2,-7.0
+7,1797986167.26,4.803,1,331.92,3.62,2.42,3.62,7,0,0,0,0,1,29.84,0.1,no_op,,30,BYPASS,NO_SHIELD,0.0,no_op,,30,0.0,2,1.0
+8,1797986172.479,5.101,1,518.31,3.07,1.72,3.07,7,0,0,0,0,1,70.06,0.0,rate_limit,10.10.1.11,30,BYPASS,NO_SHIELD,0.0,rate_limit,10.10.1.11,30,436.88,1,-1.0

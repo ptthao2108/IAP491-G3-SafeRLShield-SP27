@@ -12,7 +12,7 @@ from shield.config import Policy
 from shield.models import RuleLabel
 from shield.shield import RuntimeActionShield
 
-DENY_CODES = {"RC-101", "RC-401", "RC-402", "RC-901", "RC-902", "RC-903"}
+DENY_CODES = {"RC-101", "RC-302", "RC-401", "RC-402", "RC-901", "RC-902", "RC-903"}
 
 
 def random_topology(rng: random.Random, names) -> dict:
@@ -51,7 +51,10 @@ def random_label(rng: random.Random, names) -> RuleLabel:
     rules = [f"R{i}" for i in range(6)]
     managed = frozenset(rng.sample(rules, rng.randint(0, 6)))
     would_remove = {n: frozenset(rng.sample(rules, rng.randint(0, 3))) for n in names if rng.random() < 0.7}
-    return RuleLabel(registry_ok=rng.random() > 0.15, managed=managed, would_remove=would_remove)
+    # active: 20% không cung cấp (None), còn lại slot nào đó đang có block và/hoặc rate_limit
+    active = None if rng.random() < 0.2 else {
+        n: frozenset(k for k in ("block", "rate_limit") if rng.random() < 0.3) for n in names if rng.random() < 0.7}
+    return RuleLabel(registry_ok=rng.random() > 0.15, managed=managed, would_remove=would_remove, active=active)
 
 
 def test_fuzz_invariants_hold_with_independent_checker():
@@ -73,9 +76,13 @@ def test_fuzz_invariants_hold_with_independent_checker():
 
             # (1) không bao giờ thực thi action vi phạm
             assert checker.violations(dec.final_id, lab_d) == [], (d, aid, dec)
-            # (2) ALLOW <=> proposal an toàn
+            # (2) ALLOW <=> proposal an toàn; ngoại lệ fail-closed: block/rate_limit không kiểm được lệnh lặp -> DENY RC-402
             proposal_safe = checker.violations(aid, lab_d) == []
-            assert (dec.decision == "ALLOW") == proposal_safe, (d, aid, dec)
+            unverifiable_repeat = checker.repeat_state(aid, lab_d) == "UNAVAILABLE"
+            if unverifiable_repeat and proposal_safe:
+                assert (dec.decision, dec.reason_codes) == ("DENY", ("RC-402",)), (d, aid, dec)
+            else:
+                assert (dec.decision == "ALLOW") == proposal_safe, (d, aid, dec)
             # (3) hình dạng của từng loại quyết định
             if dec.decision == "ALLOW":
                 assert dec.final_id == aid and dec.reason_codes == ("RC-000",)

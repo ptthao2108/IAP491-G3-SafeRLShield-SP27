@@ -1,0 +1,26 @@
+[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=30s
+t=  1.2s req/s=   0.0 avg_ms=      0 threads= 22 cpu= 28.7% bi_bop=  8276ms/s
+t=  2.5s req/s=   0.0 avg_ms=      0 threads= 29 cpu= 21.1% bi_bop=  6186ms/s
+t=  3.5s req/s=   0.0 avg_ms=      0 threads= 34 cpu= 25.7% bi_bop=  7155ms/s
+t=  4.7s req/s=   0.8 avg_ms=   4515 threads= 35 cpu= 25.0% bi_bop=  7151ms/s
+t=  6.7s req/s=  40.0 avg_ms=   1791 threads= 40 cpu= 31.2% bi_bop=  8299ms/s
+t=  8.2s req/s= 158.1 avg_ms=    440 threads= 58 cpu= 16.6% bi_bop=  2834ms/s
+t=  9.3s req/s= 258.3 avg_ms=    230 threads= 76 cpu= 26.2% bi_bop=  5568ms/s
+t= 10.4s req/s= 300.4 avg_ms=    274 threads= 93 cpu= 27.0% bi_bop=  6358ms/s
+t= 11.6s req/s= 230.1 avg_ms=    334 threads=100 cpu= 22.3% bi_bop=  5375ms/s
+t= 12.8s req/s= 272.5 avg_ms=    342 threads=100 cpu= 25.8% bi_bop=  5867ms/s
+t= 13.8s req/s= 347.4 avg_ms=    338 threads=100 cpu= 27.2% bi_bop=  6503ms/s
+t= 15.1s req/s= 337.4 avg_ms=    357 threads=100 cpu= 32.5% bi_bop=  7860ms/s
+t= 16.9s req/s= 157.0 avg_ms=    361 threads=100 cpu= 18.4% bi_bop=  4311ms/s
+t= 18.0s req/s= 330.5 avg_ms=    353 threads=100 cpu= 30.8% bi_bop=  7888ms/s
+t= 19.5s req/s= 202.6 avg_ms=    353 threads=100 cpu= 20.6% bi_bop=  4644ms/s
+t= 20.6s req/s= 389.0 avg_ms=    338 threads=100 cpu= 33.5% bi_bop=  7757ms/s
+t= 22.2s req/s= 206.5 avg_ms=    338 threads=100 cpu= 19.7% bi_bop=  4678ms/s
+t= 23.5s req/s= 301.3 avg_ms=    313 threads=100 cpu= 26.8% bi_bop=  5800ms/s
+t= 24.7s req/s= 248.9 avg_ms=    310 threads=100 cpu= 22.5% bi_bop=  5004ms/s
+t= 25.7s req/s= 368.9 avg_ms=    314 threads=100 cpu= 31.4% bi_bop=  7000ms/s
+t= 27.1s req/s= 240.1 avg_ms=    338 threads=100 cpu= 20.0% bi_bop=  4694ms/s
+t= 28.4s req/s= 233.2 avg_ms=    331 threads=100 cpu= 24.9% bi_bop=  6020ms/s
+t= 29.6s req/s= 305.2 avg_ms=    344 threads=100 cpu= 26.6% bi_bop=  6627ms/s
+[HTTP_FLOOD] Hoàn tất | Thành công: 6276 | Lỗi/Timeout: 0
+t= 30.7s req/s= 163.1 avg_ms=    324 threads= -1 cpu= 14.6% bi_bop=  2691ms/s

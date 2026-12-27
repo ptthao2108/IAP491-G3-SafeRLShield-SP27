@@ -1,0 +1,45 @@
+{
+  "tag": "B_syn_flood_2000_ppo_mock_r2",
+  "scenario": "syn_flood",
+  "policy": "ppo_mock",
+  "attack_level": "2000",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[SYN_FLOOD] Target=10.10.2.10:80 | Rate~2000 pkt/s | Duration=70s",
+    "[SYN_FLOOD] \u0110\u00e3 g\u1eedi t\u1ed5ng c\u1ed9ng 105830 g\u00f3i SYN."
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.915,
+  "max_step_elapsed_s": 5.097,
+  "total_reward": -504.0,
+  "time_to_mitigate_s": 4.94,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 146,
+    "failures": 108,
+    "success_pct": 26.03,
+    "avg_latency_ms": 2945.98,
+    "p95_latency_ms": 4000.0,
+    "rps": 1.18
+  },
+  "step_csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261225_132932_threshold_sweep\\episode_B_syn_flood_2000_ppo_mock_r2.csv"
+}

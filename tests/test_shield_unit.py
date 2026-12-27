@@ -106,8 +106,10 @@ def test_unblock_registry_unavailable_denied(shield):
 
 
 def test_registry_irrelevant_for_non_unblock(shield):
-    # registry hỏng không ảnh hưởng action không gỡ rule
-    assert shield.decide(8, label(registry_ok=False)).decision == "ALLOW"
+    # registry hỏng không ảnh hưởng action không gỡ rule và không cần kiểm lệnh lặp (no_op)
+    assert shield.decide(0, label(registry_ok=False)).decision == "ALLOW"
+    # block cần kiểm lệnh lặp (SC3) nên registry hỏng thì DENY RC-402 (fail-closed)
+    assert shield.decide(8, label(registry_ok=False)).reason_codes == ("RC-402",)
 
 
 # ============ RC-901 / RC-902 ============

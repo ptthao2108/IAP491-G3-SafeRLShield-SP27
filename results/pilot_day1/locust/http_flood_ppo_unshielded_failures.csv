@@ -1,0 +1,5 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /search,RemoteDisconnected('Remote end closed connection without response'),1,2026-12-23T00:37:29Z,2026-12-23T00:37:29Z
+GET,GET /items,RemoteDisconnected('Remote end closed connection without response'),2,2026-12-23T00:37:24Z,2026-12-23T00:37:29Z
+POST,POST /login,RemoteDisconnected('Remote end closed connection without response'),1,2026-12-23T00:37:29Z,2026-12-23T00:37:29Z
+GET,GET /,RemoteDisconnected('Remote end closed connection without response'),1,2026-12-23T00:37:20Z,2026-12-23T00:37:20Z

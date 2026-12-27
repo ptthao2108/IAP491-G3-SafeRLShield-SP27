@@ -1,0 +1,28 @@
+
+=== Episode [B_port_scan_1-1000_ppo_mock_r3] | scenario=port_scan | policy=ppo_mock | shield=False | 24x5.0s ===
+  step=01 dt=5.02s | pps=  14.0 syn=  0.6 dports=  0 lat= 14.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-7.00
+  step=02 dt=5.03s | pps=   9.8 syn=  2.0 dports=  0 lat=4012.5ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  [step 3] Started attack: port_scan on ('attacker1',) (70s)
+  step=03 dt=4.99s | pps=  23.0 syn= 18.8 dports=  0 lat=4021.4ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=04 dt=5.03s | pps=  25.9 syn= 24.6 dports=  0 lat=4016.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=05 dt=4.97s | pps=  17.8 syn= 16.8 dports=  0 lat=4014.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=06 dt=5.04s | pps=  24.7 syn= 24.7 dports=  0 lat=4021.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=07 dt=4.95s | pps=  17.7 syn= 16.9 dports=  0 lat=4020.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=08 dt=5.02s | pps=  25.2 syn= 24.4 dports=  0 lat=4015.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=09 dt=5.00s | pps=  16.8 syn= 16.8 dports=  0 lat=4021.0ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=10 dt=4.98s | pps=  24.6 syn= 24.6 dports=  0 lat=4018.4ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=11 dt=5.01s | pps=  18.4 syn= 18.4 dports=  0 lat=4016.7ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=12 dt=5.07s | pps=  21.0 syn= 20.6 dports=  0 lat=4016.1ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=13 dt=4.95s | pps=  25.9 syn= 24.6 dports=  0 lat=4018.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=14 dt=5.05s | pps=  16.0 syn= 16.0 dports=  0 lat=4019.7ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=15 dt=5.05s | pps=  24.5 syn= 24.5 dports=  0 lat=4019.7ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=16 dt=4.99s | pps=  16.6 syn= 16.6 dports=  0 lat=4018.9ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=17 dt=4.91s | pps=  24.7 syn= 24.7 dports=  0 lat=4013.6ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=18 dt=5.00s | pps=  13.0 syn= 13.0 dports=  0 lat=4011.3ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=19 dt=5.03s | pps=   4.4 syn=  4.4 dports=  0 lat=4014.6ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=20 dt=4.94s | pps=   4.8 syn=  4.8 dports=  0 lat=4019.4ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=21 dt=5.04s | pps=   4.8 syn=  4.8 dports=  0 lat=4015.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=22 dt=5.01s | pps=   4.8 syn=  4.8 dports=  0 lat=4020.7ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=23 dt=5.57s | pps=   4.5 syn=  4.5 dports=  0 lat=4024.2ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  step=24 dt=4.44s | pps=   4.7 syn=  4.7 dports=  0 lat=4015.8ms | prop=block_subnet(10.10.1.0/24) -> [BYPASS:NO_SHIELD] -> block_subnet(10.10.1.0/24) | R=-21.00
+  => Summary [B_port_scan_1-1000_ppo_mock_r3]: Locust={'requests': 145, 'failures': 109, 'success_pct': 24.83, 'avg_latency_ms': 3007.71, 'p95_latency_ms': 4000.0, 'rps': 1.16} | TTM=4.99s | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 24}

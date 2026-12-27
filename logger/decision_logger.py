@@ -6,6 +6,8 @@ Trường ghi log (khớp đặc tả v2):
   proposal_name, final_name,                     <- tên dễ đọc (nếu có)
   decision, reason_codes, primary_reason, policy_version, overlap_protected,
   label                                          <- ảnh chụp registry rule, để checker độc lập tái hiện SC4
+  scenario, method, model_id, train_seed, scenario_seed, commit, dt_actual, decision_ms
+                                                 <- nhóm "Tái lập" (SPEC §8); chỉ ghi khi có `run_info`
 """
 from __future__ import annotations
 
@@ -18,10 +20,12 @@ from shield.models import Decision, RuleLabel
 
 
 class DecisionLogger:
-    def __init__(self, path: str, policy_version: str, names: Optional[Mapping[int, str]] = None):
+    def __init__(self, path: str, policy_version: str, names: Optional[Mapping[int, str]] = None,
+                 run_info: Optional[Mapping[str, Any]] = None):
         self.path = path
         self.policy_version = policy_version
         self.names = dict(names or {})
+        self.run_info = dict(run_info or {})     # trường cố định cả lượt chạy; bản ghi nào đã có giá trị riêng thì giữ nguyên
         directory = os.path.dirname(os.path.abspath(path))
         os.makedirs(directory, exist_ok=True)
         self._f = open(path, "a", encoding="utf-8")
@@ -56,9 +60,14 @@ class DecisionLogger:
         }
         if extra:
             record.update(extra)
-        self._f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
-        self._f.flush()
+        self.write(record)
         return record
+
+    def write(self, record: Mapping[str, Any]) -> None:
+        """Ghi một bản ghi đã dựng sẵn (host ghi bản ghi do controller gửi qua kênh)."""
+        own = {k: v for k, v in record.items() if v is not None or self.run_info.get(k) is None}   # null không xóa giá trị cả lượt chạy
+        self._f.write(json.dumps({**self.run_info, **own}, ensure_ascii=False, default=str) + "\n")
+        self._f.flush()
 
     def close(self) -> None:
         if not self._f.closed:

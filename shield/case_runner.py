@@ -3,6 +3,8 @@
 Mỗi case gồm: proposal_id (bắt buộc), và tuỳ chọn: name, episode_id, step, label, expect.
 `expect` (tuỳ chọn) có thể chứa: decision, final_id, reason_codes, primary_reason, overlap_protected.
 Chỉ các khóa có trong `expect` mới được so sánh.
+Case không khai báo `label` được chạy với gateway khỏe (registry đọc được, chưa slot nào có rule); muốn thử thiếu nhãn
+thì khai báo `label` tường minh (ví dụ `{registry_ok: false}`).
 """
 from __future__ import annotations
 
@@ -83,7 +85,7 @@ def run_cases(cases: List[Dict[str, Any]], policy: Policy, out_path: str,
     next_step: Dict[int, int] = {}
     with logger:
         for idx, c in enumerate(cases):
-            label = RuleLabel.from_dict(c.get("label"))
+            label = RuleLabel.from_dict(c["label"]) if c.get("label") is not None else RuleLabel(registry_ok=True, active={})
             if c.get("episode_id") is not None:
                 episode = int(c["episode_id"])
             step = int(c["step"]) if c.get("step") is not None else next_step.get(episode, 0)

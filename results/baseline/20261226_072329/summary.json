@@ -1,0 +1,141 @@
+{
+  "args": {
+    "phases": "check,reset",
+    "window": 30,
+    "warmup": 10,
+    "attack_warmup": 20,
+    "repeats": 1,
+    "web_cpus": null,
+    "attacker_cpus": null,
+    "dt": 5.0,
+    "users": 5,
+    "syn_rate": 50,
+    "http_concurrency": "200",
+    "ports": "1-1000",
+    "reset_repeats": 5,
+    "attackers": [
+      "attacker1"
+    ]
+  },
+  "host": "Linux-6.18.12+kali-amd64-x86_64-with-glibc2.43",
+  "git_head": "4141ab9ff1556464423fb589f18cf7125b61866b",
+  "git_dirty": [
+    " M scripts/baseline.py",
+    " M tests/test_baseline.py"
+  ],
+  "git_diff_sha256": "ec112cf8c84388d9c70b62fc14b0acbd7e01b41c55c62b9289df7b81d7331658",
+  "config": {
+    "probe_interval_s": 0.5,
+    "probe_success_timeout_ms": 4000,
+    "benign_slow_threshold_ms": 4000,
+    "benign_requests_per_conn": 4,
+    "lab": {
+      "web_ip": "10.10.2.10",
+      "hosts": {
+        "benign1": "10.10.1.11",
+        "benign2": "10.10.1.12",
+        "attacker1": "10.10.1.21",
+        "attacker2": "10.10.1.22"
+      }
+    }
+  },
+  "cpus": {
+    "gateway": 0.4,
+    "web": 0.35,
+    "attacker1": 1.0,
+    "benign1": 0.25,
+    "prober": 1.0
+  },
+  "check": {
+    "docker_server": {
+      "ok": true,
+      "output": "28.5.2+dfsg4 linux amd64"
+    },
+    "nft_version": {
+      "ok": true,
+      "output": "nftables v1.0.9 (Old Doc Yak #3)"
+    },
+    "ip_forward": {
+      "ok": true,
+      "output": "1"
+    },
+    "cap_add": {
+      "ok": true,
+      "output": "[CAP_NET_ADMIN CAP_NET_RAW]"
+    },
+    "web_listen": {
+      "ok": true,
+      "output": [
+        80,
+        46495
+      ]
+    },
+    "prober_route": {
+      "ok": true,
+      "output": "10.10.2.10 via 10.10.1.1 dev eth0 src 10.10.1.30 uid 0 \n    cache"
+    },
+    "nft_check_rate_limit": {
+      "ok": true,
+      "output": ""
+    },
+    "nft_check_set_24": {
+      "ok": true,
+      "output": ""
+    }
+  },
+  "reset": {
+    "runs": [
+      {
+        "stop_traffic": 0.66,
+        "rollback": 0.11,
+        "conntrack_flush": 0.12,
+        "web_restart": 10.56,
+        "web_ready": 0.92,
+        "counter_reset": 0.1,
+        "total": 12.46
+      },
+      {
+        "stop_traffic": 0.69,
+        "rollback": 0.13,
+        "conntrack_flush": 0.12,
+        "web_restart": 10.54,
+        "web_ready": 0.87,
+        "counter_reset": 0.11,
+        "total": 12.46
+      },
+      {
+        "stop_traffic": 0.68,
+        "rollback": 0.12,
+        "conntrack_flush": 0.12,
+        "web_restart": 10.54,
+        "web_ready": 0.91,
+        "counter_reset": 0.11,
+        "total": 12.48
+      },
+      {
+        "stop_traffic": 0.68,
+        "rollback": 0.09,
+        "conntrack_flush": 0.12,
+        "web_restart": 10.5,
+        "web_ready": 0.93,
+        "counter_reset": 0.1,
+        "total": 12.43
+      },
+      {
+        "stop_traffic": 0.65,
+        "rollback": 0.11,
+        "conntrack_flush": 0.11,
+        "web_restart": 10.55,
+        "web_ready": 0.89,
+        "counter_reset": 0.11,
+        "total": 12.42
+      }
+    ],
+    "total_s": {
+      "n": 5,
+      "mean": 12.45,
+      "p95": 12.48,
+      "max": 12.48
+    }
+  }
+}

@@ -4,11 +4,14 @@
 """
 from __future__ import annotations
 
+import logging
 from typing import Any, Optional, Tuple
 
 from logger.decision_logger import DecisionLogger
 from .models import Decision, RuleLabel
 from .shield import RuntimeActionShield
+
+log = logging.getLogger(__name__)
 
 
 class ShieldPipeline:
@@ -26,7 +29,11 @@ class ShieldPipeline:
         step: Optional[int] = None,
     ) -> Tuple[Decision, int]:
         if label is None and hasattr(self.enforcement, "snapshot_label"):
-            label = self.enforcement.snapshot_label()          # ảnh chụp rule thật từ enforcement
+            try:
+                label = self.enforcement.snapshot_label()      # ảnh chụp rule thật từ enforcement
+            except Exception as exc:                           # không đọc được registry: shield DENY (RC-402)
+                log.warning("snapshot_label lỗi, coi registry không đọc được: %r", exc)
+                label = RuleLabel(registry_ok=False)
         decision = self.shield.decide(proposal_id, label)
         try:
             executed_id = self.enforcement.apply(decision.final_id)

@@ -1,0 +1,22 @@
+Online
+vong 1 cpu 0.25 runner   n=20 >50ms=13 median=  87.3 max=  95.5 bi_bop=72
+vong 1 cpu 0.25 baseline n=20 >50ms= 1 median=   1.9 max=  91.1 bi_bop=3
+vong 1 cpu 0.35 runner   n=20 >50ms= 9 median=  19.4 max=  82.2 bi_bop=38
+vong 1 cpu 0.35 baseline n=20 >50ms= 1 median=   2.0 max=  82.5 bi_bop=2
+vong 1 cpu 0.5  runner   n=20 >50ms= 3 median=  12.7 max=  66.4 bi_bop=22
+vong 1 cpu 0.5  baseline n=20 >50ms= 1 median=   4.0 max=  68.0 bi_bop=2
+vong 1 cpu 0.75 runner   n=20 >50ms= 0 median=  12.5 max=  39.2 bi_bop=3
+vong 1 cpu 0.75 baseline n=20 >50ms= 0 median=   2.0 max=  13.4 bi_bop=0
+vong 1 cpu 1.0  runner   n=20 >50ms= 0 median=  12.1 max=  14.8 bi_bop=0
+vong 1 cpu 1.0  baseline n=20 >50ms= 0 median=   4.2 max=  14.3 bi_bop=0
+vong 2 cpu 0.25 runner   n=20 >50ms= 8 median=  13.0 max=  89.5 bi_bop=68
+vong 2 cpu 0.25 baseline n=20 >50ms= 1 median=   2.4 max=  85.3 bi_bop=3
+vong 2 cpu 0.35 runner   n=20 >50ms= 9 median=  18.7 max=  84.9 bi_bop=40
+vong 2 cpu 0.35 baseline n=20 >50ms= 1 median=   4.1 max=  76.3 bi_bop=1
+vong 2 cpu 0.5  runner   n=20 >50ms= 2 median=  11.6 max=  63.0 bi_bop=19
+vong 2 cpu 0.5  baseline n=20 >50ms= 0 median=   1.9 max=  15.1 bi_bop=0
+vong 2 cpu 0.75 runner   n=20 >50ms= 0 median=  13.8 max=  40.6 bi_bop=10
+vong 2 cpu 0.75 baseline n=20 >50ms= 0 median=   4.0 max=  14.5 bi_bop=0
+vong 2 cpu 1.0  runner   n=20 >50ms= 0 median=  12.6 max=  14.2 bi_bop=0
+vong 2 cpu 1.0  baseline n=20 >50ms= 0 median=   3.0 max=  13.7 bi_bop=0
+Online

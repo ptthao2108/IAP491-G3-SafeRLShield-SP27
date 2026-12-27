@@ -1,0 +1,29 @@
+{
+  "tag": "port_scan_ppo_shield",
+  "scenario": "port_scan",
+  "policy": "ppo_mock",
+  "use_shield": true,
+  "steps": 8,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.557,
+  "min_step_elapsed_s": 3.35,
+  "max_step_elapsed_s": 7.295,
+  "total_reward": 1.17,
+  "time_to_mitigate_s": 5.5,
+  "shield_verdicts": {
+    "ALLOW": 4,
+    "DENY": 0,
+    "SUBSTITUTE": 4,
+    "ROLLBACK": 0,
+    "BYPASS": 0
+  },
+  "locust": {
+    "requests": 71,
+    "failures": 3,
+    "success_pct": 95.77,
+    "avg_latency_ms": 875.0,
+    "p95_latency_ms": 3500.0,
+    "rps": 2.11
+  },
+  "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_port_scan_ppo_shield.csv"
+}

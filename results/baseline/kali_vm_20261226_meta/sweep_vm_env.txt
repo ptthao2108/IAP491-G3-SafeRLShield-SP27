@@ -1,0 +1,15 @@
+== môi trường sweep VM 2026-12-26T02:18:48+07:00
+Linux kali 6.18.12+kali-amd64 #1 SMP PREEMPT_DYNAMIC Kali 6.18.12-1kali1 (2026-02-25) x86_64 GNU/Linux
+Docker version 28.5.2+dfsg4, build 9cc6dea35e9a963f281434761c656fba4ac43aed
+Docker Compose version 2.40.3-3
+Python 3.14.11
+git: 4141ab9ff1556464423fb589f18cf7125b61866b
+ M scripts/baseline.py
+ M tests/test_baseline.py
+c9c356521c25fc6e4fc671480f3afecadf447ee1d377f29d0f56324743b08d82  scripts/baseline.py
+6b90d68c83b9162074bd7ba35597928780166d6178aec27ef2f788c730d290d3  tests/test_baseline.py
+3707654b015e8a682ba736a4a8f4bd663046421cba21556d67669929c96fc516  scripts/threshold_sweep.py
+252f92fdd22e2ba1a4b7e904576c556c92a438228ad572e1a3ffee1e1fca4260  config/experiment.yaml
+power: sac
+ram/cpu: 8617 MB / 4 cpu
+oracle

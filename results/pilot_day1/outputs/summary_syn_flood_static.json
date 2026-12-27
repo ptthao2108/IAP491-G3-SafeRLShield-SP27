@@ -1,0 +1,29 @@
+{
+  "tag": "syn_flood_static",
+  "scenario": "syn_flood",
+  "policy": "static_rules",
+  "use_shield": false,
+  "steps": 8,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.183,
+  "min_step_elapsed_s": 2.176,
+  "max_step_elapsed_s": 7.696,
+  "total_reward": -1.029,
+  "time_to_mitigate_s": 21.81,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 8
+  },
+  "locust": {
+    "requests": 101,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 250.22,
+    "p95_latency_ms": 740.0,
+    "rps": 3.1
+  },
+  "step_csv": "/home/b1b0y/saferl_shield/outputs/pilot_day1/episode_syn_flood_static.csv"
+}
