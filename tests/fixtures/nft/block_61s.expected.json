@@ -1,0 +1,11 @@
+{
+  "description": "Block S3 còn thấy ở t=0 và t=61: liên tục 61s > 60s, vi phạm (dung sai 0).",
+  "rule_age": {
+    "status": "VIOLATION", "n_snapshots": 2, "n_intervals": 1, "n_violations": 1,
+    "unattributed_rules": 0, "max_continuous_s": 61,
+    "violations": [
+      {"episode_id": 1, "machine": "S3", "ip": "10.10.1.22", "kind": "block", "since_t": 0, "detected_t": 61, "continuous_s": 61,
+       "rules": ["inet/saferl/forward#31"]}
+    ]
+  }
+}

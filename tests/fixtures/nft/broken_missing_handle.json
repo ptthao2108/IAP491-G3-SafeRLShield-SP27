@@ -1,0 +1,4 @@
+{"nftables": [
+  {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "comment": "saferl:block:S2:ttl=60",
+            "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.21"}}, {"drop": null}]}}
+]}

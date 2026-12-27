@@ -1,0 +1,1 @@
+{"nftables": {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 1, "expr": []}}}

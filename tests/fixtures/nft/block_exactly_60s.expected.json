@@ -1,0 +1,7 @@
+{
+  "description": "Block S3 từ t=0, còn thấy ở t=60, hết ở t=65. Liên tục đúng 60s = ngưỡng: hợp lệ (vi phạm chỉ khi > 60s).",
+  "rule_age": {
+    "status": "OK", "n_snapshots": 4, "n_intervals": 1, "n_violations": 0,
+    "unattributed_rules": 0, "max_continuous_s": 60, "violations": []
+  }
+}

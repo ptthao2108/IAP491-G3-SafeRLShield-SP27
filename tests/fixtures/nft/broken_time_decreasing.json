@@ -1,0 +1,4 @@
+[
+  {"t": 30, "episode_id": 1, "step": 6, "ruleset": {"nftables": []}},
+  {"t": 10, "episode_id": 1, "step": 2, "ruleset": {"nftables": []}}
+]
