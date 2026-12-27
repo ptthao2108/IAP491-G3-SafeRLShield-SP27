@@ -98,10 +98,20 @@ def parse_rules(nft_json):
 
     Drop ở nơi khác vẫn có thể chặn gói đi qua gateway (prerouting, ingress, chain được jump tới):
     checker không suy được phạm vi nên báo lỗi. Riêng input/output không đụng gói forward.
+    Ruleset thiếu khóa hoặc sai kiểu (KeyError, TypeError, ...) được bọc thành NftParseError, để người gọi chỉ cần
+    bắt một loại lỗi; đầu vào hợp lệ cho kết quả như cũ.
     """
     if not isinstance(nft_json, dict) or not isinstance(nft_json.get("nftables"), list):
         raise NftParseError("ruleset phải là đối tượng có khóa 'nftables' (danh sách)")
-    objects = nft_json["nftables"]
+    try:
+        return _parse_objects(nft_json["nftables"])
+    except NftParseError:
+        raise
+    except (KeyError, TypeError, AttributeError, IndexError, StopIteration, ValueError) as e:
+        raise NftParseError(f"ruleset sai định dạng nft -j ({type(e).__name__}: {e})") from e
+
+
+def _parse_objects(objects):
     every = [o["chain"] for o in objects if "chain" in o]
     chains = [c for c in every if c.get("hook") == "forward"]
     forward = {(c["family"], c["table"], c["name"]) for c in chains}

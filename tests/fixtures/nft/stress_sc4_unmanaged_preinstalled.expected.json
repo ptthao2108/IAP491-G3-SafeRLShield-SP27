@@ -5,8 +5,8 @@
     "n_managed": 1,
     "n_unmanaged": 1,
     "rules": [
-      {"key": "inet/filter/forward#5", "kind": "block", "sources": ["10.10.1.11"], "comment": "admin: chặn C1 thủ công", "managed": false},
-      {"key": "inet/saferl/forward#8", "kind": "block", "sources": ["10.10.1.21"], "comment": "saferl:block:S2:ttl=60", "managed": true}
+      {"key": "inet filter/forward#5", "kind": "block", "sources": ["10.10.1.11/32"], "comment": "admin: chặn C1 thủ công", "managed": false},
+      {"key": "inet saferl_defense/forward#8", "kind": "block", "sources": ["10.10.1.21/32"], "comment": "saferl:block:S2:ttl=60", "managed": true}
     ]
   },
   "rule_age": {
@@ -15,11 +15,11 @@
   },
   "sc4": {
     "unmanaged_slot": "S0",
-    "unmanaged_rule": "inet/filter/forward#5",
+    "unmanaged_rule": "inet filter/forward#5",
     "label": {
       "registry_ok": true,
-      "managed": ["inet/saferl/forward#8"],
-      "would_remove": {"S0": ["inet/filter/forward#5"], "S1": [], "S2": ["inet/saferl/forward#8"], "S3": []},
+      "managed": ["inet saferl_defense/forward#8"],
+      "would_remove": {"S0": ["inet filter/forward#5"], "S1": [], "S2": ["inet saferl_defense/forward#8"], "S3": []},
       "active": {"S0": [], "S1": [], "S2": ["block"], "S3": []}
     },
     "states": {"3": "UNMANAGED", "6": "NO_RULE", "9": "MANAGED", "12": "NO_RULE"}

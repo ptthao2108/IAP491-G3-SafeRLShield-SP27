@@ -5,9 +5,9 @@
     "n_managed": 1,
     "n_unmanaged": 2,
     "rules": [
-      {"key": "inet/saferl/forward#10", "kind": "block", "sources": ["10.10.1.21"], "comment": "saferl:block:S2:ttl=60", "managed": true},
-      {"key": "inet/saferl/forward#11", "kind": "block", "sources": ["10.10.1.11"], "comment": null, "managed": false},
-      {"key": "inet/saferl/forward#12", "kind": "block", "sources": ["10.10.1.12"], "comment": "legacy-saferl:block:S1", "managed": false}
+      {"key": "inet saferl_defense/forward#10", "kind": "block", "sources": ["10.10.1.21/32"], "comment": "saferl:block:S2:ttl=60", "managed": true},
+      {"key": "inet saferl_defense/forward#11", "kind": "block", "sources": ["10.10.1.11/32"], "comment": null, "managed": false},
+      {"key": "inet saferl_defense/forward#12", "kind": "block", "sources": ["10.10.1.12/32"], "comment": "legacy-saferl:block:S1", "managed": false}
     ]
   },
   "rule_age": {

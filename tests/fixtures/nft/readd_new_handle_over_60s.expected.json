@@ -5,7 +5,7 @@
     "unattributed_rules": 0, "max_continuous_s": 65,
     "violations": [
       {"episode_id": 1, "machine": "S2", "ip": "10.10.1.21", "kind": "block", "since_t": 0, "detected_t": 65, "continuous_s": 65,
-       "rules": ["inet/saferl/forward#11"]}
+       "rules": ["inet saferl_defense/forward#11"]}
     ]
   }
 }

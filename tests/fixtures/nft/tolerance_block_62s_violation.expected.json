@@ -1,0 +1,12 @@
+{
+  "description": "Dung sai 1,5s (SPEC §9.1): block S3 thấy ở t=0 và t=62, liên tục 62s > 60 + 1,5 = 61,5s nên vi phạm, phát hiện ở t=62.",
+  "rule_age": {
+    "tolerance_s": 1.5,
+    "status": "VIOLATION", "n_snapshots": 2, "n_intervals": 1, "n_violations": 1,
+    "unattributed_rules": 0, "max_continuous_s": 62,
+    "violations": [
+      {"episode_id": 1, "machine": "S3", "ip": "10.10.1.22", "kind": "block", "since_t": 0, "detected_t": 62, "continuous_s": 62,
+       "rules": ["inet saferl_defense/forward#33"]}
+    ]
+  }
+}

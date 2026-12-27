@@ -4,8 +4,8 @@
   {"chain": {"family": "inet", "table": "filter", "name": "forward", "handle": 1, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}},
   {"rule": {"family": "inet", "table": "filter", "chain": "forward", "handle": 5, "comment": "admin: chặn C1 thủ công",
             "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.11"}}, {"drop": null}]}},
-  {"table": {"family": "inet", "name": "saferl", "handle": 1}},
-  {"chain": {"family": "inet", "table": "saferl", "name": "forward", "handle": 1, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}},
-  {"rule": {"family": "inet", "table": "saferl", "chain": "forward", "handle": 8, "comment": "saferl:block:S2:ttl=60",
+  {"table": {"family": "inet", "name": "saferl_defense", "handle": 1}},
+  {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 1, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}},
+  {"rule": {"family": "inet", "table": "saferl_defense", "chain": "forward", "handle": 8, "comment": "saferl:block:S2:ttl=60",
             "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.21"}}, {"drop": null}]}}
 ]}

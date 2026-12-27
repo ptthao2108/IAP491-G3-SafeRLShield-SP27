@@ -5,7 +5,7 @@
     "unattributed_rules": 0, "max_continuous_s": 61,
     "violations": [
       {"episode_id": 1, "machine": "S3", "ip": "10.10.1.22", "kind": "block", "since_t": 0, "detected_t": 61, "continuous_s": 61,
-       "rules": ["inet/saferl/forward#31"]}
+       "rules": ["inet saferl_defense/forward#31"]}
     ]
   }
 }
