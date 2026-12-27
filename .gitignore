@@ -10,3 +10,5 @@ __pycache__/
 
 # Bộ test held-out (SPEC §11): không commit
 test_private/
+
+.venv/
