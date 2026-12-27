@@ -161,6 +161,24 @@ def power_state(text):
     return {"Online": "sac", "Offline": "pin"}.get(text.strip(), "khong_ro")
 
 
+def linux_power_state(root="/sys/class/power_supply"):
+    """Nguồn Mains trong sysfs: online=1 -> sac, 0 -> pin; không có nguồn Mains hoặc đọc lỗi -> khong_ro."""
+    try:
+        names = sorted(os.listdir(root))
+    except OSError:
+        return "khong_ro"
+    for name in names:
+        try:
+            with open(os.path.join(root, name, "type"), encoding="utf-8") as f:
+                if f.read().strip() != "Mains":
+                    continue
+            with open(os.path.join(root, name, "online"), encoding="utf-8") as f:
+                return {"1": "sac", "0": "pin"}.get(f.read().strip(), "khong_ro")
+        except OSError:
+            continue
+    return "khong_ro"
+
+
 def power_valid(before, after):
     """Lượt đo dùng được khi nguồn điện không đổi và không phải pin."""
     return before == after and before != "pin"
@@ -260,6 +278,8 @@ def must(result):
 
 
 def read_power():
+    if platform.system() == "Linux":
+        return linux_power_state()
     try:
         rc, out, _ = sh(["powershell", "-NoProfile", "-Command",
                          "Add-Type -AssemblyName System.Windows.Forms; "

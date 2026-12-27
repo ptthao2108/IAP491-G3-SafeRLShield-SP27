@@ -5,7 +5,8 @@ import pathlib
 import sys
 import types
 
-from scripts.baseline import (ATTACKS, attack_args, count_established, count_good, lost_share, request_rates, locust_summary, throttle, percentile, power_state, power_valid, rates, run_plan,
+from scripts import baseline
+from scripts.baseline import (ATTACKS, attack_args, count_established, count_good, linux_power_state, lost_share, request_rates, locust_summary, throttle, percentile, power_state, power_valid, rates, run_plan,
                               slow_ratio, summarize_probes, window_requests)
 
 
@@ -58,6 +59,44 @@ def test_power_state_from_windows_power_line_status():
     assert power_state("Online\r\n") == "sac"
     assert power_state("Offline\r\n") == "pin"
     assert power_state("") == "khong_ro"  # máy không phải Windows hoặc lệnh lỗi: không đoán
+
+
+def _fake_sysfs(tmp_path, **supplies):
+    """supplies: tên -> (type, online hoặc None). Dựng thư mục giống /sys/class/power_supply."""
+    for name, (kind, online) in supplies.items():
+        d = tmp_path / name
+        d.mkdir()
+        (d / "type").write_text(kind + "\n")
+        if online is not None:
+            (d / "online").write_text(online + "\n")
+    return str(tmp_path)
+
+
+def test_linux_power_state_ac_online_is_charging(tmp_path):
+    root = _fake_sysfs(tmp_path, AC=("Mains", "1"), BAT0=("Battery", None))
+    assert linux_power_state(root) == "sac"
+
+
+def test_linux_power_state_ac_offline_is_battery(tmp_path):
+    root = _fake_sysfs(tmp_path, AC=("Mains", "0"), BAT0=("Battery", None))
+    assert linux_power_state(root) == "pin"
+
+
+def test_linux_power_state_unknown_when_no_mains_or_no_dir(tmp_path):
+    assert linux_power_state(_fake_sysfs(tmp_path, BAT0=("Battery", None))) == "khong_ro"  # chỉ có pin: không đoán
+    assert linux_power_state(str(tmp_path / "khong_co")) == "khong_ro"
+
+
+def test_linux_power_state_unreadable_online_is_unknown(tmp_path):
+    root = _fake_sysfs(tmp_path, AC=("Mains", "x"))
+    assert linux_power_state(root) == "khong_ro"
+
+
+def test_read_power_uses_sysfs_on_linux_and_never_calls_powershell(monkeypatch):
+    monkeypatch.setattr(baseline.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(baseline, "linux_power_state", lambda: "sac")
+    monkeypatch.setattr(baseline, "sh", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được gọi powershell trên Linux")))
+    assert baseline.read_power() == "sac"
 
 
 def test_phase_is_invalid_when_on_battery_or_power_changes():
