@@ -1,0 +1,209 @@
+{
+  "tag": "long_static",
+  "scenario": "http_flood",
+  "policy": "static",
+  "attack_level": "200",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=200 | Duration=300s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 7530 | L\u1ed7i/Timeout: 27600"
+  ],
+  "steps": 200,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.98,
+  "max_step_elapsed_s": 5.019,
+  "total_reward": 141.838,
+  "time_to_mitigate_s": 4.52,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 200
+  },
+  "locust": {
+    "requests": 3904,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 31.97,
+    "p95_latency_ms": 36.0,
+    "rps": 3.88
+  },
+  "scenario_seed": 1,
+  "policy_ttl": null,
+  "reset_s": {
+    "stop_traffic": 0.6,
+    "rollback": 0.14,
+    "sockets_quiet": 0.45,
+    "conntrack_flush": 0.08,
+    "web_restart": 3.46,
+    "web_ready": 1.54,
+    "counter_reset": 0.09,
+    "total": 6.36
+  },
+  "web_requests_by_host": {
+    "benign1": 3904,
+    "benign2": 0,
+    "attacker1": 7530,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 7530,
+  "web_requests_error": "",
+  "step_csv": "results/duration_check\\episode_long_static.csv",
+  "checker": {
+    "snapshots": 201,
+    "violations": {},
+    "violation_steps": {},
+    "registry_unreadable_steps": [],
+    "audit": {
+      "10.10.1.11/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.12/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.21/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 55.03109264373779,
+        "total": 259.98665714263916,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 55.03109264373779,
+          "total": 259.98665714263916
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": [
+          {
+            "t": 1798401259.9725564,
+            "table": "inet saferl_defense",
+            "handle": 883,
+            "src": "10.10.1.21/32",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798401325.030934,
+            "table": "inet saferl_defense",
+            "handle": 884,
+            "src": "10.10.1.21/32",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798401389.973262,
+            "table": "inet saferl_defense",
+            "handle": 885,
+            "src": "10.10.1.21/32",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798401454.975616,
+            "table": "inet saferl_defense",
+            "handle": 886,
+            "src": "10.10.1.21/32",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798401519.976202,
+            "table": "inet saferl_defense",
+            "handle": 887,
+            "src": "10.10.1.21/32",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          }
+        ]
+      },
+      "10.10.1.22/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      }
+    },
+    "rule_age": {
+      "status": "OK",
+      "n_snapshots": 201,
+      "n_intervals": 5,
+      "n_violations": 0,
+      "unattributed_rules": 0,
+      "max_continuous_s": 55.03109264373779,
+      "max_seconds": 60.0,
+      "tolerance_s": 1.5,
+      "duration_is_lower_bound": true,
+      "violations": []
+    },
+    "snapshot_file": "results/duration_check\\snapshots_long_static.jsonl.gz",
+    "decision_log": null
+  }
+}
