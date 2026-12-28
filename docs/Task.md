@@ -49,7 +49,7 @@ Tất cả thời lượng chạy hiện tại đều là ước tính chưa đo
 - [ ] Dựng thử `docs/quickstart.md` từ một bản clone sạch (chưa làm; các lệnh `lab_up.py` và pytest đã chạy trên máy TV1).
 - [ ] Chạy 4 phương án với episode 200 bước (các lần chạy thử hiện chỉ 9-12 bước, mock PPO). Mới có: `static` có và không shield 300s tấn công (`results/duration_check/`) và `mock_aggressive` có shield 200 bước (`rc302_fix_check`, lấy mẫu RC-302; pilot, một seed, không phải số RQ); chưa đủ bốn phương án chính thức.
 - [ ] Chốt SC3 ở ranh giới hết hạn với `minanh` và nhóm trước freeze (29/12, 20:00): `thảo` đã sửa shield (enforcer, adapter) và checker (`registry_meta`) theo #58, đã chạy `rc302_fix_check` (UER 0/200); SPEC chưa định nghĩa khoảng nghỉ bao lâu thì tính là hết hạn thật (§6 dòng 165, §9.1 dòng 264; `docs/review.md` O29, quyết định #58). Ngưỡng 1,5s chỉ để phân biệt cùng một lần hạn chế với lần mới, không giới hạn tổng thời gian bị chặn.
-- [ ] `isolate_web` (ID 21) không đổi ngược về ID nên ra RC-901, SC1 chưa thử trên lab thật (`docs/review.md` Y23).
+- [x] ~~`isolate_web` (ID 21): đã sửa đổi ngược về ID; chạy lại `mock_aggressive` trên lab: 22/22 lần DENY RC-101, executed 0 (`docs/review.md` Y23).~~
 
 ### **Việc thêm đã xong (2026-12-27, đã push `origin/thảo` đến `2483eb1`)**
 

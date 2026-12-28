@@ -62,7 +62,7 @@ pip install gymnasium
 python -m pytest -q
 ```
 
-`gymnasium` chưa có trong `requirements.txt` nhưng `tests/test_sim_env.py` cần; không muốn cài thì thêm `--ignore=tests/test_sim_env.py`. Lần chạy gần nhất của TV1 (2026-12-28, bỏ `tests/test_sim_env.py`): 1040 passed, 0 failed. Ba lỗi test đã biết ở `docs/progress.md` (2026-12-27) đã hết sau khi bản `minanh` `e7c54b9` có trên `thảo`.
+`gymnasium` chưa có trong `requirements.txt` nhưng `tests/test_sim_env.py` cần; không muốn cài thì thêm `--ignore=tests/test_sim_env.py`. Lần chạy gần nhất của TV1 (2026-12-28, bỏ `tests/test_sim_env.py`): 1043 passed, 0 failed. Ba lỗi test đã biết ở `docs/progress.md` (2026-12-27) đã hết sau khi bản `minanh` `e7c54b9` có trên `thảo`.
 
 ## 6. Sửa code rồi chạy lại
 

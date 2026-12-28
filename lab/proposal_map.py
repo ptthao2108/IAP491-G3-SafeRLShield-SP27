@@ -60,7 +60,11 @@ def proposal_to_action_id(policy: Policy, proposal: ActionProposal) -> Optional[
             return None
         specs = _find(policy, "block", slot, 24)
         return specs[0].id if specs else None
-    return None            # rollback, isolate_web và action lạ chưa đi qua shield
+    if proposal.action == "isolate_web":
+        # chỉ đúng IP của host đích; shield DENY RC-101 (SC1), không thực thi khi có shield
+        specs = [s for s in policy.catalog.values() if s.op == "isolate" and policy.addresses.get(s.target) == _ip(proposal.target)]
+        return specs[0].id if specs else None
+    return None            # rollback và action lạ chưa đi qua shield
 
 
 def action_from_id(policy: Policy, action_id: Any) -> ActionProposal:

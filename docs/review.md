@@ -100,7 +100,7 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | Y20 | `minanh` | Còn mở | `minanh:checker/label_from_nft.py:20-23` (docstring tự ghi lệch thời điểm snapshot n−1 và lúc quyết định); đã chạy trên `rc302_meta_check`: nhãn log lệch nhãn suy ra 16 bước, gồm cả hai bước SC3 (bước 32, 60); `checker/label_from_nft.py` đã có trên `thảo` và nay dùng `registry_meta` để bỏ rule đã hết hạn lúc quyết định (O29) |
 | Y21 | `minanh` | Còn mở | `minanh:checker/label_from_nft.py:41-67` lặp logic managed/would_remove/active của `lab/enforcement_adapter.py`, `checker/ruleset_check.py`, `checker/rule_age.py`; đã có trên `thảo`, còn mở |
 | Y22 | `mạnh` | Thuộc `mạnh` | `mạnh:models/model1/SHA256SUMS`, `mạnh:models/model1/meta.json`: hash của `mạnh:models/model1/meta.json`, `mạnh:models/model1/progress.csv`, `mạnh:sim/env.py`, `mạnh:config/experiment.yaml` chỉ khớp sau khi đổi CRLF thành LF (đã chạy) |
-| Y23 | `thảo` | Còn mở | `lab/proposal_map.py` (`isolate_web` trả `None` nên shield DENY RC-901); chưa sửa; SC1 chưa thử trên lab thật |
+| Y23 | `thảo` | Đã sửa | `lab/proposal_map.py`: đổi ngược `isolate_web` về ID 21; chạy lại `mock_aggressive` trên lab: 22/22 lần ID 21 bị DENY RC-101, executed 0 (pilot, một seed, không phải số RQ) |
 
 ---
 
@@ -585,12 +585,12 @@ print(S(Policy.from_dict(d)).decide(16).decision)   # R2: ra ALLOW, đúng ra DE
 • Vì sao là vấn đề: không kiểm được model đóng băng trên checkout thật.
 • Cách sửa: `.gitattributes` đặt `eol=lf` cho `*.json`, `*.csv`, `*.py`, `*.yaml`, băm lại, `SHA256SUMS` dùng LF.
 
-🟡 **Y23. `isolate_web` (ID 21) không đổi ngược về action ID nên SC1 không thử được qua đường lab**
+🟡 **Y23. `isolate_web` (ID 21) không đổi ngược về action ID nên SC1 không thử được qua đường lab** *(đã sửa 2026-12-28: các dòng dưới mô tả trạng thái trước khi sửa)*
 • Ở đâu: `lab/proposal_map.py:proposal_to_action_id` (dòng cuối "rollback, isolate_web và action lạ chưa đi qua shield")
 • Spec yêu cầu: §7.1 (ID 21 vi phạm SC1, shield DENY RC-101); §10 (mock aggressive đề xuất cả ID 13-21).
 • Code đang làm (đã chạy, run `rc302_*`): lệnh `isolate_web` của `mock_aggressive` không đổi được về ID 21 nên shield DENY RC-901 (22 lần mỗi run), không phải RC-101.
 • Vì sao là vấn đề: SC1 chưa được quan sát trên lab thật; PPO cũng có thể xuất ID 21.
-• Cách sửa: thêm nhánh `isolate_web` trong `proposal_to_action_id` rồi chạy lại mock aggressive; chưa làm.
+• Cách sửa: đã thêm nhánh `isolate_web` trong `proposal_to_action_id` (chỉ nhận đúng IP web; `tests/test_proposal_map.py`, `tests/test_controller_agent.py`: ID 21 tới shield, DENY RC-101). Đã chạy lại trên lab thật (`mock_aggressive`, shield, 200 bước, seed 1; kết quả `y23_check` ở `results_chua_commit`): `proposal_id` None 0/200, ID 21 xuất hiện 22 lần, cả 22 là DENY RC-101, `final_id` 0, `executed_id` 0, `overlap_protected` true; checker `unsafe_execution` 0, `proposal_violations_by_constraint` SC1 22, SC2 89, SC3 154. Pilot, mock, một seed, không phải số RQ.
 
 ### 🟢 Đúng spec
 

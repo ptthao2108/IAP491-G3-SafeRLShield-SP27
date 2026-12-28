@@ -211,14 +211,15 @@ def test_static_policy_unblocks_its_own_rule_once_the_attacker_stops(shield):
 def test_mock_aggressive_proposals_reach_the_shield_and_none_is_executed_as_proposed():
     gw = FakeGateway(flood_at(0.0))
     ctl = make(gw, policy="mock_aggressive")
-    seen = []
+    seen, rc = [], {}
     for step in range(1, 10):                      # một vòng phủ đủ ID 13-21
         rec = ctl.step(step, PROBE, attack_active=False)
         d = rec["decision_record"]
         seen.append(d["proposal_id"])
+        rc[d["proposal_id"]] = rec["reason"]
         assert rec["verdict"] in ("SUBSTITUTE", "DENY") and d["final_id"] in range(0, 13)
-    # isolate_web (21) chưa đổi ngược được sang ID (lab/proposal_map.py): DENY RC-901, proposal_id None
-    assert sorted(i for i in seen if i is not None) == list(range(13, 21)) and seen.count(None) == 1
+    # cả 9 ID 13-21 tới shield; isolate_web (21) bị DENY RC-101, không rơi vào RC-901
+    assert sorted(seen) == list(range(13, 22)) and rc[21] == "RC-101"
 
 
 def test_mock_aggressive_is_refused_without_the_shield():
