@@ -1,0 +1,163 @@
+{
+  "tag": "A_port_scan_1-1000_no_defense_r1",
+  "scenario": "port_scan",
+  "policy": "no_defense",
+  "attack_level": "1-1000",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[PORT_SCAN] Target=10.10.2.10 | Ports=1-1000 | Duration=70s",
+    "[PORT_SCAN] Ho\u00e0n t\u1ea5t 65 l\u01b0\u1ee3t qu\u00e9t."
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 5.0,
+  "max_step_elapsed_s": 5.0,
+  "total_reward": 10.0,
+  "time_to_mitigate_s": null,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 489,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 22.38,
+    "p95_latency_ms": 36.0,
+    "rps": 3.91
+  },
+  "scenario_seed": 315650203,
+  "policy_ttl": null,
+  "reset_s": {
+    "stop_traffic": 0.54,
+    "rollback": 0.09,
+    "sockets_quiet": 0.51,
+    "conntrack_flush": 0.08,
+    "web_restart": 3.43,
+    "web_ready": 1.47,
+    "counter_reset": 0.08,
+    "total": 6.21
+  },
+  "web_requests_by_host": {
+    "benign1": 489,
+    "benign2": 0,
+    "attacker1": 0,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 0,
+  "web_requests_error": "",
+  "step_csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261227_211310_threshold_sweep\\episode_A_port_scan_1-1000_no_defense_r1.csv",
+  "checker": {
+    "snapshots": 25,
+    "violations": {},
+    "violation_steps": {},
+    "registry_unreadable_steps": [],
+    "audit": {
+      "10.10.1.11/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.12/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.21/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.22/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      }
+    },
+    "rule_age": {
+      "status": "NO_RULES_OBSERVED",
+      "n_snapshots": 25,
+      "n_intervals": 0,
+      "n_violations": 0,
+      "unattributed_rules": 0,
+      "max_continuous_s": 0.0,
+      "max_seconds": 60.0,
+      "tolerance_s": 1.5,
+      "duration_is_lower_bound": true,
+      "violations": []
+    },
+    "snapshot_file": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261227_211310_threshold_sweep\\snapshots_A_port_scan_1-1000_no_defense_r1.jsonl.gz",
+    "decision_log": null
+  }
+}

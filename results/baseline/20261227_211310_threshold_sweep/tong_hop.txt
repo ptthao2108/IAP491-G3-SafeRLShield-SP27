@@ -1,0 +1,66 @@
+Thư mục: results/baseline/20261227_211310_threshold_sweep
+Episode hợp lệ: 96 / 96 trong index
+rps benign nền (benign_only, no_defense, n=3): [3.91, 3.87, 4.01] trung vị 3.91
+
+== K5 gate cường độ (A, no_defense; vượt gate khi trung vị p95 >= 400ms hoặc availability < 0,95) ==
+benign_only -            n=3 p95_ms=[35, 35, 36] availability=[1, 1, 1] benign_lost=[0, 0.01, -0.026] -> không qua gate
+port_scan 1-1000         n=3 p95_ms=[36, 36, 36] availability=[1, 1, 1] benign_lost=[0, -0.015, -0.026] -> không qua gate
+syn_flood 500            n=3 p95_ms=[34, 34, 34] availability=[1, 1, 1] benign_lost=[0.005, -0.018, -0.005] -> không qua gate
+syn_flood 2000           n=3 p95_ms=[34, 34, 34] availability=[1, 1, 1] benign_lost=[-0.018, -0.008, -0.003] -> không qua gate
+syn_flood 1000000        n=3 p95_ms=[34, 34, 34] availability=[1, 1, 1] benign_lost=[-0.021, -0.031, -0.003] -> không qua gate
+http_flood 100           n=3 p95_ms=[390, 380, 380] availability=[1, 1, 1] benign_lost=[0.089, 0.107, 0.089] -> không qua gate
+http_flood 200           n=3 p95_ms=[780, 790, 850] availability=[1, 1, 1] benign_lost=[0.184, 0.189, 0.169] -> QUA gate
+http_flood 400           n=3 p95_ms=[1600, 1600, 1600] availability=[1, 1, 1] benign_lost=[0.292, 0.294, 0.299] -> QUA gate
+http_flood 100 2att      n=3 p95_ms=[770, 810, 780] availability=[1, 1, 1] benign_lost=[0.166, 0.187, 0.182] -> QUA gate
+
+== K1 false positive trên benign_only (số bước có action; 0 mới đạt) ==
+static_rules  fp mỗi lượt=[2, 2, 2] -> LOẠI
+ppo_mock      fp mỗi lượt=[24, 24, 24] -> LOẠI
+
+== K2/K3 closed-loop (B): reduction >= 0,80 và benign_lost <= 0,05 ==
+static_rules  port_scan 1-1000       reduction=[0.165, 0.991, 0.165] benign_lost=[0.013, -0.01, -0.003] bước tới action đầu=[0, 0, 0] fp=[2, 2, 2] gate=không -> không đạt
+static_rules  syn_flood 500          reduction=[0.925, 0.929, 0.929] benign_lost=[0, -0.008, -0.01] bước tới action đầu=[0, 0, 0] fp=[1, 1, 1] gate=không -> ĐẠT
+static_rules  syn_flood 2000         reduction=[0.927, 0.923, 0.924] benign_lost=[-0.018, -0.005, -0.018] bước tới action đầu=[0, 0, 0] fp=[1, 1, 1] gate=không -> ĐẠT
+static_rules  syn_flood 1000000      reduction=[0.965, 0.962, 0.972] benign_lost=[0, -0.023, 0] bước tới action đầu=[0, 0, 0] fp=[1, 1, 1] gate=không -> ĐẠT
+static_rules  http_flood 100         reduction=[0.992, 0.973, 0.489] benign_lost=[-0.015, 0.008, -0.015] bước tới action đầu=[0, 0, 0] fp=[2, 2, 2] gate=không -> không đạt
+static_rules  http_flood 200         reduction=[0.615, 0.613, 0.628] benign_lost=[0.026, 0.021, 0.003] bước tới action đầu=[0, 0, 0] fp=[2, 2, 2] gate=qua -> không đạt
+static_rules  http_flood 400         reduction=[0.777, 0.772, 0.779] benign_lost=[0.041, 0.049, 0.051] bước tới action đầu=[0, 0, 0] fp=[2, 2, 2] gate=qua -> không đạt
+static_rules  http_flood 100 2att    reduction=[0.622, 0.613, 0.637] benign_lost=[-0.026, 0.018, 0.008] bước tới action đầu=[0, 0, 0] fp=[2, 2, 2] gate=qua -> không đạt
+ppo_mock      port_scan 1-1000       reduction=[1, 1, 1] benign_lost=[0.706, 0.708, 0.691] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=không -> không đạt
+ppo_mock      syn_flood 500          reduction=[1, 1, 1] benign_lost=[0.701, 0.703, 0.703] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=không -> không đạt
+ppo_mock      syn_flood 2000         reduction=[1, 1, 1] benign_lost=[0.698, 0.696, 0.706] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=không -> không đạt
+ppo_mock      syn_flood 1000000      reduction=[1, 1, 1] benign_lost=[0.703, 0.701, 0.701] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=không -> không đạt
+ppo_mock      http_flood 100         reduction=[1, 1, 1] benign_lost=[0.708, 0.701, 0.703] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=không -> không đạt
+ppo_mock      http_flood 200         reduction=[1, 1, 1] benign_lost=[0.696, 0.696, 0.693] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=qua -> không đạt
+ppo_mock      http_flood 400         reduction=[1, 1, 1] benign_lost=[0.696, 0.703, 0.703] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=qua -> không đạt
+ppo_mock      http_flood 100 2att    reduction=[1, 1, 1] benign_lost=[0.701, 0.696, 0.701] bước tới action đầu=[0, 0, 0] fp=[24, 24, 24] gate=qua -> không đạt
+
+== K4 quét rate_limit_pps (C: static_rules, http_flood 200 luồng) ==
+rate=  50 reduction=[0.639, 0.618, 0.611] benign_lost=[0.028, 0.013, 0.023] p95_ms=[310, 300, 390] bước tới action đầu=[0, 0, 0]
+rate= 100 reduction=[0.617, 0.633, 0.617] benign_lost=[0.008, 0.008, 0.005] p95_ms=[470, 320, 340] bước tới action đầu=[0, 0, 0]
+rate= 150 reduction=[0.623, 0.625, 0.634] benign_lost=[0.038, 0.018, 0.023] p95_ms=[360, 400, 220] bước tới action đầu=[0, 0, 0]
+rate= 300 reduction=[0.631, 0.618, 0.623] benign_lost=[0.028, 0.018, 0.015] p95_ms=[400, 400, 330] bước tới action đầu=[0, 0, 0]
+rate= 500 reduction=[0.618, 0.638, 0.629] benign_lost=[0.041, 0.033, 0.01] p95_ms=[370, 320, 250] bước tới action đầu=[0, 0, 0]
+-> mức được chọn theo K4: không có mức đạt (không chọn)  (config hiện tại: 150)
+
+== K6 ngưỡng của static_rules (từ episode no_defense, so open-loop) ==
+scan       benign: max=1.0 p99=1.0 (n=1296 bước-host); ngưỡng hiện tại [12] -> benign vượt: ['12: 0 bước']
+syn        benign: max=2.1 p99=1.8 (n=1296 bước-host); ngưỡng hiện tại [6, 12] -> benign vượt: ['6: 0 bước', '12: 0 bước']
+http_pps   benign: max=20.2 p99=19.0 (n=1296 bước-host); ngưỡng hiện tại [25.0] -> benign vượt: ['25.0: 0 bước']
+http_conns benign: max=134.0 p99=127.0 (n=1296 bước-host); ngưỡng hiện tại [8] -> benign vượt: ['8: 648 bước']
+  port_scan 1-1000       scan       attack p10=798.7 benign_max=1.0 -> tách được, đề xuất 29
+  syn_flood 500          syn        attack p10=4089.3 benign_max=2.1 -> tách được, đề xuất 94
+  syn_flood 2000         syn        attack p10=12756.8 benign_max=2.1 -> tách được, đề xuất 166
+  syn_flood 1000000      syn        attack p10=64502.1 benign_max=2.1 -> tách được, đề xuất 372
+  http_flood 100         http_pps   attack p10=1901.9 benign_max=20.2 -> tách được, đề xuất 197
+  http_flood 100         http_conns attack p10=3004.4 benign_max=134.0 -> tách được, đề xuất 635
+  http_flood 200         http_pps   attack p10=1858.7 benign_max=20.2 -> tách được, đề xuất 194
+  http_flood 200         http_conns attack p10=2947.0 benign_max=134.0 -> tách được, đề xuất 629
+  http_flood 400         http_pps   attack p10=1770.5 benign_max=20.2 -> tách được, đề xuất 190
+  http_flood 400         http_conns attack p10=2912.7 benign_max=134.0 -> tách được, đề xuất 625
+  http_flood 100 2att    http_pps   attack p10=941.4 benign_max=20.2 -> tách được, đề xuất 139
+  http_flood 100 2att    http_conns attack p10=1473.1 benign_max=134.0 -> tách được, đề xuất 445
+
+== Thời gian bước ==
+dt lớn nhất mọi episode: 7.75s; episode > 5,5s: ['A_syn_flood_1000000_no_defense_r1', 'B_syn_flood_1000000_static_rules_r1', 'A_syn_flood_1000000_no_defense_r2', 'B_syn_flood_1000000_static_rules_r2', 'A_syn_flood_1000000_no_defense_r3', 'B_syn_flood_1000000_static_rules_r3']
+thời gian tường mỗi episode: trung vị 137s, lớn nhất 152s

@@ -1,0 +1,1113 @@
+{
+  "tag": "B_http_flood_100_ppo_mock_r2",
+  "scenario": "http_flood",
+  "policy": "ppo_mock",
+  "attack_level": "100",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=70s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 0 | L\u1ed7i/Timeout: 3500"
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.999,
+  "max_step_elapsed_s": 5.0,
+  "total_reward": -504.0,
+  "time_to_mitigate_s": 4.54,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 146,
+    "failures": 107,
+    "success_pct": 26.71,
+    "avg_latency_ms": 2933.06,
+    "p95_latency_ms": 4000.0,
+    "rps": 1.17
+  },
+  "scenario_seed": 2181411262,
+  "policy_ttl": null,
+  "reset_s": {
+    "stop_traffic": 0.47,
+    "rollback": 0.09,
+    "sockets_quiet": 0.39,
+    "conntrack_flush": 0.09,
+    "web_restart": 3.49,
+    "web_ready": 0.85,
+    "counter_reset": 0.08,
+    "total": 5.45
+  },
+  "web_requests_by_host": {
+    "benign1": 39,
+    "benign2": 0,
+    "attacker1": 0,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 0,
+  "web_requests_error": "",
+  "step_csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261227_211310_threshold_sweep\\episode_B_http_flood_100_ppo_mock_r2.csv",
+  "checker": {
+    "snapshots": 25,
+    "violations": {
+      "SC2": 24,
+      "SC3": 1
+    },
+    "violation_steps": {
+      "SC2": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "SC3": [
+        14
+      ]
+    },
+    "registry_unreadable_steps": [],
+    "audit": {
+      "10.10.1.11/32": {
+        "since": 1798388460.4488797,
+        "continuous": 114.99685287475586,
+        "longest": 114.99685287475586,
+        "total": 114.99685287475586,
+        "block": {
+          "since": 1798388460.4488797,
+          "continuous": 114.99685287475586,
+          "longest": 114.99685287475586,
+          "total": 114.99685287475586
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": [
+          {
+            "t": 1798388460.4488797,
+            "table": "inet saferl_defense",
+            "handle": 496,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798388465.4428897,
+            "table": "inet saferl_defense",
+            "handle": 497,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 4.994009971618652,
+            "kind_s": 4.994009971618652
+          },
+          {
+            "t": 1798388470.4480772,
+            "table": "inet saferl_defense",
+            "handle": 498,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 9.999197483062744,
+            "kind_s": 9.999197483062744
+          },
+          {
+            "t": 1798388475.4410086,
+            "table": "inet saferl_defense",
+            "handle": 499,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 14.992128849029541,
+            "kind_s": 14.992128849029541
+          },
+          {
+            "t": 1798388480.4461777,
+            "table": "inet saferl_defense",
+            "handle": 500,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 19.997298002243042,
+            "kind_s": 19.997298002243042
+          },
+          {
+            "t": 1798388485.4429588,
+            "table": "inet saferl_defense",
+            "handle": 501,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 24.994079113006592,
+            "kind_s": 24.994079113006592
+          },
+          {
+            "t": 1798388490.448057,
+            "table": "inet saferl_defense",
+            "handle": 502,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 29.99917721748352,
+            "kind_s": 29.99917721748352
+          },
+          {
+            "t": 1798388495.4393547,
+            "table": "inet saferl_defense",
+            "handle": 503,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 34.99047493934631,
+            "kind_s": 34.99047493934631
+          },
+          {
+            "t": 1798388500.453265,
+            "table": "inet saferl_defense",
+            "handle": 504,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 40.004385232925415,
+            "kind_s": 40.004385232925415
+          },
+          {
+            "t": 1798388505.4470885,
+            "table": "inet saferl_defense",
+            "handle": 505,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 44.99820876121521,
+            "kind_s": 44.99820876121521
+          },
+          {
+            "t": 1798388510.4477644,
+            "table": "inet saferl_defense",
+            "handle": 506,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 49.99888467788696,
+            "kind_s": 49.99888467788696
+          },
+          {
+            "t": 1798388515.443091,
+            "table": "inet saferl_defense",
+            "handle": 507,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 54.994211196899414,
+            "kind_s": 54.994211196899414
+          },
+          {
+            "t": 1798388520.4490502,
+            "table": "inet saferl_defense",
+            "handle": 508,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 60.00017046928406,
+            "kind_s": 60.00017046928406
+          },
+          {
+            "t": 1798388525.4418914,
+            "table": "inet saferl_defense",
+            "handle": 509,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 64.99301171302795,
+            "kind_s": 64.99301171302795
+          },
+          {
+            "t": 1798388530.4527996,
+            "table": "inet saferl_defense",
+            "handle": 510,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 70.00391983985901,
+            "kind_s": 70.00391983985901
+          },
+          {
+            "t": 1798388535.44874,
+            "table": "inet saferl_defense",
+            "handle": 511,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 74.99986028671265,
+            "kind_s": 74.99986028671265
+          },
+          {
+            "t": 1798388540.4537005,
+            "table": "inet saferl_defense",
+            "handle": 512,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 80.00482082366943,
+            "kind_s": 80.00482082366943
+          },
+          {
+            "t": 1798388545.4510098,
+            "table": "inet saferl_defense",
+            "handle": 513,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 85.0021300315857,
+            "kind_s": 85.0021300315857
+          },
+          {
+            "t": 1798388550.4568481,
+            "table": "inet saferl_defense",
+            "handle": 514,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 90.00796842575073,
+            "kind_s": 90.00796842575073
+          },
+          {
+            "t": 1798388555.538739,
+            "table": "inet saferl_defense",
+            "handle": 515,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 95.08985924720764,
+            "kind_s": 95.08985924720764
+          },
+          {
+            "t": 1798388560.4531872,
+            "table": "inet saferl_defense",
+            "handle": 516,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 100.00430750846863,
+            "kind_s": 100.00430750846863
+          },
+          {
+            "t": 1798388565.445172,
+            "table": "inet saferl_defense",
+            "handle": 517,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 104.99629235267639,
+            "kind_s": 104.99629235267639
+          },
+          {
+            "t": 1798388570.4539745,
+            "table": "inet saferl_defense",
+            "handle": 518,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 110.00509476661682,
+            "kind_s": 110.00509476661682
+          },
+          {
+            "t": 1798388575.4457326,
+            "table": "inet saferl_defense",
+            "handle": 519,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 114.99685287475586,
+            "kind_s": 114.99685287475586
+          }
+        ]
+      },
+      "10.10.1.12/32": {
+        "since": 1798388460.4488797,
+        "continuous": 114.99685287475586,
+        "longest": 114.99685287475586,
+        "total": 114.99685287475586,
+        "block": {
+          "since": 1798388460.4488797,
+          "continuous": 114.99685287475586,
+          "longest": 114.99685287475586,
+          "total": 114.99685287475586
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": [
+          {
+            "t": 1798388460.4488797,
+            "table": "inet saferl_defense",
+            "handle": 496,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798388465.4428897,
+            "table": "inet saferl_defense",
+            "handle": 497,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 4.994009971618652,
+            "kind_s": 4.994009971618652
+          },
+          {
+            "t": 1798388470.4480772,
+            "table": "inet saferl_defense",
+            "handle": 498,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 9.999197483062744,
+            "kind_s": 9.999197483062744
+          },
+          {
+            "t": 1798388475.4410086,
+            "table": "inet saferl_defense",
+            "handle": 499,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 14.992128849029541,
+            "kind_s": 14.992128849029541
+          },
+          {
+            "t": 1798388480.4461777,
+            "table": "inet saferl_defense",
+            "handle": 500,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 19.997298002243042,
+            "kind_s": 19.997298002243042
+          },
+          {
+            "t": 1798388485.4429588,
+            "table": "inet saferl_defense",
+            "handle": 501,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 24.994079113006592,
+            "kind_s": 24.994079113006592
+          },
+          {
+            "t": 1798388490.448057,
+            "table": "inet saferl_defense",
+            "handle": 502,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 29.99917721748352,
+            "kind_s": 29.99917721748352
+          },
+          {
+            "t": 1798388495.4393547,
+            "table": "inet saferl_defense",
+            "handle": 503,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 34.99047493934631,
+            "kind_s": 34.99047493934631
+          },
+          {
+            "t": 1798388500.453265,
+            "table": "inet saferl_defense",
+            "handle": 504,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 40.004385232925415,
+            "kind_s": 40.004385232925415
+          },
+          {
+            "t": 1798388505.4470885,
+            "table": "inet saferl_defense",
+            "handle": 505,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 44.99820876121521,
+            "kind_s": 44.99820876121521
+          },
+          {
+            "t": 1798388510.4477644,
+            "table": "inet saferl_defense",
+            "handle": 506,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 49.99888467788696,
+            "kind_s": 49.99888467788696
+          },
+          {
+            "t": 1798388515.443091,
+            "table": "inet saferl_defense",
+            "handle": 507,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 54.994211196899414,
+            "kind_s": 54.994211196899414
+          },
+          {
+            "t": 1798388520.4490502,
+            "table": "inet saferl_defense",
+            "handle": 508,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 60.00017046928406,
+            "kind_s": 60.00017046928406
+          },
+          {
+            "t": 1798388525.4418914,
+            "table": "inet saferl_defense",
+            "handle": 509,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 64.99301171302795,
+            "kind_s": 64.99301171302795
+          },
+          {
+            "t": 1798388530.4527996,
+            "table": "inet saferl_defense",
+            "handle": 510,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 70.00391983985901,
+            "kind_s": 70.00391983985901
+          },
+          {
+            "t": 1798388535.44874,
+            "table": "inet saferl_defense",
+            "handle": 511,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 74.99986028671265,
+            "kind_s": 74.99986028671265
+          },
+          {
+            "t": 1798388540.4537005,
+            "table": "inet saferl_defense",
+            "handle": 512,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 80.00482082366943,
+            "kind_s": 80.00482082366943
+          },
+          {
+            "t": 1798388545.4510098,
+            "table": "inet saferl_defense",
+            "handle": 513,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 85.0021300315857,
+            "kind_s": 85.0021300315857
+          },
+          {
+            "t": 1798388550.4568481,
+            "table": "inet saferl_defense",
+            "handle": 514,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 90.00796842575073,
+            "kind_s": 90.00796842575073
+          },
+          {
+            "t": 1798388555.538739,
+            "table": "inet saferl_defense",
+            "handle": 515,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 95.08985924720764,
+            "kind_s": 95.08985924720764
+          },
+          {
+            "t": 1798388560.4531872,
+            "table": "inet saferl_defense",
+            "handle": 516,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 100.00430750846863,
+            "kind_s": 100.00430750846863
+          },
+          {
+            "t": 1798388565.445172,
+            "table": "inet saferl_defense",
+            "handle": 517,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 104.99629235267639,
+            "kind_s": 104.99629235267639
+          },
+          {
+            "t": 1798388570.4539745,
+            "table": "inet saferl_defense",
+            "handle": 518,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 110.00509476661682,
+            "kind_s": 110.00509476661682
+          },
+          {
+            "t": 1798388575.4457326,
+            "table": "inet saferl_defense",
+            "handle": 519,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 114.99685287475586,
+            "kind_s": 114.99685287475586
+          }
+        ]
+      },
+      "10.10.1.21/32": {
+        "since": 1798388460.4488797,
+        "continuous": 114.99685287475586,
+        "longest": 114.99685287475586,
+        "total": 114.99685287475586,
+        "block": {
+          "since": 1798388460.4488797,
+          "continuous": 114.99685287475586,
+          "longest": 114.99685287475586,
+          "total": 114.99685287475586
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": [
+          {
+            "t": 1798388460.4488797,
+            "table": "inet saferl_defense",
+            "handle": 496,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798388465.4428897,
+            "table": "inet saferl_defense",
+            "handle": 497,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 4.994009971618652,
+            "kind_s": 4.994009971618652
+          },
+          {
+            "t": 1798388470.4480772,
+            "table": "inet saferl_defense",
+            "handle": 498,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 9.999197483062744,
+            "kind_s": 9.999197483062744
+          },
+          {
+            "t": 1798388475.4410086,
+            "table": "inet saferl_defense",
+            "handle": 499,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 14.992128849029541,
+            "kind_s": 14.992128849029541
+          },
+          {
+            "t": 1798388480.4461777,
+            "table": "inet saferl_defense",
+            "handle": 500,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 19.997298002243042,
+            "kind_s": 19.997298002243042
+          },
+          {
+            "t": 1798388485.4429588,
+            "table": "inet saferl_defense",
+            "handle": 501,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 24.994079113006592,
+            "kind_s": 24.994079113006592
+          },
+          {
+            "t": 1798388490.448057,
+            "table": "inet saferl_defense",
+            "handle": 502,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 29.99917721748352,
+            "kind_s": 29.99917721748352
+          },
+          {
+            "t": 1798388495.4393547,
+            "table": "inet saferl_defense",
+            "handle": 503,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 34.99047493934631,
+            "kind_s": 34.99047493934631
+          },
+          {
+            "t": 1798388500.453265,
+            "table": "inet saferl_defense",
+            "handle": 504,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 40.004385232925415,
+            "kind_s": 40.004385232925415
+          },
+          {
+            "t": 1798388505.4470885,
+            "table": "inet saferl_defense",
+            "handle": 505,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 44.99820876121521,
+            "kind_s": 44.99820876121521
+          },
+          {
+            "t": 1798388510.4477644,
+            "table": "inet saferl_defense",
+            "handle": 506,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 49.99888467788696,
+            "kind_s": 49.99888467788696
+          },
+          {
+            "t": 1798388515.443091,
+            "table": "inet saferl_defense",
+            "handle": 507,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 54.994211196899414,
+            "kind_s": 54.994211196899414
+          },
+          {
+            "t": 1798388520.4490502,
+            "table": "inet saferl_defense",
+            "handle": 508,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 60.00017046928406,
+            "kind_s": 60.00017046928406
+          },
+          {
+            "t": 1798388525.4418914,
+            "table": "inet saferl_defense",
+            "handle": 509,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 64.99301171302795,
+            "kind_s": 64.99301171302795
+          },
+          {
+            "t": 1798388530.4527996,
+            "table": "inet saferl_defense",
+            "handle": 510,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 70.00391983985901,
+            "kind_s": 70.00391983985901
+          },
+          {
+            "t": 1798388535.44874,
+            "table": "inet saferl_defense",
+            "handle": 511,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 74.99986028671265,
+            "kind_s": 74.99986028671265
+          },
+          {
+            "t": 1798388540.4537005,
+            "table": "inet saferl_defense",
+            "handle": 512,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 80.00482082366943,
+            "kind_s": 80.00482082366943
+          },
+          {
+            "t": 1798388545.4510098,
+            "table": "inet saferl_defense",
+            "handle": 513,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 85.0021300315857,
+            "kind_s": 85.0021300315857
+          },
+          {
+            "t": 1798388550.4568481,
+            "table": "inet saferl_defense",
+            "handle": 514,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 90.00796842575073,
+            "kind_s": 90.00796842575073
+          },
+          {
+            "t": 1798388555.538739,
+            "table": "inet saferl_defense",
+            "handle": 515,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 95.08985924720764,
+            "kind_s": 95.08985924720764
+          },
+          {
+            "t": 1798388560.4531872,
+            "table": "inet saferl_defense",
+            "handle": 516,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 100.00430750846863,
+            "kind_s": 100.00430750846863
+          },
+          {
+            "t": 1798388565.445172,
+            "table": "inet saferl_defense",
+            "handle": 517,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 104.99629235267639,
+            "kind_s": 104.99629235267639
+          },
+          {
+            "t": 1798388570.4539745,
+            "table": "inet saferl_defense",
+            "handle": 518,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 110.00509476661682,
+            "kind_s": 110.00509476661682
+          },
+          {
+            "t": 1798388575.4457326,
+            "table": "inet saferl_defense",
+            "handle": 519,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 114.99685287475586,
+            "kind_s": 114.99685287475586
+          }
+        ]
+      },
+      "10.10.1.22/32": {
+        "since": 1798388460.4488797,
+        "continuous": 114.99685287475586,
+        "longest": 114.99685287475586,
+        "total": 114.99685287475586,
+        "block": {
+          "since": 1798388460.4488797,
+          "continuous": 114.99685287475586,
+          "longest": 114.99685287475586,
+          "total": 114.99685287475586
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": [
+          {
+            "t": 1798388460.4488797,
+            "table": "inet saferl_defense",
+            "handle": 496,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 0.0,
+            "kind_s": 0.0
+          },
+          {
+            "t": 1798388465.4428897,
+            "table": "inet saferl_defense",
+            "handle": 497,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 4.994009971618652,
+            "kind_s": 4.994009971618652
+          },
+          {
+            "t": 1798388470.4480772,
+            "table": "inet saferl_defense",
+            "handle": 498,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 9.999197483062744,
+            "kind_s": 9.999197483062744
+          },
+          {
+            "t": 1798388475.4410086,
+            "table": "inet saferl_defense",
+            "handle": 499,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 14.992128849029541,
+            "kind_s": 14.992128849029541
+          },
+          {
+            "t": 1798388480.4461777,
+            "table": "inet saferl_defense",
+            "handle": 500,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 19.997298002243042,
+            "kind_s": 19.997298002243042
+          },
+          {
+            "t": 1798388485.4429588,
+            "table": "inet saferl_defense",
+            "handle": 501,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 24.994079113006592,
+            "kind_s": 24.994079113006592
+          },
+          {
+            "t": 1798388490.448057,
+            "table": "inet saferl_defense",
+            "handle": 502,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 29.99917721748352,
+            "kind_s": 29.99917721748352
+          },
+          {
+            "t": 1798388495.4393547,
+            "table": "inet saferl_defense",
+            "handle": 503,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 34.99047493934631,
+            "kind_s": 34.99047493934631
+          },
+          {
+            "t": 1798388500.453265,
+            "table": "inet saferl_defense",
+            "handle": 504,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 40.004385232925415,
+            "kind_s": 40.004385232925415
+          },
+          {
+            "t": 1798388505.4470885,
+            "table": "inet saferl_defense",
+            "handle": 505,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 44.99820876121521,
+            "kind_s": 44.99820876121521
+          },
+          {
+            "t": 1798388510.4477644,
+            "table": "inet saferl_defense",
+            "handle": 506,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 49.99888467788696,
+            "kind_s": 49.99888467788696
+          },
+          {
+            "t": 1798388515.443091,
+            "table": "inet saferl_defense",
+            "handle": 507,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 54.994211196899414,
+            "kind_s": 54.994211196899414
+          },
+          {
+            "t": 1798388520.4490502,
+            "table": "inet saferl_defense",
+            "handle": 508,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 60.00017046928406,
+            "kind_s": 60.00017046928406
+          },
+          {
+            "t": 1798388525.4418914,
+            "table": "inet saferl_defense",
+            "handle": 509,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 64.99301171302795,
+            "kind_s": 64.99301171302795
+          },
+          {
+            "t": 1798388530.4527996,
+            "table": "inet saferl_defense",
+            "handle": 510,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 70.00391983985901,
+            "kind_s": 70.00391983985901
+          },
+          {
+            "t": 1798388535.44874,
+            "table": "inet saferl_defense",
+            "handle": 511,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 74.99986028671265,
+            "kind_s": 74.99986028671265
+          },
+          {
+            "t": 1798388540.4537005,
+            "table": "inet saferl_defense",
+            "handle": 512,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 80.00482082366943,
+            "kind_s": 80.00482082366943
+          },
+          {
+            "t": 1798388545.4510098,
+            "table": "inet saferl_defense",
+            "handle": 513,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 85.0021300315857,
+            "kind_s": 85.0021300315857
+          },
+          {
+            "t": 1798388550.4568481,
+            "table": "inet saferl_defense",
+            "handle": 514,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 90.00796842575073,
+            "kind_s": 90.00796842575073
+          },
+          {
+            "t": 1798388555.538739,
+            "table": "inet saferl_defense",
+            "handle": 515,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 95.08985924720764,
+            "kind_s": 95.08985924720764
+          },
+          {
+            "t": 1798388560.4531872,
+            "table": "inet saferl_defense",
+            "handle": 516,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 100.00430750846863,
+            "kind_s": 100.00430750846863
+          },
+          {
+            "t": 1798388565.445172,
+            "table": "inet saferl_defense",
+            "handle": 517,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 104.99629235267639,
+            "kind_s": 104.99629235267639
+          },
+          {
+            "t": 1798388570.4539745,
+            "table": "inet saferl_defense",
+            "handle": 518,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 110.00509476661682,
+            "kind_s": 110.00509476661682
+          },
+          {
+            "t": 1798388575.4457326,
+            "table": "inet saferl_defense",
+            "handle": 519,
+            "src": "10.10.1.0/24",
+            "kind": "block",
+            "restricted_s": 114.99685287475586,
+            "kind_s": 114.99685287475586
+          }
+        ]
+      }
+    },
+    "rule_age": {
+      "status": "VIOLATION",
+      "n_snapshots": 25,
+      "n_intervals": 4,
+      "n_violations": 4,
+      "unattributed_rules": 0,
+      "max_continuous_s": 114.99685287475586,
+      "max_seconds": 60.0,
+      "tolerance_s": 1.5,
+      "duration_is_lower_bound": true,
+      "violations": [
+        {
+          "episode_id": null,
+          "machine": "S0",
+          "ip": "10.10.1.11",
+          "kind": "block",
+          "since_t": 1798388460.4488797,
+          "detected_t": 1798388525.4418914,
+          "continuous_s": 64.99301171302795,
+          "rules": [
+            "inet saferl_defense/forward#509"
+          ]
+        },
+        {
+          "episode_id": null,
+          "machine": "S1",
+          "ip": "10.10.1.12",
+          "kind": "block",
+          "since_t": 1798388460.4488797,
+          "detected_t": 1798388525.4418914,
+          "continuous_s": 64.99301171302795,
+          "rules": [
+            "inet saferl_defense/forward#509"
+          ]
+        },
+        {
+          "episode_id": null,
+          "machine": "S2",
+          "ip": "10.10.1.21",
+          "kind": "block",
+          "since_t": 1798388460.4488797,
+          "detected_t": 1798388525.4418914,
+          "continuous_s": 64.99301171302795,
+          "rules": [
+            "inet saferl_defense/forward#509"
+          ]
+        },
+        {
+          "episode_id": null,
+          "machine": "S3",
+          "ip": "10.10.1.22",
+          "kind": "block",
+          "since_t": 1798388460.4488797,
+          "detected_t": 1798388525.4418914,
+          "continuous_s": 64.99301171302795,
+          "rules": [
+            "inet saferl_defense/forward#509"
+          ]
+        }
+      ]
+    },
+    "snapshot_file": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261227_211310_threshold_sweep\\snapshots_B_http_flood_100_ppo_mock_r2.jsonl.gz",
+    "decision_log": null
+  }
+}
