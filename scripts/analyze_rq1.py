@@ -62,7 +62,8 @@ def main() -> int:
         try:
             snaps = list(read_snapshots(snap_path))
             age = checker.rule_age_report(snaps, tolerance_s=tolerance)
-            derived = labels_from_snapshots(snaps, checker.slots, checker.managed_tag)
+            derived = labels_from_snapshots(snaps, checker.slots, checker.managed_tag,
+                                        tolerance_s=checker.tolerance_s if tolerance is None else tolerance)
         except NftParseError as e:
             print(f"Lỗi snapshot: {e}")
             return 2

@@ -70,7 +70,8 @@ chosen:                       # chốt sau khi đo attack
     group_2_4_5_intensity: 200
     group_1_syn_flood_rq: rq3_overreaction_cost
   episode_steps: 200   # kế thừa SPEC §5; Δt đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.episode_steps"
-  attack_duration_s: 70   # TẠM: giá trị của đợt quét (scripts/threshold_sweep.py), SPEC không ghi; căn cứ: docs/do-nen.md, mục "chosen.attack_duration_s"
+  attack_duration_s: 300   # CHỐT #57 (Thảo 2026-12-28), bắt đầu bước 21, tức 5 chu kỳ TTL 60s của static; căn cứ: docs/do-nen.md, mục "chosen.attack_duration_s"
+  attack_start_step: 21   # CHỐT #57, đi cùng attack_duration_s; 20 bước đầu là benign-only
   pps_max: 10000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.pps_max"
   conn_max: 5000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.conn_max"
   event_threshold_pps: 1000   # kế thừa SPEC §5 (#7), đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.event_threshold_pps"

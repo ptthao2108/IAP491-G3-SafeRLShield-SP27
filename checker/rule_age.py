@@ -16,6 +16,8 @@ Quy ước và giới hạn (ghi rõ để không đọc quá mức):
 - Máy lấy từ nguồn `ip saddr` của rule đối chiếu với IP slot trong topology. Rule managed không quy được về máy nào
   được đếm trong `unattributed_rules`; khi đó trạng thái không bao giờ là OK.
 - Mỗi episode có bộ theo dõi riêng; thời gian trong một episode phải không giảm.
+- Snapshot có `registry_meta` (`applied_at`, `expires_at` từng rule; checker/registry_meta.py): rule mới cách rule cũ hết hạn
+  quá `tolerance_s` (đã trừ chu kỳ dọn 1s của enforcer) thì đồng hồ bắt đầu lại từ snapshot đầu tiên thấy rule mới; thiếu hoặc sai thì giữ quy ước trên.
 - `tolerance_s` của hàm này mặc định 0 (không dung sai); `IndependentChecker.rule_age_report` truyền 1,5s lấy từ `policy.yaml` (SPEC §9.1).
 - Không có snapshot: NO_SNAPSHOTS. Không thấy rule managed nào: NO_RULES_OBSERVED. Cả hai đều KHÔNG phải OK.
 Checker chỉ PHÁT HIỆN; muốn NGĂN thì shield từ chối lệnh lặp (RC-302). Không import từ `shield/`; không gọi nft.
@@ -26,6 +28,7 @@ import ipaddress
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from .nft_reader import NftParseError, Rule, parse_rules, registry_networks
+from .registry_meta import rule_times, starts_new_restriction
 
 
 def _networks(rule: Rule) -> Optional[List[Any]]:
@@ -61,6 +64,7 @@ def evaluate_rule_age(
     limit = float(max_seconds) + float(tolerance_s)
     since: Dict[Tuple[Any, str, str], float] = {}      # (episode, máy, loại) -> t bắt đầu chặn liên tục
     flagged = set()
+    prev_cover: Dict[Tuple[Any, str, str], Tuple[float, float]] = {}   # (ep, máy, loại) -> (áp muộn nhất, hết hạn muộn nhất) của rule phủ ở snapshot trước
     last_t: Dict[Any, float] = {}
     counted_before: Dict[Any, set] = {}                 # episode -> rule (key, nội dung) đã được tính ở snapshot trước
     violations: List[Dict[str, Any]] = []
@@ -78,8 +82,10 @@ def evaluate_rule_age(
         if ep in last_t and t < last_t[ep]:
             raise NftParseError(f"snapshot {n_snap}: thời gian giảm trong episode {ep}")
         last_t[ep] = t
+        meta = rec.get("registry_meta")
 
         covering: Dict[Tuple[str, str], List[str]] = {}
+        times: Dict[Tuple[str, str], List[Tuple[float, float]]] = {}   # (applied_at, expires_at) của các rule phủ
         known = _registry_networks(rec.get("registry"))
         counted_now = set()
         for r in parse_rules(rec.get("ruleset")):
@@ -99,16 +105,31 @@ def evaluate_rule_age(
                 continue
             for name in hit:
                 covering.setdefault((name, r.kind), []).append(r.key)
+                got = rule_times(meta, r.src)
+                if got:
+                    times.setdefault((name, r.kind), []).append(got)
 
         counted_before[ep] = counted_now
         for k in [k for k in since if k[0] == ep and (k[1], k[2]) not in covering]:
             del since[k]                               # máy hết bị phủ: reset đồng hồ
             flagged.discard(k)
+            prev_cover.pop(k, None)
         for (name, kind), keys in covering.items():
             k = (ep, name, kind)
+            got = times.get((name, kind), ())
+            applied = min((a for a, _ in got), default=None)
+            prev = prev_cover.get(k, (None, None))
+            if k in since and starts_new_restriction(prev[0], prev[1], applied, tolerance_s):
+                since[k] = t                            # máy từng được thả ra giữa hai rule: đồng hồ bắt đầu từ snapshot này
+                flagged.discard(k)
+                n_intervals += 1
             if k not in since:
                 since[k] = t
                 n_intervals += 1
+            if got and len(got) == len(keys):               # mọi rule phủ đều có số: lưu để so ở snapshot sau
+                prev_cover[k] = (max(a for a, _ in got), max(e for _, e in got))
+            else:
+                prev_cover.pop(k, None)
             cont = t - since[k]
             max_cont = max(max_cont, cont)
             if cont > limit and k not in flagged:

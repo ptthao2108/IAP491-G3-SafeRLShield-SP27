@@ -11,7 +11,7 @@ OLD_CODES = (
     [f"R{i}" for i in range(1, 7)] + [f"O{i}" for i in range(1, 20)] + [f"Y{i}" for i in range(1, 14)]
     + [f"G{i}" for i in range(1, 14)]
 )
-NEW_CODES = [f"O{i}" for i in range(20, 27)] + [f"Y{i}" for i in range(14, 20)]
+NEW_CODES = [f"O{i}" for i in range(20, 29)] + [f"Y{i}" for i in range(14, 23)]
 STATUSES = {"Đã sửa", "Một phần", "Còn mở", "Chưa kiểm", "Thuộc `mạnh`"}
 HEADING = re.compile(r"^(?:🔴|🟠|🟡) \*\*([ROY]\d+)\.", re.M)
 GOOD = re.compile(r"^- \*\*(G\d+)\.\*\*(.*)$", re.M)

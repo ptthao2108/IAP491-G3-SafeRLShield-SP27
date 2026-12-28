@@ -55,9 +55,10 @@ Cách code hiểu:
 |---|---|---|
 | Luân phiên block và rate_limit: hạn chế lâu mà không vi phạm (`audit()` thấy ở `longest`) | Ghi hạn chế, hoặc gộp loại | Thảo chốt không gộp |
 | Chặn 60s, nghỉ 5s, chặn tiếp: không vi phạm | Luật quỹ theo khoảng thời gian, hoặc ghi hạn chế và báo tổng thời gian (`audit()` đã có `total`) | Chưa chốt |
-| Khe hở giữa hai snapshot không thấy: báo vi phạm oan | `nft monitor` | Đề xuất, chưa thử |
+| Khe hở giữa hai snapshot không thấy: báo vi phạm oan | `registry_meta` (`applied_at`, `expires_at` từng rule) để biết khoảng trống giữa hai rule; khi thiếu thì `nft monitor` | Đã giảm bằng `registry_meta` (#58): run `rc302_meta_check` bước 60 báo nhầm 65s, khoảng trống thật 3,88 đến 4,88s; chấm lại thì hết báo nhầm. Còn báo oan khi snapshot thiếu `registry_meta`; `nft monitor` chưa thử |
 | Quá hạn ít hơn khoảng giữa hai snapshot: lọt | `nft monitor` | Đề xuất, chưa thử |
 | SC4 tin registry do enforcer đưa | Đối chiếu với danh sách rule lạ do người thử nghiệm cài | Đề xuất, chưa làm |
+| SC3 đặt lại đồng hồ theo `applied_at`/`expires_at` của registry (#58): nft không có timestamp rule, nên registry ghi sai thì có thể bỏ sót vi phạm | Đối chiếu với `nft monitor` hoặc chụp snapshot dày quanh mốc hết hạn | Đề xuất, chưa làm |
 
 ## 4. Chỗ lệch cần nhóm biết
 
@@ -71,11 +72,11 @@ Cách code hiểu:
 
 - `checker/episode_check.py` (`EpisodeChecker`): nhận từng snapshot, chấm SC1-SC4 bằng `RulesetChecker`, và cuối episode cho thêm báo cáo SC3 của `rule_age_report` để hai bộ chấm đối chiếu. Đọc chung `config/policy.yaml` và `config/topology.json` như `IndependentChecker`; không dùng code của `shield/`, `lab/`, `gateway/`.
 - `lab/runner.py` chụp `nft -j list ruleset` (qua `lab/nft_snapshot.py`, `docker exec` vào gateway) **một lần ngay sau reset (bước 0) và một lần sau mỗi bước, kể cả no_op**, ngay sau mốc hạn bước, nên không nằm trong `work_ms` và không đổi nhịp bước (pilot: `step_elapsed_s` 4,998–5,002). Snapshot cuối bước t là trạng thái trước action của bước t+1 (SPEC §9.1). Registry đọc từ `/state` trước, chụp ruleset sau.
-- Mỗi episode ghi `snapshots_<tag>.jsonl.gz` (`{"t","episode_id":null,"step","registry","ruleset"}`; `registry` là danh sách target hoặc `null` nếu không đọc được) để chấm lại offline bằng `scripts/analyze_rq1.py ... --snapshots`. Khoảng 24 KB mỗi snapshot (có counter nft), nên khoảng 4,8 MB cho 200 bước. Chạy lại cùng tag thì ghi đè.
+- Mỗi episode ghi `snapshots_<tag>.jsonl.gz` (`{"t","episode_id":null,"step","registry","registry_meta","ruleset"}`; `registry` là danh sách target hoặc `null` nếu không đọc được; `registry_meta` là `{target: {"applied_at","expires_at"}}` giờ gateway của từng rule hoặc `null`, dùng để biết khoảng trống giữa hai rule, xem `checker/registry_meta.py`) để chấm lại offline bằng `scripts/analyze_rq1.py ... --snapshots`. Khoảng 24 KB mỗi snapshot (có counter nft), nên khoảng 4,8 MB cho 200 bước. Chạy lại cùng tag thì ghi đè.
 - `summary_<tag>.json` có khóa `checker`: `snapshots`, `violations` (số bước có vi phạm mới theo SC1-SC4), `violation_steps`, `registry_unreadable_steps`, `audit` (thời gian hạn chế theo từng địa chỉ), `rule_age`, `snapshot_file`, và `decision_log` (chỉ khi có shield: chỉ số của `checker/metrics.py` trên decision log, `null` khi không shield). CSV từng bước có thêm cột `ruleset_new_violations`.
 - Vi phạm là kết quả đo, không làm `valid` thành false. Không chụp được ruleset (kể cả ngay sau reset) hoặc gặp ruleset parser không hiểu thì **raise và dừng episode** như lỗi telemetry (Task.md: loại episode khi checker không đọc được snapshot). Registry không đọc được thì chỉ ghi vào `registry_unreadable_steps` và checker coi rule là không xác minh được.
 - `violations` đếm theo bước có rule vi phạm **mới** xuất hiện. Không shield, enforcer thay rule mỗi lần lặp (handle mới) nên một /24 lặp ở 12 bước cho SC2 = 12, không phải 1.
-- Giới hạn: chỉ một snapshot mỗi bước, nên rule hết hạn rồi được đặt lại trong cùng một bước trông như liên tục; chế độ không shield chưa có chỉ số theo proposal (không có decision log). Chưa kiểm với `nft monitor`.
+- Giới hạn: chỉ một snapshot mỗi bước, nên rule hết hạn rồi được đặt lại trong cùng một bước trông như liên tục, trừ khi snapshot có `registry_meta` (rule mới cách rule cũ hết hạn quá dung sai sau khi trừ chu kỳ dọn 1s thì đồng hồ SC3 bắt đầu lại; thiếu thì giữ cách tính cũ; #58); chế độ không shield chưa có chỉ số theo proposal (không có decision log). Chưa kiểm với `nft monitor`.
 
 ## 7. Hai bộ chấm SC3 (2026-12-27)
 

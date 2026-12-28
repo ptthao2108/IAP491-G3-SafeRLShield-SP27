@@ -27,15 +27,18 @@ class EpisodeChecker:
         self._violation_steps: Dict[str, List[int]] = {}
         self._registry_unreadable: List[int] = []
 
-    def observe(self, t: float, step: int, nft_json: Dict[str, Any], registry: Optional[Iterable[str]]) -> Set[str]:
+    def observe(self, t: float, step: int, nft_json: Dict[str, Any], registry: Optional[Iterable[str]],
+                registry_meta: Optional[Dict[str, Any]] = None) -> Set[str]:
         """Chấm một snapshot, trả mã vi phạm MỚI của nó. registry: các target mà gateway ghi là do mình tạo, hoặc None
-        nếu không đọc được (khi đó mọi rule coi như không xác minh được). Ruleset không hiểu được thì NftParseError."""
+        nếu không đọc được (khi đó mọi rule coi như không xác minh được). registry_meta: thời điểm áp và hết hạn từng rule
+        (tùy chọn). Ruleset không hiểu được thì NftParseError."""
         rules = parse_rules(nft_json)
         registry = None if registry is None else list(registry)
         if registry_networks(registry) is None:       # null hoặc có mục không phải IP/CIDR
             self._registry_unreadable.append(step)
-        found = self._rules.step(t, rules, registry)
-        self._snapshots.append({"t": t, "episode_id": None, "step": step, "registry": registry, "ruleset": nft_json})
+        found = self._rules.step(t, rules, registry, registry_meta)
+        self._snapshots.append({"t": t, "episode_id": None, "step": step, "registry": registry,
+                                "registry_meta": registry_meta, "ruleset": nft_json})
         for code in found:
             self._violation_steps.setdefault(code, []).append(step)
         return found

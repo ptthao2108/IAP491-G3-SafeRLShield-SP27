@@ -10,9 +10,10 @@ SC4: một rule không managed bị gỡ. Managed = có tag của hệ thống V
 import ipaddress
 
 from .nft_reader import registry_networks
+from .registry_meta import rule_times, starts_new_restriction
 
 KINDS = ("block", "rate_limit")     # SC3 chấm từng loại
-CLOCKS = ("any",) + KINDS           # "any": bị hạn chế bất kể loại, chỉ để audit
+CLOCKS = ("any",) + KINDS           # "any": bị hạn chế bất kể loại, chỉ để audit (không tính khoảng trống từ registry_meta)
 
 
 class RulesetChecker:
@@ -34,7 +35,7 @@ class RulesetChecker:
 
     @staticmethod
     def _new_clock():
-        return {"since": None, "reported": False, "longest": 0.0, "total": 0.0}
+        return {"since": None, "reported": False, "longest": 0.0, "total": 0.0, "cover": None}
 
     def _new_address(self):
         return {"rules": [], **{name: self._new_clock() for name in CLOCKS}}
@@ -85,8 +86,10 @@ class RulesetChecker:
         clock["longest"] = max(clock["longest"], used)
         return used
 
-    def _time_addresses(self, t, current, previous, counted):
-        """Cập nhật đồng hồ của từng địa chỉ; trả True nếu có đồng hồ block hoặc rate_limit vừa quá hạn."""
+    def _time_addresses(self, t, current, previous, counted, meta=None):
+        """Cập nhật đồng hồ của từng địa chỉ; trả True nếu có đồng hồ block hoặc rate_limit vừa quá hạn.
+        meta: `registry_meta` của snapshot (checker/registry_meta.py); rule mới cách rule cũ hết hạn quá dung sai thì
+        đồng hồ của loại đó bắt đầu lại từ lúc rule mới được áp."""
         live = [(ident, r) for ident, (r, _) in current.items() if ident not in self._preset and ident in counted]
         for _, r in live:
             self._track(ipaddress.ip_network(r.src or "0.0.0.0/0"))     # rule không nguồn phủ mọi địa chỉ
@@ -94,6 +97,17 @@ class RulesetChecker:
         for address, state in self._addresses.items():
             covering = [(ident, r) for ident, r in live
                         if r.src is None or address.subnet_of(ipaddress.ip_network(r.src))]
+            for kind in KINDS:
+                rules = [r for _, r in covering if r.kind == kind]
+                times = [x for r in rules for x in [rule_times(meta, r.src)] if x]
+                clock = state[kind]
+                prev = clock["cover"] or (None, None)
+                if clock["since"] is not None and starts_new_restriction(
+                        prev[0], prev[1], min((a for a, _ in times), default=None), self.tolerance):
+                    clock["since"], clock["reported"] = t, False
+                # mọi rule phủ đều có số thì lưu (áp muộn nhất, hết hạn muộn nhất) để so ở snapshot sau
+                clock["cover"] = ((max(a for a, _ in times), max(e for _, e in times))
+                                  if rules and len(times) == len(rules) else None)
             used = {name: self._tick(state[name], t, any(name in ("any", r.kind) for _, r in covering))
                     for name in CLOCKS}
             state["rules"] += [{"t": t, "table": r.table, "handle": r.handle, "src": r.src, "kind": r.kind,
@@ -119,14 +133,14 @@ class RulesetChecker:
             found.add("SC2")
         return found
 
-    def step(self, t, rules, registry):
+    def step(self, t, rules, registry, meta=None):
         """Nhận một snapshot, trả tập mã vi phạm MỚI phát sinh so với snapshot trước.
 
         Gọi cả TRƯỚC và SAU mỗi action: thiếu snapshot trước action thì rule hết hạn rồi được chặn lại
         trông như một rule sống liên tục (báo SC3 oan). Đọc registry trước, chụp ruleset sau.
 
         rules: danh sách checker.nft_reader.Rule; registry: tập src mà hệ thống ghi là do mình tạo,
-        hoặc None nếu không đọc được (khi đó mọi rule coi như không xác minh được).
+        hoặc None nếu không đọc được (khi đó mọi rule coi như không xác minh được). meta: `registry_meta` (tùy chọn).
         Snapshot đầu tiên là trạng thái ban đầu (ngay sau reset): không chấm rule có sẵn.
         """
         initial = self._rules is None
@@ -158,7 +172,7 @@ class RulesetChecker:
         for ident, (r, _) in current.items():
             if ident not in self._preset and ident not in previous:  # từng rule mới, kể cả trùng nội dung
                 found |= self._scope_violations(r.src, r.dst)
-        if self._time_addresses(t, current, previous, counted):
+        if self._time_addresses(t, current, previous, counted, meta):
             found.add("SC3")
 
         self._rules, self._t, self._counted = current, t, counted & set(current)

@@ -12,10 +12,13 @@ from typing import Any, Callable, Dict, Optional
 
 from contract.telemetry_adapter import ObservationAdapter
 from lab.enforcement_adapter import GatewayEnforcement
+from lab.id_policy import IdPolicyAdapter
 from lab.proposal_map import action_from_id, proposal_to_action_id
 from logger.decision_logger import DecisionLogger
+from policies.mock_aggressive import MockAggressivePolicy
 from policies.policies import (ActionProposal, MockPPOPolicy, NoDefensePolicy, RateLimitProbePolicy,
                                StaticRulesPolicy)
+from policies.static import StaticPolicy
 from shield.config import Policy as ShieldPolicy
 from shield.pipeline import ShieldPipeline
 from shield.shield import RuntimeActionShield
@@ -36,11 +39,16 @@ class _RecordingLogger(DecisionLogger):
         self.last = dict(record)
 
 
-def build_policy(name: str, rate_limit_pps: int, policy_ttl: Optional[int] = None):
+def build_policy(name: str, rate_limit_pps: int, policy_ttl: Optional[int] = None, catalog_policy=None,
+                 policy_path: Optional[str] = None):
     if name == "no_defense":
         return NoDefensePolicy()
     if name == "static_rules":
         return StaticRulesPolicy(rate_limit_pps=rate_limit_pps)
+    if name == "static":     # StaticPolicy của minanh (#56): quyết định trên observation, trả action ID
+        return IdPolicyAdapter(StaticPolicy(policy_path=policy_path), catalog_policy, name="static")
+    if name == "mock_aggressive":     # cố tình đề xuất ID 13-21 để thử shield; không phải PPO, không chạy khi không có shield
+        return IdPolicyAdapter(MockAggressivePolicy(), catalog_policy, name="mock_aggressive")
     if name == "ppo_mock":
         return MockPPOPolicy(rate_limit_pps=rate_limit_pps)
     if name == "rate_limit_probe":
@@ -57,12 +65,17 @@ class EpisodeController:
         mặc định đọc qua `gateway.ruleset()` nếu có, không thì adapter chụp bằng docker exec."""
         self.gateway = gateway
         self.use_shield = use_shield
-        self.policy = build_policy(policy_name, rate_limit_pps, policy_ttl)
+        # policy nói bằng action ID cần catalog (ID -> lệnh) dù không có shield
+        if policy_name == "mock_aggressive" and not use_shield:
+            raise ValueError("mock_aggressive chỉ chạy với shield: ID 13-21 không có lệnh tương ứng để gửi thẳng gateway")
+        catalog_policy = (ShieldPolicy.from_file(shield_policy_path)
+                          if use_shield or policy_name in ("static", "mock_aggressive") else None)
+        self.policy = build_policy(policy_name, rate_limit_pps, policy_ttl, catalog_policy, shield_policy_path)
         self.policy.reset()
         self.observation = observation or ObservationAdapter.from_config()   # IP slot và hằng số từ config/, không viết cứng
         self.shield_policy = self.pipeline = self.enforcement = self._logger = None
         if use_shield:
-            self.shield_policy = ShieldPolicy.from_file(shield_policy_path)
+            self.shield_policy = catalog_policy
             if snapshot is None and hasattr(gateway, "ruleset"):
                 snapshot = lambda: {"t": time.time(), "nft": gateway.ruleset()}  # noqa: E731
             self.enforcement = GatewayEnforcement(self.shield_policy, gateway, rate_limit_pps=rate_limit_pps,
@@ -88,7 +101,10 @@ class EpisodeController:
         if not isinstance(active_rules, dict):   # thân lỗi 4xx/5xx của gateway không được đọc thành "không có rule"
             raise RuntimeError(f"gateway /state không có active_rules: {str(state)[:120]}")
         obs = self.observation.build(tel, active_rules)      # thiếu dữ liệu thì raise trước khi policy hay shield làm gì
-        proposal = self.policy.select_action(tel, active_rules)
+        if getattr(self.policy, "wants_obs", False):
+            proposal = self.policy.select_action(tel, active_rules, obs=obs)
+        else:
+            proposal = self.policy.select_action(tel, active_rules)
 
         decision_record = None
         if self.pipeline is not None:

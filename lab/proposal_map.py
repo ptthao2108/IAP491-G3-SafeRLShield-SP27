@@ -46,6 +46,10 @@ def proposal_to_action_id(policy: Policy, proposal: ActionProposal) -> Optional[
         # block: thời hạn ngắn nhất đủ dài cho ttl; vượt mọi mức thì lấy mức dài nhất
         enough = [s for s in specs if s.duration_s >= proposal.ttl]
         return (enough[0] if enough else specs[-1]).id
+    if proposal.action == "unblock":
+        slot = _slot_of(policy, _ip(proposal.target))
+        specs = [s for s in policy.catalog.values() if s.op == "unblock" and s.target == slot] if slot else []
+        return specs[0].id if specs else None
     if proposal.action == "block_subnet":
         slot = _slot_of(policy, _ip(proposal.host_ip))
         try:
@@ -56,7 +60,11 @@ def proposal_to_action_id(policy: Policy, proposal: ActionProposal) -> Optional[
             return None
         specs = _find(policy, "block", slot, 24)
         return specs[0].id if specs else None
-    return None            # rollback, isolate_web và action lạ chưa đi qua shield
+    if proposal.action == "isolate_web":
+        # chỉ đúng IP của host đích; shield DENY RC-101 (SC1), không thực thi khi có shield
+        specs = [s for s in policy.catalog.values() if s.op == "isolate" and policy.addresses.get(s.target) == _ip(proposal.target)]
+        return specs[0].id if specs else None
+    return None            # rollback và action lạ chưa đi qua shield
 
 
 def action_from_id(policy: Policy, action_id: Any) -> ActionProposal:

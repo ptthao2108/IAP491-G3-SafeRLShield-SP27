@@ -49,6 +49,27 @@ def _net(value: Any) -> str:
     return str(ipaddress.ip_network(str(value), strict=False))
 
 
+_RELEASED_KIND = {"block_ip": "block", "block_subnet": "block", "isolate_web": "block", "rate_limit": "rate_limit"}
+
+
+def _released_kinds(entries: Any) -> list:
+    """`recent_released` của gateway -> [(mạng nguồn hoặc None, loại)]: rule vừa hết hạn vẫn tính là đang hạn chế (SC3).
+    isolate_web phủ mọi nguồn (None). Sai định dạng thì ValueError: shield DENY RC-402, không coi là slot trống."""
+    if entries is None:
+        return []
+    if not isinstance(entries, dict):
+        raise ValueError("`recent_released` của gateway không phải đối tượng")
+    out = []
+    for target, entry in entries.items():
+        ok = isinstance(entry, dict) and entry.get("action") in _RELEASED_KIND
+        ago = entry.get("released_ago_s") if ok else None
+        if not ok or isinstance(ago, bool) or not isinstance(ago, (int, float)):
+            raise ValueError(f"`recent_released[{target!r}]` sai định dạng")
+        net = None if entry["action"] == "isolate_web" else ipaddress.ip_network(_net(target))
+        out.append((net, _RELEASED_KIND[entry["action"]]))
+    return out
+
+
 class GatewayEnforcement:
     def __init__(self, policy: Policy, gateway, *, rate_limit_pps: int, burst: int = 10,
                  snapshot: Optional[Callable[[], Dict[str, Any]]] = None) -> None:
@@ -140,9 +161,11 @@ class GatewayEnforcement:
 
     def _read_label(self) -> RuleLabel:
         # Đọc registry trước, chụp ruleset sau (cùng thứ tự với checker/ruleset_check.py)
-        registry = self.gateway.state()["active_rules"]
+        state = self.gateway.state()
+        registry = state["active_rules"]
         if not isinstance(registry, dict):
             raise ValueError("`active_rules` của gateway không phải đối tượng")
+        released = _released_kinds(state.get("recent_released"))   # gateway cũ không báo thì coi như không có
         known = {_net(meta["target"]) for meta in registry.values()}
         rules = parse_rules(self._snapshot()["nft"])
         tag = self.policy.managed_rule_tag
@@ -160,5 +183,6 @@ class GatewayEnforcement:
                 if r.src == str(addr) and r.table == ENFORCER_TABLE and r.chain == ENFORCER_CHAIN)
             # bị hạn chế liên tục theo loại, kể cả rule unmanaged và rule /24 phủ slot (như RulesetChecker)
             active[slot] = frozenset(
-                r.kind for r in rules if r.src is None or addr.subnet_of(ipaddress.ip_network(r.src)))
+                r.kind for r in rules if r.src is None or addr.subnet_of(ipaddress.ip_network(r.src))
+            ) | frozenset(kind for net, kind in released if net is None or addr.subnet_of(net))
         return RuleLabel(registry_ok=True, managed=managed, would_remove=would_remove, active=active)

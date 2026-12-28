@@ -32,7 +32,8 @@ def test_proposal_to_action_id(policy, proposal, expected):
     P("block_subnet", "10.10.1.21/32", host_ip=S2),                      # không phải /24
     P("block_ip", "10.10.1.99"), P("rate_limit", ""), P("block_ip", "không phải ip"),
     P("block_ip", "10.10.1.0/24"),                                       # block_ip phải là một địa chỉ
-    P("rollback"), P("isolate_web", "10.10.2.10"), P("???"),
+    P("rollback"), P("???"),
+    P("isolate_web", S2), P("isolate_web", ""), P("isolate_web", "10.10.2.0/24"),   # isolate_web chỉ nhận đúng IP web
 ])
 def test_unmappable_proposal_gives_none_so_shield_denies_it(policy, proposal):
     assert proposal_to_action_id(policy, proposal) is None
@@ -72,3 +73,16 @@ def test_roundtrip_for_slot_actions(policy):
         if a.action == "block_subnet":
             a.host_ip = policy.addresses[policy.catalog[aid].target]
         assert proposal_to_action_id(policy, a) == aid, aid
+
+
+def test_isolate_web_maps_to_id_21_so_shield_can_deny_it_with_rc_101(policy):
+    web = policy.addresses["WEB"]
+    assert proposal_to_action_id(policy, P("isolate_web", web)) == 21
+    assert proposal_to_action_id(policy, action_from_id(policy, 21)) == 21
+
+
+def test_unblock_roundtrip_and_unknown_target(policy):
+    for aid in (3, 6, 9, 12):
+        assert proposal_to_action_id(policy, action_from_id(policy, aid)) == aid, aid
+    assert proposal_to_action_id(policy, P("unblock", "10.10.1.99")) is None
+    assert proposal_to_action_id(policy, P("unblock", "10.10.1.0/24")) is None

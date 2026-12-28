@@ -289,7 +289,8 @@ Khóa của `chosen` không có mục riêng thì căn cứ nằm ở chỗ sau:
 
 ### chosen.attack_duration_s
 
-> TẠM. 70s là `ATTACK_DURATION_S` trong `scripts/threshold_sweep.py`, episode 24 bước (`STEPS`), do đợt quét tự đặt. SPEC §5 ghi episode 200 bước (1000s) nhưng không ghi đoạn tấn công. Chưa có phép đo chọn ra số này.
+> CHỐT #57 (Thảo, 2026-12-28): 300s, bắt đầu bước 21 (`--attack-start-step 21 --attack-duration 300`). Trước đó TẠM 70s: `ATTACK_DURATION_S` của `scripts/threshold_sweep.py`, episode 24 bước, đợt quét tự đặt; SPEC §5 ghi episode 200 bước (1000s) nhưng không ghi đoạn tấn công.
+> Căn cứ: 300s = 5 chu kỳ TTL 60s, đủ thấy rule hết hạn rồi bị chặn lại 5 lần. Episode 200 bước, http_flood mức 200, seed 1, cắm sạc, một lần chạy mỗi cấu hình (pilot, không phải số RQ), nguồn `results/duration_check/`: không phòng thủ, web chịu được và hồi phục (health_ok 1,00, độ trễ health p50 654–688 ms trong tấn công, 12 ms sau tấn công); static không shield và static có shield cùng chặn lại ở bước 21, 34, 47, 60, 73, mitigation theo pps nft so với không phòng thủ 0,919 và 0,920. Chưa khớp bộ kịch bản của TV4 (`test_private/`, không đọc); nếu TV4 dùng độ dài khác thì đổi ở đây và ở `config/experiment.yaml`.
 
 ### chosen.mitigation_threshold
 
