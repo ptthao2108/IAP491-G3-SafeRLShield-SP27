@@ -48,7 +48,7 @@ class Calibration:
         self.http = {int(k): v for k, v in atk["http_flood"].items()}
         self.syn = {int(k): v for k, v in atk["syn_flood"].items()}
         self.scan_conn_max = float(atk["port_scan"]["conn_s_max_step"])
-        self.scan_conn_mean = float(atk["port_scan"]["conn_s_mean"])
+        self.scan_conn_mean = float(np.mean(atk["port_scan"]["conn_s_mean"]))
         self.dt = float(c["dt_s"])
         self.steps = int(c["episode_steps"])
         self.attack_steps = max(1, round(c["attack_duration_s"] / self.dt))

@@ -37,7 +37,7 @@ Báo cáo đối chiếu code của bốn nhánh `minanh`, `minh`, `mạnh`, `th
 
 *Đổi (2026-12-27):* việc 1 xong trên `thảo` (R1–R3, kèm O20, O22, Y14, Y15 từ lần rà `minanh` ngày 2026-12-25). Việc 2 xong: shield lab đã xóa, `lab/runner.py --shield` chạy qua `ShieldPipeline` (R4); shield riêng của `mạnh` (R5) chưa ráp. Việc 3 làm một phần: `config/topology.json`, `contract/observation.py` và `contract/telemetry_adapter.py` có; `contract/actions.py` chỉ có ở `mạnh` (O1, O26). Việc 4: sim của `mạnh` nay đã dùng catalog 22 ID, nhưng model1 train theo sim chưa gia hạn rule (O23) và suy biến thành `unblock` thừa (O24) nên chưa dùng làm baseline PPO; vẫn phải train lại sau khi sửa sim.
 
-## 1.1 Trạng thái trên `thảo` (2026-12-27; hàng O27, O28, Y20–Y22 và chú thích `minanh:` thêm 2026-12-28)
+## 1.1 Trạng thái trên `thảo` (2026-12-27; hàng O27, O28, Y20–Y22 và chú thích `minanh:` thêm 2026-12-28; sau khi ghép `mạnh` `7f06b39` vào `thảo` 2026-12-28 các hàng R6, O17, O19, O23, O24, O27, Y18, Y22 đổi trạng thái)
 
 Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**, **Còn mở**, **Chưa kiểm** (chưa đọc lại ở mốc này), **Thuộc `mạnh`** (nằm ở bản mới của `origin/mạnh`, `7f06b39`, chưa vào `thảo`; `thảo` mới merge `origin/mạnh` đến `81459db`, commit `775906e`). Bằng chứng là đọc code và test trên `thảo`; trừ khi ghi "đã chạy", không có điểm nào được chạy lại trên nft hoặc lab thật cho mục này. Đường dẫn dạng `mạnh:...` là file chỉ có trên `origin/mạnh`, dạng `minanh:...` chỉ có trên `origin/minanh` (`e7c54b9`, chưa vào `thảo`).
 
@@ -48,7 +48,7 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | R3 | `minanh` | Đã sửa | `config/topology.json` là nguồn IP; `shield/config.py:62` từ chối policy còn `addresses` |
 | R4 | `minh` | Đã sửa | controller/shield.py đã xóa; `lab/runner.py` dùng `ShieldPipeline` qua `lab/enforcement_adapter.py`; progress ghi đã chạy `--shield` trên lab thật (pilot) |
 | R5 | `mạnh` | Còn mở | `sim/legacy_pilot/shield_manh.py` đã vào `thảo` qua merge `775906e` (đã dời khỏi root, vẫn không theo §7, không dùng); chưa có wrapper sim gọi `ShieldPipeline`; hướng xử lý là dùng `shield/` của `minanh` (progress #34, đề xuất) |
-| R6 | `mạnh` | Thuộc `mạnh` | sim mới của `mạnh` dùng catalog 22 (`mạnh:contract/actions.py`); model 17 action còn ở `sim/legacy_pilot/` (có cả trên `thảo`); model1 train theo sim lệch SPEC (O23) |
+| R6 | `mạnh` | Còn mở | sim mới của `mạnh` dùng catalog 22 (`contract/actions.py`); model 17 action còn ở `sim/legacy_pilot/`; model1 train theo sim lệch SPEC (O23) |
 | O1 | `minh` | Một phần | `lab/proposal_map.py` (đổi hai chiều lệnh và ID, lệnh lạ thì DENY RC-901); chưa có contract/actions.py trên `thảo` (có ở `mạnh:contract/actions.py`, xem O26) |
 | O2 | `minh` | Đã sửa | `contract/observation.py` (18 chiều), `contract/telemetry_adapter.py`, `tests/test_telemetry_adapter.py` |
 | O3 | `minh` | Đã sửa | `gateway/telemetry.py:337-343` (chỉ cập nhật tốc độ khi đọc counter thành công; dt tính từ lần đọc thành công); chỉ đọc |
@@ -65,9 +65,9 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | O14 | `minanh` | Đã sửa | `checker/episode_check.py`, `lab/nft_snapshot.py`, `checker/nft_reader.py`; chưa chấm episode nào của thí nghiệm chính |
 | O15 | `minh` | Một phần | `gateway/enforcer.py`, `tests/test_enforcer.py` (31 test); `isolate_web` đã có (2026-12-27); còn thiếu slot (`/24` và `/32` tách khóa), registry bền |
 | O16 | `minh` | Đã sửa | `lab/runner.py` probe từ `saferl_prober` (10.10.1.30) qua gateway; `gateway/telemetry.py` vẫn có probe riêng trong gateway |
-| O17 | `mạnh` | Thuộc `mạnh` | nay có `mạnh:sim/env.py`, `mạnh:scripts/train_ppo.py`, `mạnh:models/model1/`; thiếu requirements-train.txt; số chưa tái lập (Y19) |
+| O17 | `mạnh` | Một phần | `sim/env.py`, `scripts/train_ppo.py`, `models/model1/` đã vào `thảo` (2026-12-28); thiếu requirements-train.txt; số chưa tái lập (Y19) |
 | O18 | `mạnh` | Thuộc `mạnh` | chưa đọc lại held-out cũ ở `7f06b39`; model1 đánh giá trên seed 20000-20049 (`mạnh:models/model1/eval_seed20000.json`) |
-| O19 | `mạnh` | Thuộc `mạnh` | `info` của sim có `proposal_id`, `final_id`, `executed_id` nhưng không dùng `DecisionLogger`; chưa đọc lại log |
+| O19 | `mạnh` | Còn mở | `info` của sim có `proposal_id`, `final_id`, `executed_id` nhưng không dùng `DecisionLogger`; chưa đọc lại log |
 | Y1 | `minh` | Một phần | shield và checker đọc `config/topology.json`; `gateway/telemetry.py:23-26` còn IP cứng |
 | Y2 | `minh` | Một phần | đường dẫn cứng của `BASE_DIR` đã hết (không còn `b1b0y` trong `*.py`); tên table `saferl_defense` giữ (`gateway/enforcer.py:30`), chờ quyết định #10 |
 | Y3 | cả hai | Đã sửa | `.gitignore` (cho `__pycache__`, `.pyc` và logs gốc); `git ls-files` không còn `.pyc` |
@@ -84,22 +84,22 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | O20 | `minanh` | Đã sửa | `shield/shield.py:177` (`is_repeat`, có `repeat_checkable`; không kiểm được thì DENY RC-402), sửa ở `a9c6c62` |
 | O21 | `minanh` | Một phần | `checker/episode_check.py` chấm từ snapshot nft; đường đọc log (`checker/metrics.py`) vẫn dựa nhãn do enforcement ghi. `minanh:checker/label_from_nft.py` (chưa vào `thảo`) suy nhãn từ snapshot và `minanh:scripts/analyze_rq1.py --snapshots` dùng nó; còn lại O28 |
 | O22 | `minanh` | Đã sửa | `shield/pipeline.py` bắt lỗi `snapshot_label` và dùng `RuleLabel(registry_ok=False)` |
-| O23 | `mạnh` | Thuộc `mạnh` | `mạnh:sim/env.py:152` (lệnh lặp và `block_long` lên block 60s trả 0); `mạnh:tests/test_sim_env.py:36` khóa hành vi cũ |
-| O24 | `mạnh` | Thuộc `mạnh` | `mạnh:models/model1/eval_seed20000.json:58` (ID 3, 6, 9, 12 chiếm 5.946/10.000 hành động); số của nhánh, chưa tái lập |
+| O23 | `mạnh` | Còn mở | `sim/env.py:152` (lệnh lặp và `block_long` lên block 60s trả 0); `tests/test_sim_env.py:36` khóa hành vi cũ |
+| O24 | `mạnh` | Còn mở | `models/model1/eval_seed20000.json:58` (ID 3, 6, 9, 12 chiếm 5.946/10.000 hành động); số của nhánh, chưa tái lập |
 | O25 | `mạnh` | Thuộc `mạnh` | `mạnh:sim/env.py:47` (latency sim từ p95 client benign); `config/experiment.yaml` ghi probe 4,15-4,49 ms |
 | O26 | `mạnh` | Thuộc `mạnh` | `mạnh:contract/actions.py:38` (`ttl: 0` cho unblock, tên `isolate`); `gateway/enforcer.py` chưa có `isolate_web` |
 | Y14 | `minanh` | Đã sửa | `checker/independent_checker.py:40` (`sc3_tolerance_seconds` mặc định 1,5) |
 | Y15 | `minanh` | Đã sửa | `checker/rule_age.py`, `tests/test_sc3_managed.py` (managed = tag và registry, 2026-12-27) |
 | Y16 | `minanh` | Đã sửa | `shield/reason_codes.py:25` (`REPEAT_WHILE_ACTIVE`) |
 | Y17 | `minanh` | Một phần | `checker/nft_reader.py` (parser chặt hơn; `minanh:checker/nft_reader.py` bọc lỗi thô thành `NftParseError`); `config/policy.yaml:56` (`logging.fields`) còn không có code đọc, kể cả ở `e7c54b9` |
-| Y18 | `mạnh` | Thuộc `mạnh` | `mạnh:sim/env.py:256` (hết 200 bước trả `terminated=True`, `truncated=False`) |
+| Y18 | `mạnh` | Còn mở | `sim/env.py:256` (hết 200 bước trả `terminated=True`, `truncated=False`) |
 | Y19 | `mạnh` | Thuộc `mạnh` | `mạnh:scripts/train_ppo.py:44`, `mạnh:scripts/eval_sim.py:64`, `mạnh:docs/MANH_HANDOFF.md:42`, `mạnh:docs/sim.md`, `mạnh:tests/test_sim_env.py:31` |
-| O27 | `mạnh` | Thuộc `mạnh` | `mạnh:sim/env.py:40-51` đọc `mạnh:config/experiment.yaml` (A cũ); với `config/experiment.yaml` của `thảo` (A mới) `SafeRLShieldEnv` ném `TypeError` (đã chạy); hai file xung đột add/add khi merge |
+| O27 | `mạnh` | Một phần | `sim/env.py:51` (`np.mean` của khoảng, hết `TypeError` với `config/experiment.yaml` A mới; `tests/test_sim_env.py` 4 passed); còn lệch hiệu chỉnh: `attack_steps` 14 thành 60 theo 300s, sim không đọc `attack_start_step`, model1 train ở A cũ |
 | O28 | `minanh` | Còn mở | `minanh:checker/metrics.py:74-81` quay về nhãn log khi thiếu snapshot; `minanh:scripts/analyze_rq1.py` mã thoát không xét `label_source`; mã đã có trên `thảo` (`checker/metrics.py`, `scripts/analyze_rq1.py`), còn mở (đọc lại `scripts/analyze_rq1.py`: `ok` vẫn chỉ xét `unsafe_execution`, `missed_violations`, `overlap_flag_mismatches` và SC3 theo thời gian) |
 | O29 | `thảo` | Đã sửa | `gateway/enforcer.py` (`RELEASE_MEMORY_S`, `recent_released`), `lab/enforcement_adapter.py` (`_released_kinds`), `checker/registry_meta.py`, `tests/test_sc3_boundary.py`; chạy `rc302_fix_check` (UER 0/200, bước 32 DENY RC-302); một seed, mock, chưa thử PPO; quyết định #58 chờ nhóm |
 | Y20 | `minanh` | Còn mở | `minanh:checker/label_from_nft.py:20-23` (docstring tự ghi lệch thời điểm snapshot n−1 và lúc quyết định); đã chạy trên `rc302_meta_check`: nhãn log lệch nhãn suy ra 16 bước, gồm cả hai bước SC3 (bước 32, 60); `checker/label_from_nft.py` đã có trên `thảo` và nay dùng `registry_meta` để bỏ rule đã hết hạn lúc quyết định (O29) |
 | Y21 | `minanh` | Còn mở | `minanh:checker/label_from_nft.py:41-67` lặp logic managed/would_remove/active của `lab/enforcement_adapter.py`, `checker/ruleset_check.py`, `checker/rule_age.py`; đã có trên `thảo`, còn mở |
-| Y22 | `mạnh` | Thuộc `mạnh` | `mạnh:models/model1/SHA256SUMS`, `mạnh:models/model1/meta.json`: hash của `mạnh:models/model1/meta.json`, `mạnh:models/model1/progress.csv`, `mạnh:sim/env.py`, `mạnh:config/experiment.yaml` chỉ khớp sau khi đổi CRLF thành LF (đã chạy) |
+| Y22 | `mạnh` | Còn mở | `models/model1/SHA256SUMS`, `models/model1/meta.json`: hash của `models/model1/meta.json`, `models/model1/progress.csv`, `sim/env.py`, `config/experiment.yaml` chỉ khớp sau khi đổi CRLF thành LF (đã chạy) |
 | Y23 | `thảo` | Đã sửa | `lab/proposal_map.py`: đổi ngược `isolate_web` về ID 21; chạy lại `mock_aggressive` trên lab: 22/22 lần ID 21 bị DENY RC-101, executed 0 (pilot, một seed, không phải số RQ) |
 
 ---
