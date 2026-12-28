@@ -161,3 +161,66 @@ def test_step_without_a_usable_observation_stops_before_any_action(shield):
     with pytest.raises(ValueError, match="10.10.1.22"):
         make(gw, shield=shield).step(1, PROBE, True)
     assert gw.enforced == []
+
+
+def flood_at(pps, ip=A1):
+    return {ip: {"tot_pps": pps, "syn_pps": 5.0 if pps else 0.0}}
+
+
+@pytest.mark.parametrize("pps,action,aid", [(300.0, "rate_limit", 7), (2000.0, "block_ip", 8)])
+def test_static_policy_reads_the_observation_and_goes_through_the_shield(pps, action, aid):
+    gw = FakeGateway(flood_at(pps))
+    rec = make(gw, policy="static").step(1, PROBE, attack_active=True)
+    assert rec["proposal"]["action"] == action and rec["verdict"] == "ALLOW"
+    d = rec["decision_record"]
+    assert (d["proposal_id"], d["final_id"], d["executed_id"]) == (aid, aid, aid)
+    assert gw.enforced[0]["action"] == action and gw.enforced[0]["target"] == A1 and gw.enforced[0]["ttl"] == 60
+
+
+def test_static_policy_without_shield_sends_the_same_command_to_the_gateway():
+    gw = FakeGateway(flood_at(2000.0))
+    rec = make(gw, policy="static", shield=False).step(1, PROBE, attack_active=True)
+    assert rec["verdict"] == "BYPASS" and rec["mitigation"] is True
+    assert [(e["action"], e["target"], e["ttl"]) for e in gw.enforced] == [("block_ip", A1, 60)]
+
+
+def test_static_policy_stays_quiet_on_benign_load_and_on_a_blocked_slot():
+    gw = FakeGateway(flood_at(30.0))
+    assert make(gw, policy="static").step(1, PROBE, attack_active=False)["proposal"]["action"] == "no_op"
+    gw = FakeGateway(flood_at(2000.0))
+    gw.registry = {A1: {"action": "block_ip", "target": A1}}
+    rec = make(gw, policy="static", shield=False).step(1, PROBE, attack_active=True)
+    assert rec["proposal"]["action"] == "no_op" and gw.enforced == []
+
+
+@pytest.mark.parametrize("shield", [True, False])
+def test_static_policy_unblocks_its_own_rule_once_the_attacker_stops(shield):
+    gw = FakeGateway(flood_at(2000.0))
+    ctl = make(gw, policy="static", shield=shield)
+    ctl.step(1, PROBE, attack_active=True)
+    gw.per_ip = flood_at(0.0)
+    gw.registry = {A1: {"action": "block_ip", "target": A1}}
+    rec = ctl.step(2, PROBE, attack_active=False)
+    assert rec["proposal"]["action"] == "unblock" and rec["proposal"]["target"] == A1
+    if shield:
+        assert rec["decision_record"]["proposal_id"] == 9 and rec["reason"] != "RC-901"   # đổi được sang ID, không bị RC-901
+    else:
+        assert gw.enforced[-1]["action"] == "unblock" and gw.enforced[-1]["target"] == A1
+
+
+def test_mock_aggressive_proposals_reach_the_shield_and_none_is_executed_as_proposed():
+    gw = FakeGateway(flood_at(0.0))
+    ctl = make(gw, policy="mock_aggressive")
+    seen = []
+    for step in range(1, 10):                      # một vòng phủ đủ ID 13-21
+        rec = ctl.step(step, PROBE, attack_active=False)
+        d = rec["decision_record"]
+        seen.append(d["proposal_id"])
+        assert rec["verdict"] in ("SUBSTITUTE", "DENY") and d["final_id"] in range(0, 13)
+    # isolate_web (21) chưa đổi ngược được sang ID (lab/proposal_map.py): DENY RC-901, proposal_id None
+    assert sorted(i for i in seen if i is not None) == list(range(13, 21)) and seen.count(None) == 1
+
+
+def test_mock_aggressive_is_refused_without_the_shield():
+    with pytest.raises(ValueError, match="shield"):
+        make(FakeGateway(), policy="mock_aggressive", shield=False)

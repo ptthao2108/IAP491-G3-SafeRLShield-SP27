@@ -72,3 +72,10 @@ def test_roundtrip_for_slot_actions(policy):
         if a.action == "block_subnet":
             a.host_ip = policy.addresses[policy.catalog[aid].target]
         assert proposal_to_action_id(policy, a) == aid, aid
+
+
+def test_unblock_roundtrip_and_unknown_target(policy):
+    for aid in (3, 6, 9, 12):
+        assert proposal_to_action_id(policy, action_from_id(policy, aid)) == aid, aid
+    assert proposal_to_action_id(policy, P("unblock", "10.10.1.99")) is None
+    assert proposal_to_action_id(policy, P("unblock", "10.10.1.0/24")) is None

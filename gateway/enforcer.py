@@ -30,6 +30,9 @@ from typing import Any, Dict, List, Optional, Tuple
 PROTECTED_WEB_IP = "10.10.2.10"
 TABLE_NAME = "saferl_defense"
 FORWARD_CHAIN = "forward"
+# Giây giữ lại dấu vết rule vừa hết hạn; bằng `sc3_tolerance_seconds` (config/policy.yaml): lệnh block đến trong khoảng này
+# nối tiếp hạn chế cũ, shield coi slot vẫn đang bị hạn chế (SC3, RC-302).
+RELEASE_MEMORY_S = 1.5
 
 
 def _run_nft(args: List[str], timeout: float = 3.0) -> Tuple[int, str, str]:
@@ -54,6 +57,7 @@ class NftablesEnforcer:
         # active_rules keyed by target string -> metadata dict
         self._active_rules: Dict[str, Dict[str, Any]] = {}
         self._history: List[Dict[str, Any]] = []
+        self._recent_released: Dict[str, Dict[str, Any]] = {}   # target -> {"action", "released_at"} của rule vừa hết hạn
         self._stop_event = threading.Event()
         self._reaper = threading.Thread(target=self._ttl_reaper_loop, daemon=True)
         self._reaper.start()
@@ -103,6 +107,7 @@ class NftablesEnforcer:
                 if exp is not None and now >= exp and self._delete_rules_for_target(target):
                     # xóa lỗi thì giữ registry và thử lại ở lượt dọn sau, không để rule treo mà không ai biết
                     del self._active_rules[target]
+                    self._recent_released[target] = {"action": meta["action"], "released_at": time.time()}
                     expired_targets.append(target)
         return expired_targets
 
@@ -177,6 +182,7 @@ class NftablesEnforcer:
         comment = f"saferl:{action}:{norm_target}:ttl={ttl}"
 
         with self._lock:
+            self._recent_released.pop(norm_target, None)     # áp lại: rule đang có hiệu lực thay cho dấu vết cũ
             current = self._active_rules.get(norm_target)
             if action == "rate_limit" and current is not None and current["action"] == "block_ip":
                 # SPEC §6: rate_limit lên slot đang block bị bỏ qua, không hạ mức block.
@@ -276,6 +282,7 @@ class NftablesEnforcer:
                         "error": "không gỡ được rule (nft lỗi); registry giữ nguyên",
                     }
                 del self._active_rules[norm_target]
+                self._recent_released.pop(norm_target, None)
             elif self._find_handles_for_target(norm_target) is None:
                 return {"ok": False, "action": "unblock", "target": norm_target, "error": "không đọc được chain forward"}
         return {
@@ -295,6 +302,7 @@ class NftablesEnforcer:
             rc, _, err = _run_nft(["flush", "chain", "inet", TABLE_NAME, FORWARD_CHAIN])
             if rc == 0:  # flush lỗi thì rule còn trên nft: registry phải còn ghi nhận chúng
                 self._active_rules.clear()
+                self._recent_released.clear()
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         return {
@@ -322,8 +330,14 @@ class NftablesEnforcer:
         with self._lock:
             active = dict(self._active_rules)
             recent = list(self._history[-20:])
+            now = time.time()
+            self._recent_released = {k: v for k, v in self._recent_released.items()
+                                     if now - v["released_at"] <= RELEASE_MEMORY_S}
+            released = {k: {"action": v["action"], "released_ago_s": round(now - v["released_at"], 3)}
+                        for k, v in self._recent_released.items()}
         return {
             "active_rules": active,
+            "recent_released": released,
             "active_count": len(active),
             "recent_history": recent,
             "nft_saferl_table": tbl_out if rc_tbl == 0 else "",

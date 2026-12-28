@@ -27,6 +27,7 @@ import ipaddress
 from typing import Any, Dict, Iterable, Mapping, Optional, Tuple
 
 from .nft_reader import NftParseError, parse_rules, registry_networks
+from .registry_meta import rule_times
 
 # Chỗ enforcer đặt và gỡ rule (khớp `lab.enforcement_adapter`, có test đối chiếu). Hằng riêng để checker không phụ thuộc package lab.
 ENFORCER_TABLE = "inet saferl_defense"
@@ -34,15 +35,23 @@ ENFORCER_CHAIN = "forward"
 KINDS = ("block", "rate_limit")
 
 
+def _expired_at(meta: Any, src: Optional[str], decision_t: Optional[float], tolerance_s: float) -> bool:
+    got = rule_times(meta, src)
+    return got is not None and decision_t is not None and got[1] + tolerance_s < decision_t
+
+
 def _unreadable() -> Dict[str, Any]:
     return {"registry_ok": False, "managed": [], "would_remove": {}}
 
 
 def derive_label(ruleset: Any, registry: Optional[Iterable[Any]], slots: Mapping[str, str],
-                 managed_tag: str) -> Dict[str, Any]:
+                 managed_tag: str, meta: Any = None, decision_t: Optional[float] = None,
+                 tolerance_s: float = 0.0) -> Dict[str, Any]:
     """Nhãn (định dạng `label` của decision log) suy từ một ruleset `nft -j` và registry của cùng snapshot.
 
     Ruleset không hiểu được -> NftParseError (không đoán). Registry None hoặc sai định dạng -> registry_ok False.
+    meta (`registry_meta`) và decision_t: rule có `expires_at` + tolerance_s < decision_t đã hết hạn lúc quyết định nên
+    không tính vào `active` (snapshot chụp trước quyết định cả chục giây). Thiếu một trong hai thì giữ nguyên.
     """
     if not isinstance(managed_tag, str) or not managed_tag:
         raise ValueError("managed_tag rỗng: không phân biệt được rule managed")
@@ -63,18 +72,22 @@ def derive_label(ruleset: Any, registry: Optional[Iterable[Any]], slots: Mapping
                                     if r.src is not None and ipaddress.ip_network(r.src) == addr
                                     and r.table == ENFORCER_TABLE and r.chain == ENFORCER_CHAIN)
         active[slot] = sorted({r.kind for r in rules
-                               if r.kind in KINDS and (r.src is None or addr.subnet_of(ipaddress.ip_network(r.src)))})
+                               if r.kind in KINDS and (r.src is None or addr.subnet_of(ipaddress.ip_network(r.src)))
+                               and not _expired_at(meta, r.src, decision_t, tolerance_s)})
     return {"registry_ok": True, "managed": managed, "would_remove": would_remove, "active": active}
 
 
 def labels_from_snapshots(snapshots: Iterable[Mapping[str, Any]], slots: Mapping[str, str],
-                          managed_tag: str) -> Dict[Tuple[Any, int], Dict[str, Any]]:
+                          managed_tag: str, tolerance_s: float = 0.0) -> Dict[Tuple[Any, int], Dict[str, Any]]:
     """Chuỗi snapshot (định dạng `checker.nft_reader.read_snapshots`) -> {(episode_id, bước quyết định): nhãn}.
 
     Snapshot có `step = n−1` cho nhãn của quyết định bước n. Snapshot thiếu `step` hoặc trùng (episode, step) thì
     NftParseError. `episode_id` của snapshot giữ nguyên (runner ghi null); `metrics.evaluate` khớp null với log một episode.
+    Thời điểm quyết định bước n lấy từ snapshot bước n (chụp ngay sau quyết định); chưa có snapshot đó thì không loại rule nào.
     """
     out: Dict[Tuple[Any, int], Dict[str, Any]] = {}
+    snapshots = list(snapshots)
+    after = {(rec.get("episode_id"), rec.get("step")): rec.get("t") for rec in snapshots}
     for i, rec in enumerate(snapshots, 1):
         step = rec.get("step")
         if isinstance(step, bool) or not isinstance(step, int) or step < 0:
@@ -82,7 +95,10 @@ def labels_from_snapshots(snapshots: Iterable[Mapping[str, Any]], slots: Mapping
         key = (rec.get("episode_id"), step + 1)
         if key in out:
             raise NftParseError(f"snapshot {i}: trùng episode {key[0]} bước {step}")
-        out[key] = derive_label(rec.get("ruleset"), rec.get("registry"), slots, managed_tag)
+        t_dec = after.get((rec.get("episode_id"), step + 1))
+        t_dec = float(t_dec) if isinstance(t_dec, (int, float)) and not isinstance(t_dec, bool) else None
+        out[key] = derive_label(rec.get("ruleset"), rec.get("registry"), slots, managed_tag,
+                                meta=rec.get("registry_meta"), decision_t=t_dec, tolerance_s=tolerance_s)
     return out
 
 

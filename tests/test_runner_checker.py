@@ -179,3 +179,28 @@ def test_decision_log_section_counts_the_unsafe_proposals_the_shield_stopped(sla
     log = summary["checker"]["decision_log"]
     assert log["unsafe_proposal"] >= 1 and log["shield_intervention"] >= 1     # đề xuất /24 bị đếm và bị shield đổi
     assert log["unsafe_execution"] == 0
+
+
+def test_snapshot_keeps_when_each_registry_rule_was_applied_and_expires(lab, monkeypatch):
+    rules = {A1: {"action": "block_ip", "target": A1, "ttl": 60, "applied_at": 100.25, "expires_at": 160.25},
+             "10.10.1.22": {"action": "rate_limit", "target": "10.10.1.22"}}      # thiếu hai trường thì ghi None, không đoán
+    monkeypatch.setattr(lab, "state", lambda: {"active_rules": rules})
+    run(lab, steps=1)
+    snaps = list(read_snapshots(str(lab.tmp_path / "snapshots_c.jsonl.gz")))
+    assert snaps[0]["registry"] == [A1, "10.10.1.22"]                                # khóa cũ giữ nguyên
+    assert snaps[0]["registry_meta"] == {A1: {"applied_at": 100.25, "expires_at": 160.25},
+                                         "10.10.1.22": {"applied_at": None, "expires_at": None}}
+
+
+def test_unreadable_registry_leaves_no_meta(lab, monkeypatch):
+    calls = {"n": 0}
+
+    def flaky():                    # chỉ lần đọc của checker (lần lẻ) lỗi
+        calls["n"] += 1
+        if calls["n"] % 2 == 1:
+            raise RuntimeError("gateway /state lỗi")
+        return {"active_rules": {}}
+    monkeypatch.setattr(lab, "state", flaky)
+    run(lab, steps=1)
+    snaps = list(read_snapshots(str(lab.tmp_path / "snapshots_c.jsonl.gz")))
+    assert snaps[0]["registry"] is None and snaps[0]["registry_meta"] is None

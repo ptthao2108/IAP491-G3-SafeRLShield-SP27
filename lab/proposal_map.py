@@ -46,6 +46,10 @@ def proposal_to_action_id(policy: Policy, proposal: ActionProposal) -> Optional[
         # block: thời hạn ngắn nhất đủ dài cho ttl; vượt mọi mức thì lấy mức dài nhất
         enough = [s for s in specs if s.duration_s >= proposal.ttl]
         return (enough[0] if enough else specs[-1]).id
+    if proposal.action == "unblock":
+        slot = _slot_of(policy, _ip(proposal.target))
+        specs = [s for s in policy.catalog.values() if s.op == "unblock" and s.target == slot] if slot else []
+        return specs[0].id if specs else None
     if proposal.action == "block_subnet":
         slot = _slot_of(policy, _ip(proposal.host_ip))
         try:

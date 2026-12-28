@@ -147,17 +147,22 @@ def current_commit(repo: str = BASE_DIR) -> Optional[str]:
 def take_ruleset_snapshot(gw, checker: EpisodeChecker, out, step: int) -> set:
     """Chụp `nft -j list ruleset` từ gateway, lưu bản thô rồi chấm (SPEC §9.1). Đọc registry trước, chụp ruleset sau.
     Không chụp được ruleset hoặc ruleset không hiểu được thì raise: episode không có kiểm chứng độc lập không được chạy tiếp."""
+    registry_meta = None   # thời điểm gateway áp và hết hạn từng rule (giây epoch): đo khoảng trống giữa hai rule liên tiếp
     try:
         state = gw.state()
-        registry = list(state["active_rules"]) if isinstance(state.get("active_rules"), dict) else None
+        rules = state.get("active_rules")
+        registry = list(rules) if isinstance(rules, dict) else None
+        if registry is not None:
+            registry_meta = {k: {f: (v.get(f) if isinstance(v, dict) else None) for f in ("applied_at", "expires_at")}
+                             for k, v in rules.items()}
     except Exception as exc:  # noqa: BLE001
         print(f"  [checker] không đọc được registry ở bước {step}: {exc}", flush=True)
         registry = None
     snap = nft_snapshot(getattr(gw, "container", "saferl_gateway"))
     out.write(json.dumps({"t": snap["t"], "episode_id": None, "step": step, "registry": registry,
-                          "ruleset": snap["nft"]}) + "\n")
+                          "registry_meta": registry_meta, "ruleset": snap["nft"]}) + "\n")
     out.flush()
-    return checker.observe(snap["t"], step, snap["nft"], registry)
+    return checker.observe(snap["t"], step, snap["nft"], registry, registry_meta)
 
 
 def load_probe_config():
@@ -650,7 +655,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="SafeRL-Shield Episode Lab Runner")
     parser.add_argument("--scenario", required=True,
                          choices=["benign_only", "port_scan", "syn_flood", "http_flood"])
-    parser.add_argument("--policy", required=True, choices=["no_defense", "static_rules", "ppo_mock", "rate_limit_probe"])
+    parser.add_argument("--policy", required=True, choices=["no_defense", "static", "static_rules", "ppo_mock", "rate_limit_probe", "mock_aggressive"])
     parser.add_argument("--shield", action="store_true", help="Enable Runtime Action Shield")
     parser.add_argument("--steps", type=int, default=8)
     parser.add_argument("--step-sec", type=float, default=5.0)
