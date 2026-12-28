@@ -59,10 +59,10 @@ Kết quả trong `--out-dir`: `episode_<tag>.csv` (từng bước), `summary_<t
 
 ```
 pip install gymnasium
-python -m pytest -q --ignore=tests/test_checker_fixtures.py --deselect "tests/test_policies_mock.py::test_mock_aggressive_22_id_moi_vi_pham_deu_bi_can_thiep[khong_co_active]" --deselect "tests/test_policies_mock.py::test_mock_aggressive_22_id_moi_vi_pham_deu_bi_can_thiep[registry_loi]"
+python -m pytest -q
 ```
 
-Bỏ các chỗ lỗi đã biết, không liên quan chạy lab (`docs/progress.md`, dòng "Ba lỗi test đã biết"). `gymnasium` chưa có trong `requirements.txt` nhưng `tests/test_sim_env.py` cần; không muốn cài thì thêm `--ignore=tests/test_sim_env.py`. Lần chạy gần nhất của TV1 (venv có gymnasium 1.4.0): 933 passed, 2 deselected.
+`gymnasium` chưa có trong `requirements.txt` nhưng `tests/test_sim_env.py` cần; không muốn cài thì thêm `--ignore=tests/test_sim_env.py`. Lần chạy gần nhất của TV1 (2026-12-28, bỏ `tests/test_sim_env.py`): 1040 passed, 0 failed. Ba lỗi test đã biết ở `docs/progress.md` (2026-12-27) đã hết sau khi bản `minanh` `e7c54b9` có trên `thảo`.
 
 ## 6. Sửa code rồi chạy lại
 
