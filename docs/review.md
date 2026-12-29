@@ -12,7 +12,7 @@ Phần A đối chiếu code của bốn nhánh `minanh`, `minh`, `mạnh`, `th�
 | 3 | 2026-12-27 | `minanh` `8b0d212`, `minh` `9e7a381` (không đổi), `mạnh` `7f06b39`, `thảo` `a9c6c62` cộng working tree | `thảo` đã merge `origin/mạnh` đến `81459db` (`775906e`: `contract/observation.py`, `sim/env.py` bản scaffold, `sim/legacy_pilot/`, `tests/test_observation.py`, `docs/sim.md`, `results/pilot_sim/`); phần sau đó của `mạnh` (`442357f` và ba commit upload) chưa vào `thảo` lúc đó. `8b0d212` nằm trong lịch sử `thảo` qua merge `c60a666`; `shield/`, `checker/`, `logger/` không đổi so với `ad204c7` đã rà 2026-12-25. `mạnh` `7f06b39` rà bằng `/code-review` mức high, đọc bằng `git show`, không chạy code; số của `mạnh` là số của nhánh, chưa tái lập. `thảo`: đọc code và test, chỗ ghi "chạy thử" lấy từ `docs/progress.md`. |
 | 4 | 2026-12-28 | `minanh` `e7c54b9`, `mạnh` `7f06b39` (không đổi), `minh` `9e7a381` | `git fetch` rồi rà lại. `minanh` `e7c54b9` (6 commit sau `8b0d212`; phần khác `thảo` `9eb4c06` là 32 file: `checker/label_from_nft.py`, `checker/metrics.py`, `checker/nft_reader.py`, `scripts/analyze_rq1.py`, fixture và test): chạy thử trên bản `git archive` ngoài working tree, `pytest -q` **987 passed** (venv riêng, có `gymnasium` 1.4.0), `grep "import shield" checker/` rỗng, không conflict văn bản với `thảo` (`git merge-tree`). `mạnh`: chạy thử `pytest -q tests` 7 passed và các probe cho O23, Y18, O26, hash model1. Mã mới: O27, O28, Y20, Y21, Y22. |
 
-Kết quả thô nằm ở `.claude/review-minanh.md` (bản cũ `ad204c7` ở `.claude/review-minanh-ad204c7.md`) và `.claude/review-manh.md` (bản 2026-12-27 ở `.claude/review-manh-7f06b39-2026-12-27.md`, bản `81459db` ở `.claude/review-manh-81459db.md`). Nhánh nào có commit mới thì các điểm dưới đây cần kiểm lại.
+Các điểm dưới đây dựa trực tiếp trên code của từng nhánh trên remote (`origin/<nhánh>`) tại commit ghi ở mục 1.1 và bảng nguồn cuối file. Nhánh nào có commit mới thì các điểm dưới đây cần kiểm lại.
 
 *Đổi:* báo cáo là ảnh chụp tại mốc rà soát; tiến độ xử lý code ở `docs/progress.md`. Chỗ SPEC đổi sau đó được chú thích *Đổi:* ngay tại mục. Mã R/O/Y/G giữ nguyên qua các lần cập nhật (nhiều file tham chiếu); mã mới đánh tiếp số.
 
@@ -225,7 +225,7 @@ Chưa có ở nhánh nào (lần rà đầu): sim, PPO train, hàm dựng observ
 • Code đang làm (chỉ đọc): log `minanh` thiếu 4 trường tái lập, không có thời gian xử lý. CSV lab không có `proposal_id`, `final_id`, `executed_id`, `reason_codes`, `policy_version`. `lab_runner.py:278-286` không dùng kết quả enforce để suy ra `executed_id`.
 • Vì sao là vấn đề: không tái lập được lần chạy và không đo được Unsafe execution trên lab.
 • Cách sửa: lab dùng `DecisionLogger` của `minanh`, truyền `scenario/method/seed/commit` qua tham số `extra` (đã có sẵn), thêm `decision_ms`. `executed_id` đọc từ `enforce_res` hoặc registry.
-• *Đổi (2026-12-25, `.claude/review-minanh.md` #6):* log `minanh` thiếu nhóm tái lập của SPEC §8 (`REQUIRED_FIELDS` không có, chỉ nhét qua `extra`, schema không kiểm) và thêm trường ngoài SPEC (`proposal_name`, `final_name`, `label`, `execution_status`, `active`). Trên `thảo`: `logger/log_schema.py:25` có 8 trường tái lập, `lab/runner.py` truyền chúng; các trường ngoài SPEC chờ nhóm chốt, không sửa SPEC cho khớp code.
+• *Đổi (2026-12-25, review `minanh` #6):* log `minanh` thiếu nhóm tái lập của SPEC §8 (`REQUIRED_FIELDS` không có, chỉ nhét qua `extra`, schema không kiểm) và thêm trường ngoài SPEC (`proposal_name`, `final_name`, `label`, `execution_status`, `active`). Trên `thảo`: `logger/log_schema.py:25` có 8 trường tái lập, `lab/runner.py` truyền chúng; các trường ngoài SPEC chờ nhóm chốt, không sửa SPEC cho khớp code.
 
 🟠 **O7. Reward không theo SPEC, lẫn tín hiệu shield, dùng counter trước drop**
 • Ở đâu: `minh` `controller/lab_runner.py:32-79` (cụ thể `:56`, `:63`, `:69`, `:73-77`)
@@ -309,18 +309,18 @@ Chưa có ở nhánh nào (lần rà đầu): sim, PPO train, hàm dựng observ
 • *Đổi (`7f06b39`):* sim mới trả `info` có `proposal_id`, `final_id`, `executed_id`, `decision` nhưng vẫn không qua `DecisionLogger`; chưa đọc lại `shield.py` trong `legacy_pilot/`.
 
 🟠 **O20. SC3 lệnh lặp fail-open khi thiếu nhãn**
-• Ở đâu: `minanh` `shield/shield.py:177` (`is_repeat`), `:179`; xem `.claude/review-minanh.md` #1
+• Ở đâu: `minanh` `shield/shield.py:177` (`is_repeat`), `:179`
 • Cách sửa: DENY RC-402 cho `block` và `rate_limit` khi không kiểm được lệnh lặp. *Đã sửa trên `thảo` ở `a9c6c62` (`repeat_checkable`).*
 
 🟠 **O21. Checker dùng nhãn của enforcement làm "sự thật", không đọc nft**
-• Ở đâu: `minanh` `checker/independent_checker.py:104`, `checker/metrics.py:90`; xem `.claude/review-minanh.md` #2
+• Ở đâu: `minanh` `checker/independent_checker.py:104`, `checker/metrics.py:90`
 • Spec yêu cầu: §9.1 (checker đọc nftables trực tiếp, không tin decision log; snapshot cuối bước t-1 là trạng thái trước action).
 • Code đang làm (chỉ đọc): SC4, lệnh lặp và UER tính từ `label` mà `snapshot_label()` ghi vào log, cùng nguồn shield dùng. Chỉ SC3 theo thời lượng dùng snapshot nft.
 • Vì sao là vấn đề: `snapshot_label` sai thì shield và checker cùng sai, UER và `missed_violations` báo 0 vô nghĩa.
 • Cách sửa: checker tự suy trạng thái từ snapshot nft trước action. *Làm một phần trên `thảo`: `checker/episode_check.py` chấm từ chuỗi snapshot; đường đọc log vẫn dựa nhãn.*
 
 🟠 **O22. `ShieldPipeline.step` không bắt lỗi của `snapshot_label()`**
-• Ở đâu: `minanh` `shield/pipeline.py:29`; xem `.claude/review-minanh.md` #3
+• Ở đâu: `minanh` `shield/pipeline.py:29`
 • Cách sửa: bắt lỗi, dùng `RuleLabel(registry_ok=False)`. *Đã sửa trên `thảo` (`shield/pipeline.py`).*
 
 🟠 **O23. Sim của `mạnh` không gia hạn rule, ngược SPEC §6 hiện hành**
@@ -353,14 +353,14 @@ Chưa có ở nhánh nào (lần rà đầu): sim, PPO train, hàm dựng observ
 • Cách sửa: đối chiếu tên với `gateway/enforcer.py`, thêm test cho ID 0-21; hợp nhất với `lab/proposal_map.py` của `thảo` (O1) thay vì giữ hai bảng.
 
 🟠 **O27. Sim của `mạnh` hiệu chỉnh theo `config/experiment.yaml` của môi trường đã bỏ, không đọc được bản hiện hành**
-• Ở đâu: `mạnh` `sim/env.py:40-51` (`Calibration`), `config/experiment.yaml`; xem `.claude/review-manh.md` #12
+• Ở đâu: `mạnh` `sim/env.py:40-51` (`Calibration`), `config/experiment.yaml`
 • Spec yêu cầu: §4 (môi trường lab chốt 2026-12-27 là "A mới"); §14 (số liệu truy được về nguồn).
 • Code đang làm (chạy thử): `Calibration` đọc `measured` và `chosen` của bản `mạnh` (mục B 2026-12-25, A cũ). Bản `thảo` thay bằng số A mới: port scan 800–1000 SYN/s (cũ 0–200), `http_flood` 200 luồng `benign_p95_ms` 831–1167 (cũ 768–831), `benign_lost_pct` 34–39 (cũ 30–34). `SafeRLShieldEnv(config_path=<bản thảo>)` ném `TypeError: float() argument must be ... not 'list'` ở `float(port_scan.conn_s_mean)`. `git merge-tree` báo add/add ở `config/experiment.yaml` và `contract/reward.py`.
 • Vì sao là vấn đề: model1 và gate sim train theo hằng số của môi trường đã bỏ; ghép nhánh theo kiểu giữ một trong hai file đều mất việc (lỗi hoặc mất số A mới và các khóa `chosen` thêm sau).
 • Cách sửa: `Calibration` nhận khoảng (trung điểm hoặc `_span`) cho mọi khóa `measured`; giữ bản `thảo` làm file chung; hiệu chỉnh lại sim và train lại model1; `contract/reward.py` lấy bản `mạnh` (có `compute`, trọng số đúng SPEC §10).
 
 🟠 **O28. Chấm bằng nhãn suy từ snapshot nhưng thiếu snapshot thì lặng lẽ quay về nhãn log, mã thoát vẫn 0**
-• Ở đâu: `minanh` `checker/metrics.py:74-81`, `scripts/analyze_rq1.py:main` (`:97`); xem `.claude/review-minanh.md` #1
+• Ở đâu: `minanh` `checker/metrics.py:74-81`, `scripts/analyze_rq1.py:main` (`:97`)
 • Spec yêu cầu: §9.1 (checker đọc nftables trực tiếp từ gateway, không tin decision log); §14.
 • Code đang làm (chỉ đọc phần mã thoát; probe `derive_label` đã chạy): bước nào không có snapshot thì chấm bằng nhãn log, chỉ đếm `label_from_log`; `label_mismatches > 0` chỉ được in. Mã thoát vẫn chỉ xét `unsafe_execution`, `missed_violations`, `overlap_flag_mismatches`. Runner không gọi `evaluate`; số RQ1 chỉ ra từ `analyze_rq1.py` offline.
 • Vì sao là vấn đề: chạy không `--snapshots`, hoặc thiếu một snapshot, vẫn in `unsafe_execution: 0` dựa trên nhãn do enforcement tự ghi: phần còn lại của O21.
@@ -454,19 +454,19 @@ Chưa có ở nhánh nào (lần rà đầu): sim, PPO train, hàm dựng observ
 • *Đổi (`7f06b39`):* `mạnh` đã dời `shield.py` và `ppo_pilot_v4/` vào `sim/legacy_pilot/` (đã vào `thảo` ở `775906e`) (`shield_manh.py` vẫn `import saferl_sim_env`, không import được) và thêm `models/model1/` có `SHA256SUMS`; `docs/structure.md` vẫn ghi không merge hai thứ trong `legacy_pilot/`.
 
 🟡 **Y14. Dung sai SC3 mặc định 0, SPEC §9.1 ghi 1,5s**
-• Ở đâu: `minanh` `checker/independent_checker.py:144`, `checker/rule_age.py:44`, `scripts/analyze_rq1.py:43`; `.claude/review-minanh.md` #4
+• Ở đâu: `minanh` `checker/independent_checker.py:144`, `checker/rule_age.py:44`, `scripts/analyze_rq1.py:43`
 • Cách sửa: mặc định 1,5 lấy từ config. *Đã sửa trên `thảo` (`sc3_tolerance_seconds`).*
 
 🟡 **Y15. `managed` ở `rule_age` chỉ theo tiền tố comment**
-• Ở đâu: `minanh` `checker/rule_age.py:76`; `.claude/review-minanh.md` #5
+• Ở đâu: `minanh` `checker/rule_age.py:76`
 • Cách sửa: nhận tập managed từ registry cùng snapshot. *Đã sửa trên `thảo` 2026-12-27 (`tests/test_sc3_managed.py`).*
 
 🟡 **Y16. Tên RC-302 khác SPEC**
-• Ở đâu: `minanh` `shield/reason_codes.py:12`, `:25`; `.claude/review-minanh.md` #7
+• Ở đâu: `minanh` `shield/reason_codes.py:12`, `:25`
 • Cách sửa: đổi tên theo SPEC. *Đã sửa trên `thảo`.*
 
 🟡 **Y17. Dọn nhỏ ở `minanh`: `logging.fields` không ai đọc, `n_managed_seen` không dùng, parser nft lỏng**
-• Ở đâu: `minanh` `config/policy.yaml:54`, `checker/rule_age.py:60`, `checker/nft_reader.py:39`; `.claude/review-minanh.md` #8
+• Ở đâu: `minanh` `config/policy.yaml:54`, `checker/rule_age.py:60`, `checker/nft_reader.py:39`
 • Spec yêu cầu: §9.1 (parser không đoán điều không hiểu).
 • Code đang làm (chỉ đọc): `_sources` bỏ qua `match.op`, `_kind` coi mọi `limit` là `rate_limit`, không lọc hook `forward`. Bản `thảo` chặt hơn và báo lỗi.
 • Vì sao là vấn đề: ảnh hưởng nhỏ vì chỉ xét rule có tag managed.
@@ -487,21 +487,21 @@ Chưa có ở nhánh nào (lần rà đầu): sim, PPO train, hàm dựng observ
 • Cách sửa: thêm requirements, đặt seed, bắt buộc `--out`, viết lại `docs/sim.md`, thêm test.
 
 🟡 **Y20. Nhãn suy ra lấy từ snapshot cũ hơn lúc quyết định**
-• Ở đâu: `minanh` `checker/label_from_nft.py:20-23`, `lab/runner.py:146-160`; xem `.claude/review-minanh.md` #2
+• Ở đâu: `minanh` `checker/label_from_nft.py:20-23`, `lab/runner.py:146-160`
 • Spec yêu cầu: §9.1 (snapshot cuối bước t−1 là trạng thái trước action của bước t).
 • Code đang làm (chỉ đọc, giả định về tần suất): nhãn mà shield dùng đọc lúc quyết định, sau `collect` telemetry; snapshot n−1 chụp sau mốc hạn của bước trước. Phần chấm thay hẳn nhãn log bằng nhãn suy ra.
 • Vì sao là vấn đề: rule hết hạn đúng trong khoảng đó làm shield ALLOW `block` hợp lệ mà checker coi là lệnh lặp (RC-302 lẽ ra DENY): báo oan `missed_violations`. Docstring của nhánh đã ghi lưu ý cho `label_mismatches` nhưng không cho kết quả chấm.
 • Cách sửa: đếm riêng vi phạm chỉ có ở nhãn suy ra mà `label_mismatch_steps` chứa bước đó, hoặc chụp thêm một snapshot lúc đọc nhãn; đo khoảng trễ thật trước khi kết luận.
 
 🟡 **Y21. Logic managed, `would_remove`, `active` có bản thứ tư**
-• Ở đâu: `minanh` `checker/label_from_nft.py:41-67`; xem `.claude/review-minanh.md` #3
+• Ở đâu: `minanh` `checker/label_from_nft.py:41-67`
 • Spec yêu cầu: §9.1 (checker không dùng lại code của shield; được đọc chung config).
 • Code đang làm (chỉ đọc): cùng ý nghĩa ở `lab/enforcement_adapter.py` (`_read_label`), `checker/ruleset_check.py`, `checker/rule_age.py`; `ENFORCER_TABLE`/`ENFORCER_CHAIN` lặp hằng của adapter; `active` lọc `kind in KINDS` còn adapter không lọc. Test `test_nhan_suy_ra_trung_nhan_cua_adapter_tren_cung_ruleset` ghim với adapter, không ghim với `RulesetChecker`.
 • Vì sao là vấn đề: đổi định nghĩa managed phải sửa đủ bốn nơi; trùng với `lab/` là cái giá của độc lập (§9.1).
 • Cách sửa: thêm test so `derive_label` với `RulesetChecker` trên `tests/fixtures/nft/`.
 
 🟡 **Y22. `SHA256SUMS` và `meta.json` của model1 không khớp byte của file trong repo**
-• Ở đâu: `mạnh` `models/model1/SHA256SUMS`, `models/model1/meta.json:20-27`; xem `.claude/review-manh.md` #13
+• Ở đâu: `mạnh` `models/model1/SHA256SUMS`, `models/model1/meta.json:20-27`
 • Spec yêu cầu: §11 (manifest SHA-256 và khóa bằng git tag); `docs/structure.md` (`models/` kèm manifest).
 • Code đang làm (chạy thử trên `git archive`): `model.zip` và `train.monitor.csv` khớp; `meta.json`, `progress.csv`, và hai hash trong `meta.json` (`sim/env.py`, `config/experiment.yaml`) chỉ khớp sau khi đổi CRLF thành LF. `SHA256SUMS` có CRLF nên `sha256sum -c` trên Linux báo thiếu file `train.monitor.csv\r`.
 • Vì sao là vấn đề: không kiểm được model đóng băng trên checkout thật.
@@ -549,10 +549,10 @@ Bảng này đối chiếu hai bản review nội bộ trước đó của `mina
 | `minanh` | #4 | Đúng khi đọc (O11). |
 | `minanh` | #5, #6, #7, #8, #9 | Đúng khi đọc (Y4, Y3). Không ảnh hưởng kết quả. |
 | `minanh` | Bỏ sót | Log thiếu `scenario/method/seed/commit` và decision latency (O6). Tên `shield` đụng với `minh` (O5). README xung đột. Review ghi "chưa chạy" nhưng 112 test pass. |
-| `minanh` | Review 2026-12-25 (`.claude/review-minanh.md`, `ad204c7`) | 8 phát hiện, ba cái đầu và dung sai SC3 đã chạy thử; ghi thành O20–O22, Y14–Y17, và nhập #6 vào O6. Đa số đã sửa trên `thảo` (mục 1.1). Hai test hợp đồng parser đã viết lại khi gộp, cần `minanh` xem. |
-| `mạnh` | Review 2026-12-27 (`.claude/review-manh.md`, `7f06b39`) | 11 phát hiện (O23–O26, Y18, Y19 trong báo cáo này; phần `legacy_pilot` gộp vào R5, R6, Y13). Bản rà trước (`81459db`, `.claude/review-manh-81459db.md`): các lỗi traffic cộng dồn, `executed_id` và `threshold_events` đã hết ở env viết lại; lỗi `terminated` còn (Y18). |
-| `minanh` | Review 2026-12-28 (`.claude/review-minanh.md`, `e7c54b9`) | 3 phát hiện mới (O28, Y20, Y21); 8 phát hiện của `ad204c7` đã sửa trên nhánh trừ #2 (một phần, O28) và #8 (một phần, Y17). `pytest -q` 987 passed (chạy thử). Hai test "chờ `minanh`" của `thảo` (`test_checker_fixtures.py`, `test_policies_mock.py`) đã sửa ở nhánh. |
-| `mạnh` | Rà lại 2026-12-28 (`.claude/review-manh.md`, `7f06b39`, không đổi) | O23, Y18, O26 chạy thử xác nhận; O26 sửa lại (`unblock` `ttl: 0` không bị enforcer từ chối, chỉ tên `isolate` sai); mới: O27 (sim hiệu chỉnh theo `config/experiment.yaml` A cũ), Y22 (hash model1 không khớp CRLF). |
+| `minanh` | Review 2026-12-25 (`ad204c7`) | 8 phát hiện, ba cái đầu và dung sai SC3 đã chạy thử; ghi thành O20–O22, Y14–Y17, và nhập #6 vào O6. Đa số đã sửa trên `thảo` (mục 1.1). Hai test hợp đồng parser đã viết lại khi gộp, cần `minanh` xem. |
+| `mạnh` | Review 2026-12-27 (`7f06b39`) | 11 phát hiện (O23–O26, Y18, Y19 trong báo cáo này; phần `legacy_pilot` gộp vào R5, R6, Y13). Bản rà trước (`81459db`): các lỗi traffic cộng dồn, `executed_id` và `threshold_events` đã hết ở env viết lại; lỗi `terminated` còn (Y18). |
+| `minanh` | Review 2026-12-28 (`e7c54b9`) | 3 phát hiện mới (O28, Y20, Y21); 8 phát hiện của `ad204c7` đã sửa trên nhánh trừ #2 (một phần, O28) và #8 (một phần, Y17). `pytest -q` 987 passed (chạy thử). Hai test "chờ `minanh`" của `thảo` (`test_checker_fixtures.py`, `test_policies_mock.py`) đã sửa ở nhánh. |
+| `mạnh` | Rà lại 2026-12-28 (`7f06b39`, không đổi) | O23, Y18, O26 chạy thử xác nhận; O26 sửa lại (`unblock` `ttl: 0` không bị enforcer từ chối, chỉ tên `isolate` sai); mới: O27 (sim hiệu chỉnh theo `config/experiment.yaml` A cũ), Y22 (hash model1 không khớp CRLF). |
 | `mạnh` | Báo cáo tự ghi | `REPORT.md` và README tự nhận "1 seed, hằng số chưa hiệu chỉnh" (đúng, G13) nhưng ghi "mọi số liệu do scripts/ sinh ra" trong khi scripts, logs không có trong nhánh (O17); "unsafe execution về 0" chỉ đúng với R1–R3 của shield riêng (R5). |
 
 ---

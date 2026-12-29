@@ -104,12 +104,12 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Bàn giao:** giao từng phần, không đợi xong cả bốn. Trước hết O23 và Y18 cho TV2 (giả định lớp nối sim với shield B4 chỉ cần hai điều này), kèm chỗ đọc bảng rule của sim (`_rules` trong `sim/env.py`: slot → [loại, giây còn lại]); O27 và O25 sau, cho TV3 (kịch bản sim B2).
   - **Xong khi:** `tests/test_sim_env.py` pass.
   - **Tình trạng (2026-12-29):** Một phần. Xong: O27 phần đọc khoảng `[min,max]` (`np.mean`, commit `a482700`) và độ dài tấn công tính từ `attack_duration_s` ra 60 bước. Chưa: O23 (`sim/env.py:152` vẫn không gia hạn), Y18 (`sim/env.py:256` vẫn trả `terminated=True`); O25 chưa kiểm.
-- [ ] **A8 · TV1 · Chặn TV2: Commit adapter PPO và docs**
+- [x] **A8 · TV1 · Chặn TV2: Commit adapter PPO và docs**
   - **Cần có:** Thảo cho phép commit.
   - **Nhiệm vụ:** commit adapter PPO, `policy.npz`, golden, kết quả pilot, docs.
   - **Bàn giao:** cây làm việc sạch, cho TV2 (script kiểm freeze D3 cần cây sạch).
   - **Xong khi:** cây làm việc sạch.
-  - **Tình trạng (2026-12-29):** Chưa. Cây làm việc có 38 file thay đổi hoặc chưa theo dõi, gồm thay đổi không thuộc việc này (xem lưu ý ở đầu mục 3).
+  - **Tình trạng (2026-12-29):** Xong. Adapter PPO, `policy.npz`, golden, sửa `isolate_web`, dữ liệu pilot và docs đã commit (`e0acbad`, `81343c9`, `80efbce`, `b415f6c`); `git status` sạch. Chưa push.
 - [ ] **A5 · TV2 · Chặn TV2: Cờ bật/tắt từng SC**
   - **Cần có:** không.
   - **Nhiệm vụ:** thêm cờ bật/tắt từng SC vào shield, mặc định bật hết, hành vi không đổi.

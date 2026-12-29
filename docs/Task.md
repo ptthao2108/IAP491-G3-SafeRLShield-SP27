@@ -34,8 +34,8 @@ Tất cả thời lượng chạy hiện tại đều là ước tính chưa đo
 - [x] ~~**Model 1** (27/12, 20:00): Model được lưu, có log và checksum (`origin/mạnh` có `models/model1/`: `model.zip`, `train.log`, `SHA256SUMS`; `train_seed` 0, 300.000 timesteps, không shield, theo `meta.json`). Chưa vào `thảo` và chưa dùng làm baseline PPO, xem "Việc thêm còn mở".~~
 - [ ] **Freeze** (29/12, 20:00): Tag `freeze-v1` (ít nhất 1 model). Chưa đến hạn.
   - [ ] Chưa có tag nào (`git tag` rỗng).
-  - [ ] Chưa có script kiểm điều kiện freeze.
-  - [ ] Chưa thấy tài liệu tiêu chí loại episode (chỉ có một câu trong `docs/design-system.md` mục 3).
+  - [ ] Script kiểm điều kiện freeze: đã có `scripts/check_freeze.py` (`minanh`, `6e3197f`); chạy trên `thảo` ngày 2026-12-29: 1/6 điều kiện bắt buộc không đạt (thiếu `scenarios/test.sha256`, việc C2 của TV4), còn cảnh báo 7 dòng TẠM trong config.
+  - [x] Tài liệu tiêu chí loại episode: `docs/tieu-chi-loai-episode.md` (`minanh`, `6e3197f`); còn cần làm rõ "health probe lỗi" (lỗi hạ tầng probe khác request probe thất bại vì web quá tải) và ngày freeze trong header.
 - [ ] **75%** (31/12, 18:00): **60 episode hợp lệ, có bảng RQ.** Chưa đến hạn; chưa có episode test hợp lệ nào.
 
 ### **Việc thêm còn mở (không có trong kế hoạch gốc)**
@@ -153,8 +153,8 @@ Từ thời điểm freeze 29/12, 20:00 đến 31/12, 18:00 còn 46 giờ.
   - [ ] **Chờ TV3:** train lại model 1 trên sim đã hiệu chỉnh lại theo số đo A mới (O23, O24, O27; kịch bản sim khớp #57 và #59), rồi chạy lại pilot `off`/`on` với model mới và No-op cùng seed để đóng pilot. Bản pilot hiện có (`results/ppo_pilot/`, `results/noop_pilot/`, model1 cũ suy biến) chỉ kiểm đường ống, không dùng làm số báo cáo. Chạy lại cần #59 cài vào code trước (hiện `scenario_seed` chưa đổi kịch bản); thời gian ước tính 17 phút mỗi episode.
   - Ghi chú: thời gian một episode 200 bước đã đo (1017–1019 s, 15 episode); tổng 108 episode ≈ 30,5 giờ ở SPEC §11 vẫn là phép tính, chưa chạy đủ.
 - [ ] **TV2:** Viết tiêu chí loại episode; chạy script kiểm tra điều kiện freeze (model, config, shield và checker đã commit; hash bộ test có từ trước); tạo tag `freeze-v1` lúc 29/12, 20:00.
-  - [ ] Tiêu chí loại episode: chưa có tài liệu riêng.
-  - [ ] Script kiểm tra điều kiện freeze: chưa có.
+  - [x] Tiêu chí loại episode: `docs/tieu-chi-loai-episode.md`.
+  - [ ] Script kiểm tra điều kiện freeze: có `scripts/check_freeze.py` nhưng chưa chạy đạt (thiếu `scenarios/test.sha256`); phạm vi kiểm khác `docs/newtask.md` mục 4, chưa kiểm hash held-out.
   - [ ] **Verify:** Script xác nhận đạt; tag tồn tại (chưa có tag).
 - [ ] **TV3:** Tiếp tục train model 2 và model 3 nối tiếp nhau; soạn flowchart pipeline bằng Mermaid trong `docs/pipeline.md`.
   - [ ] Model 2 và model 3: chưa có.
