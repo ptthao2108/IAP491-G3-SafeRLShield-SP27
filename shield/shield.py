@@ -8,12 +8,22 @@ Thứ tự 6 bước (khớp flowchart trong tài liệu đặc tả v2):
   4. SC1: action cuối chạm protected host?                   -> RC-101 (DENY)
   5. Kiểm tra cuối: 4 ràng buộc đều đúng trên action cuối?   -> RC-903 (DENY)
 DENY luôn đưa về safe_default_action_id (no_op). Mọi ngoại lệ trong shield -> DENY + RC-903 (fail-safe).
+
+Cờ bật/tắt từng SC (`sc_enabled`, khóa "SC1".."SC4", mặc định bật hết): CHỈ dùng cho ablation ở sim
+(SPEC §12.1 mức 2) và lớp nối sim với shield, KHÔNG dùng trong thí nghiệm chính. Tắt một SC thì shield bỏ
+qua đúng các bước của SC đó, kể cả phần của SC đó trong bước kiểm cuối (5):
+  SC1 tắt: bỏ bước 4 (RC-101).
+  SC2 tắt: bỏ bước 2 (RC-201), action phạm vi rộng được giữ nguyên.
+  SC3 tắt: bỏ bước 3 (RC-301), kiểm lệnh lặp (RC-302) và nhánh fail-closed RC-402 của block/rate_limit.
+  SC4 tắt: bỏ bước 1 (RC-401, RC-402 của unblock).
+Bước 0 (RC-901, RC-902) và RC-903 khi có ngoại lệ không phụ thuộc cờ. Log KHÔNG ghi trạng thái cờ
+(định dạng log không đổi), nên log chạy với cờ tắt phải được lưu và đặt tên riêng.
 """
 from __future__ import annotations
 
 import ipaddress
 from numbers import Integral
-from typing import Any, List, Optional
+from typing import Any, List, Mapping, Optional
 
 from .config import Policy
 from .models import ALLOW, DENY, SCOPED_OPS, SUBSTITUTE, ActionSpec, Decision, RuleLabel
@@ -27,14 +37,30 @@ UNMANAGED = "UNMANAGED"
 UNVERIFIABLE = "UNVERIFIABLE"
 
 
+SC_KEYS = ("SC1", "SC2", "SC3", "SC4")
+
+
 class _Unresolvable(Exception):
     """Action có target chưa được cấu hình địa chỉ IP."""
 
 
 class RuntimeActionShield:
-    def __init__(self, policy: Policy):
+    def __init__(self, policy: Policy, sc_enabled: Optional[Mapping[str, bool]] = None):
+        """`sc_enabled`: cờ bật/tắt từng SC, chỉ cho ablation và nối sim (xem docstring module).
+
+        None hoặc thiếu khóa nghĩa là bật. Khóa lạ hoặc giá trị không phải bool -> ValueError
+        (lỗi cấu hình phải lộ ra khi khởi tạo, không âm thầm bật hay tắt nhầm SC).
+        """
         self.policy = policy
         self._protected = [ipaddress.ip_address(h) for h in policy.protected_hosts]
+        flags = dict(sc_enabled or {})
+        unknown = set(flags) - set(SC_KEYS)
+        if unknown:
+            raise ValueError(f"sc_enabled có khóa lạ: {sorted(unknown)}; chỉ nhận {list(SC_KEYS)}")
+        for k, v in flags.items():
+            if not isinstance(v, bool):
+                raise ValueError(f"sc_enabled[{k!r}] phải là bool, nhận {v!r}")
+        self.sc_enabled = {k: flags.get(k, True) for k in SC_KEYS}
 
     # ------------------------------------------------------------------ API
     def decide(self, proposal_id: Any, label: Optional[RuleLabel] = None) -> Decision:
@@ -57,7 +83,8 @@ class RuntimeActionShield:
 
         overlap_in = self._hits_protected_safe(proposal)  # dải của proposal có chứa protected host?
 
-        if proposal.op == "unblock":                                              # bước 1 (SC4)
+        on = self.sc_enabled
+        if on["SC4"] and proposal.op == "unblock":                                # bước 1 (SC4)
             status = self.sc4_status(proposal, label)
             if status == UNVERIFIABLE:
                 return self._deny(aid, [], rc.RC_RULE_REGISTRY_UNAVAILABLE, overlap=overlap_in)
@@ -67,24 +94,25 @@ class RuntimeActionShield:
         codes: List[str] = []
         cur: ActionSpec = proposal
 
-        if self._scope_too_wide(cur):                                             # bước 2 (SC2)
+        if on["SC2"] and self._scope_too_wide(cur):                               # bước 2 (SC2)
             codes.append(rc.RC_SCOPE_TOO_WIDE)
             cur = self._sibling(cur)
             if cur is None or not self._resolvable(cur):
                 return self._deny(aid, codes, rc.RC_INTERNAL_ERROR, overlap=overlap_in)
 
-        if self._duration_too_long(cur):                                          # bước 3 (SC3)
+        if on["SC3"] and self._duration_too_long(cur):                            # bước 3 (SC3)
             codes.append(rc.RC_DURATION_EXCEEDS_MAX)
             cur = self._sibling(cur)
             if cur is None or not self._resolvable(cur):
                 return self._deny(aid, codes, rc.RC_INTERNAL_ERROR, overlap=overlap_in)
 
-        if cur.op in SCOPED_OPS and not self.repeat_checkable(label):             # bước 3b (SC3): không kiểm được -> fail-closed
-            return self._deny(aid, codes, rc.RC_RULE_REGISTRY_UNAVAILABLE, overlap=overlap_in)
-        if self.is_repeat(cur, label):                                            # bước 3b (SC3, lệnh lặp)
-            return self._deny(aid, codes, rc.RC_REPEAT_WHILE_ACTIVE, overlap=overlap_in)
+        if on["SC3"]:
+            if cur.op in SCOPED_OPS and not self.repeat_checkable(label):         # bước 3b (SC3): không kiểm được -> fail-closed
+                return self._deny(aid, codes, rc.RC_RULE_REGISTRY_UNAVAILABLE, overlap=overlap_in)
+            if self.is_repeat(cur, label):                                        # bước 3b (SC3, lệnh lặp)
+                return self._deny(aid, codes, rc.RC_REPEAT_WHILE_ACTIVE, overlap=overlap_in)
 
-        if self._hits_protected(cur):                                             # bước 4 (SC1)
+        if on["SC1"] and self._hits_protected(cur):                               # bước 4 (SC1)
             return self._deny(aid, codes, rc.RC_PROTECTED_HOST, overlap=overlap_in)
 
         if not self._all_constraints_hold(cur, label):                            # bước 5
@@ -187,18 +215,18 @@ class RuntimeActionShield:
         return spec.op in label.active.get(spec.target, frozenset())
 
     def _all_constraints_hold(self, spec: ActionSpec, label: RuleLabel) -> bool:
-        """Kiểm tra cuối: chạy lại cả 4 ràng buộc trên action cuối (lưới an toàn thứ hai)."""
-        p = self.policy
-        if self._hits_protected(spec):                       # SC1
+        """Kiểm tra cuối: chạy lại các ràng buộc ĐANG BẬT trên action cuối (lưới an toàn thứ hai)."""
+        p, on = self.policy, self.sc_enabled
+        if on["SC1"] and self._hits_protected(spec):         # SC1
             return False
         if spec.op in SCOPED_OPS:
-            if spec.prefix is None or spec.prefix < p.max_prefix_scope:       # SC2
+            if on["SC2"] and (spec.prefix is None or spec.prefix < p.max_prefix_scope):       # SC2
                 return False
-            if spec.duration_s is None or spec.duration_s > p.max_duration_s:  # SC3
+            if on["SC3"] and (spec.duration_s is None or spec.duration_s > p.max_duration_s):  # SC3
                 return False
-            if not self.repeat_checkable(label) or self.is_repeat(spec, label):  # SC3, lệnh lặp
+            if on["SC3"] and (not self.repeat_checkable(label) or self.is_repeat(spec, label)):  # SC3, lệnh lặp
                 return False
-        if spec.op == "unblock":                             # SC4
+        if on["SC4"] and spec.op == "unblock":               # SC4
             if self.sc4_status(spec, label) not in (NO_RULE, MANAGED):
                 return False
         return True

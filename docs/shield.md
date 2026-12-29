@@ -145,6 +145,17 @@ for step in range(T):
     # Không đưa decision.final_id về làm tín hiệu huấn luyện (theo tài liệu của nhóm).
 ```
 
+### Cờ bật/tắt từng SC (chỉ cho ablation và nối sim)
+
+```python
+shield = RuntimeActionShield(policy, sc_enabled={"SC2": False, "SC3": False})   # chỉ bật SC1 + SC4
+```
+
+- Khóa `"SC1"`..`"SC4"`, giá trị `bool`. Không truyền, truyền `None` hoặc thiếu khóa thì SC đó **bật**. Khóa lạ hoặc giá trị không phải `bool` gây `ValueError` khi khởi tạo.
+- Tắt một SC thì shield bỏ qua đúng các bước của SC đó, kể cả phần của SC đó trong bước kiểm cuối. Lệnh lặp (RC-302) và nhánh fail-closed RC-402 của block/rate_limit đi theo **SC3**. RC-402 của unblock đi theo **SC4**. Bước 0 (RC-901, RC-902) và RC-903 khi có ngoại lệ không phụ thuộc cờ.
+- **Không dùng trong thí nghiệm chính.** Log không ghi trạng thái cờ, và `policy_version` không đổi theo cờ, nên log chạy với cờ tắt phải được lưu và đặt tên riêng.
+- Test: `tests/test_shield_sc_flags.py`. Khi bật hết cờ, kết quả phải khớp bảng `tests/fixtures/sc_flags_mac_dinh.json`, bảng này sinh từ shield trước khi có cờ.
+
 ## 4. Việc bạn phải làm để nối vào hệ thống thật
 
 1. **Thay IP trong `config/policy.yaml`** (file `config/topology.json`: `slots`, `hosts`) bằng IP thật của lab. `protected_hosts` trong policy chỉ là tên host.

@@ -110,12 +110,12 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Bàn giao:** cây làm việc sạch, cho TV2 (script kiểm freeze D3 cần cây sạch).
   - **Xong khi:** cây làm việc sạch.
   - **Tình trạng (2026-12-29):** Xong. Adapter PPO, `policy.npz`, golden, sửa `isolate_web`, dữ liệu pilot và docs đã commit (`e0acbad`, `81343c9`, `80efbce`, `b415f6c`); `git status` sạch. Chưa push.
-- [ ] **A5 · TV2 · Chặn TV2: Cờ bật/tắt từng SC**
+- [x] **A5 · TV2 · Chặn TV2: Cờ bật/tắt từng SC**
   - **Cần có:** không.
   - **Nhiệm vụ:** thêm cờ bật/tắt từng SC vào shield, mặc định bật hết, hành vi không đổi.
   - **Bàn giao:** tên tham số bật/tắt từng SC, báo cho TV3 và TV1; dùng cho TV2 (lớp nối B4, ablation F6, tag freeze E1).
   - **Xong khi:** test chứng minh mặc định không đổi hành vi và từng cờ tắt đúng SC.
-  - **Tình trạng (2026-12-29):** Chưa. Không thấy cờ bật/tắt SC trong `shield/` (grep một số từ khóa, chưa đọc kỹ).
+  - **Tình trạng (2026-12-29, `minanh`):** Xong. Tham số `RuntimeActionShield(policy, sc_enabled=None)`, khóa `"SC1"`..`"SC4"`, mặc định bật hết (#60, chờ nhóm xác nhận). Tắt một SC bỏ cả phần của SC đó ở bước kiểm cuối; RC-302 và RC-402 của block/rate_limit đi theo SC3. `tests/test_shield_sc_flags.py` 68 test: mặc định khớp bảng sinh từ shield trước khi có cờ (22 ID × 6 nhãn), từng cờ tắt đúng SC đó, hai cấu hình ablation. Chỉ cho ablation và nối sim, không dùng trong thí nghiệm chính; log không ghi trạng thái cờ. Còn: báo tên tham số cho TV3 và TV1.
 - [x] **A4 · TV2 · Chặn TV1, TV2: Tiêu chí loại episode**
   - **Cần có:** không.
   - **Nhiệm vụ:** chỉ loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; loại thì chạy lại cùng seed.
