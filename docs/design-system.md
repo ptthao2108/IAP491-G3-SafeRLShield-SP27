@@ -88,7 +88,7 @@ Trạng thái: **CHỐT** (Thảo hoặc nhóm chốt), **ĐÃ ĐO**, **KẾ TH�
 
 ---
 
-## 4. Checker độc lập (SPEC §9.1)
+## 3. Checker độc lập (SPEC §9.1)
 
 Trạng thái 2026-12-27: đã nối vào `lab/runner.py` (mục 3.5); đã chạy thử 2 episode ngắn trên lab thật (pilot), chưa chấm episode nào của thí nghiệm chính. Người làm: TV1 (`docs/Task.md` cụm 2).
 
@@ -182,7 +182,7 @@ Cách code hiểu:
 
 ---
 
-## 6. Đo nền: CPU attacker và mức HTTP flood
+## 4. Đo nền: CPU attacker và mức HTTP flood
 
 Ngày đo 2026-12-24. Người đo: Thảo (TV1). Các lựa chọn dưới đây do Thảo chốt; giảng viên chưa xem lại.
 
@@ -297,7 +297,7 @@ Nguồn: mục B ở `results/baseline/muc_B_20261225_000808/`, `muc_B_vm_202612
 
 ---
 
-## 7. Căn cứ từng giá trị trong `config/experiment.yaml`
+## 5. Căn cứ từng giá trị trong `config/experiment.yaml`
 
 Chuyển từ chú thích của file config (2026-12-25 đêm) để config chỉ còn giá trị đã chốt; chữ giữ nguyên, chỉ nối lại các dòng blockquote. Mục nào có tên `chosen.<khóa>` là giá trị trong mục `chosen` của config.
 

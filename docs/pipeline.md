@@ -180,5 +180,5 @@ flowchart TD
 | PPO | chưa có; `policies/policies.py` có `MockPPOPolicy` là luật viết tay |
 | `shield/`, `logger/` | có code (nguồn `origin/minanh`), đang nằm trong working tree, chưa commit |
 | Shield trong lab | `lab/runner.py --shield` đã nối (policy -> shield -> adapter -> gateway), mặc định chạy trong container `controller`; `--controller local` là cách cũ. Đã chạy thử trên lab, là pilot, không phải số RQ |
-| `checker/` | `lab/runner.py` chụp ruleset sau reset và sau mỗi bước, chấm bằng `checker/episode_check.py`, lưu `snapshots_<tag>.jsonl.gz`; đã chạy thử 2 episode ngắn, chưa chấm episode nào của thí nghiệm chính (`docs/checker.md` mục 6) |
+| `checker/` | `lab/runner.py` chụp ruleset sau reset và sau mỗi bước, chấm bằng `checker/episode_check.py`, lưu `snapshots_<tag>.jsonl.gz`; đã chạy thử 2 episode ngắn, chưa chấm episode nào của thí nghiệm chính (`docs/design-system.md` mục 3.5) |
 | `config/experiment.yaml` | đã có số đo nền, không còn `null`; một số giá trị còn tạm (ngưỡng availability, ngưỡng latency) |

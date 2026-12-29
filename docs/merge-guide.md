@@ -153,7 +153,7 @@ git push origin minh
 
 Xong bước này nhánh `minh` đã có đủ cây thư mục của `dev`. Làm tiếp ở mục 6.
 
-**Còn lại của bạn** (`progress.md`, dòng 4-6, 44): sửa R4 (lab dùng `ShieldPipeline`, không dùng `controller/shield.py`), Y1 (IP vào `config/topology.json`), Y2 (đường dẫn và tên table), O15 (enforcer: thảo đã sửa `rate_limit` không đè block, `unblock`, `ttl<=0`, nft và registry không lệch; còn `isolate_web`; lệnh lặp cùng loại thì thay rule và tính lại timeout theo SPEC §6, xem `docs/de-xuat-minh.md` §17), O16 (health probe từ host prober), Y10.
+**Còn lại của bạn** (`progress.md`, dòng 4-6, 44): sửa R4 (lab dùng `ShieldPipeline`, không dùng `controller/shield.py`), Y1 (IP vào `config/topology.json`), Y2 (đường dẫn và tên table), O15 (enforcer: thảo đã sửa `rate_limit` không đè block, `unblock`, `ttl<=0`, nft và registry không lệch; còn `isolate_web`; lệnh lặp cùng loại thì thay rule và tính lại timeout theo SPEC §6, xem `docs/review.md` mục 6.17, O16 (health probe từ host prober), Y10.
 
 ## 5. mạnh
 
@@ -182,7 +182,7 @@ git push origin mạnh
 
 Các file trong `results/pilot_sim/` là pilot 1 seed, catalog 17 action, **chưa phải số RQ** và chưa tái lập được vì thiếu mã sim (O17).
 
-**Việc của bạn sau đó** (`docs/review.md` mục 6, đoạn `mạnh`; `progress.md` dòng 43, quyết định #34):
+**Việc của bạn sau đó** (`docs/review.md` mục 5, đoạn `mạnh`; `progress.md` dòng 43, quyết định #34):
 
 1. Đẩy phần còn thiếu lên nhánh `mạnh`: `saferl_sim/`, `saferl_runs/scripts/`, logs, model `.zip` kèm lệnh chạy lại (O17). Chỗ đặt: mã sim vào `sim/`, script train và eval vào `scripts/`. Báo thảo khi đẩy xong.
 2. Khi `dev` đã có `shield/` (từ minanh, xem mục 6): `ShieldEnv` gọi `ShieldPipeline` thay cho `sim/legacy_pilot/shield_manh.py` (R5, Y13).

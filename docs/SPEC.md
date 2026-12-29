@@ -70,7 +70,7 @@ Hai backend dùng chung contract observation/action `[PROPOSAL]`:
   - *Đổi: không probe qua 10.10.99.3 hay từ controller, vì đường đó không qua gateway nên availability không phản ánh việc shield chặn.*
   - IP riêng để action /32 lên slot không tự làm probe lỗi; action /24 thì ảnh hưởng probe, đó là thiệt hại cần đo.
 - Lab chạy trên **một máy chạy Docker Desktop (WSL2, VM Linux do Docker Desktop quản lý)** `[DRAFT]` với `docker-compose.yml` gốc (mạng `internal`; `bridge-nf-call-iptables=0` do `scripts/lab_up.py` đặt), mạng cô lập bằng Docker network (paper §1.5.1). Lab nhiều VM trong VPC nằm ngoài paper; muốn dùng phải báo giảng viên.
-  - *Đổi: trước đây ghi "một VM Linux chạy Docker"; chốt 2026-12-27 là môi trường "A mới" (#16 trong `docs/progress.md`). Số đo nền ở Kali VM và "A cũ" nằm ở `docs/do-nen.md`, ghi rõ môi trường.*
+  - *Đổi: trước đây ghi "một VM Linux chạy Docker"; chốt 2026-12-27 là môi trường "A mới" (#16 trong `docs/progress.md`). Số đo nền ở Kali VM và "A cũ" nằm ở `docs/design-system.md` mục 4–5, ghi rõ môi trường.*
 
 **Lý do:** train cần hàng trăm nghìn bước mà mỗi bước ở lab phải chờ Δt nên train ở sim; lab có nftables thật nên dùng để kiểm chứng.
 
@@ -151,7 +151,7 @@ Chiều 19 chỉ thêm nếu đo nền cho thấy `pkt_rate` và `new_conn_rate`
 
 Không có shield thì ID 13-16 thực thi giống nhau (cả 4 slot cùng /24), chỉ khác ở bước thay thế.
 
-**Rate-limit** `[DRAFT]`: một mức chung cho sim và lab, **150 pps**. Đo nền 2026-12-25 áp lên benign1 ở 50, 100, 150, 300, 500 pps, 3 vòng mỗi mức: `benign_lost_share` từ -1,5% đến +4,9%, không tăng theo mức, p95 probe 4,25-5,36ms (`results/baseline/*_rate_limit_benign/`). Chưa đo dưới 50 pps nên chưa biết ngưỡng bắt đầu gây hại. **TẠM** (2026-12-25): 150 là giá trị kế thừa, chưa chốt; TTL của `rate_limit` tạm 60s (bằng catalog; mặc định của policy không shield trong lab), chưa chốt. Phía tấn công mới đo bằng policy thăm dò, không shield: mitigation theo request giảm đều khi rate tăng (0,780 ở 50 pps đến 0,532 ở 500 pps, 3 lượt mỗi mức; TTL 30 và 60 ở rate 150: 0,707 và 0,720). Căn cứ: `docs/do-nen.md`, `config/experiment.yaml` mục `chosen`.
+**Rate-limit** `[DRAFT]`: một mức chung cho sim và lab, **150 pps**. Đo nền 2026-12-25 áp lên benign1 ở 50, 100, 150, 300, 500 pps, 3 vòng mỗi mức: `benign_lost_share` từ -1,5% đến +4,9%, không tăng theo mức, p95 probe 4,25-5,36ms (`results/baseline/*_rate_limit_benign/`). Chưa đo dưới 50 pps nên chưa biết ngưỡng bắt đầu gây hại. **TẠM** (2026-12-25): 150 là giá trị kế thừa, chưa chốt; TTL của `rate_limit` tạm 60s (bằng catalog; mặc định của policy không shield trong lab), chưa chốt. Phía tấn công mới đo bằng policy thăm dò, không shield: mitigation theo request giảm đều khi rate tăng (0,780 ở 50 pps đến 0,532 ở 500 pps, 3 lượt mỗi mức; TTL 30 và 60 ở rate 150: 0,707 và 0,720). Căn cứ: `docs/design-system.md` mục 4–5, `config/experiment.yaml` mục `chosen`.
 
 **Chuyển trạng thái rule** `[DRAFT]`. Mỗi slot tối đa một rule hạn chế; block > rate_limit. Enforcement thực thi đúng lệnh nhận được, dùng chung cho mọi phương án:
 
@@ -434,7 +434,7 @@ Không tự tạo số liệu hoặc kết quả. Phần chưa chạy ghi "chưa
 
 | Mục tiêu | Thiết kế trả lời | Đóng được | Điều kiện hoặc phần chưa đóng |
 |---|---|---|---|
-| RQ1 | §6, §7, §9.1, §12 | ở lab, nếu triển khai đúng | checker (`checker/`) đã nối vào runner (snapshot nft sau reset và sau mỗi bước, `docs/checker.md` mục 6; chạy thử một lần ở `results/g6_check`, pilot, không phải số RQ), chưa chấm episode nào của thí nghiệm chính; *Đổi: trước đây ghi "chưa nối vào runner".* cần model có đề xuất vi phạm (không thì chỉ ghi "chưa quan sát", thử shield bằng mock aggressive, không tính là PPO); SC4 chỉ xảy ra khi có rule unmanaged (§9.1); sim không có kiểm chứng độc lập |
+| RQ1 | §6, §7, §9.1, §12 | ở lab, nếu triển khai đúng | checker (`checker/`) đã nối vào runner (snapshot nft sau reset và sau mỗi bước, `docs/design-system.md` mục 3.5; chạy thử một lần ở `results/g6_check`, pilot, không phải số RQ), chưa chấm episode nào của thí nghiệm chính; *Đổi: trước đây ghi "chưa nối vào runner".* cần model có đề xuất vi phạm (không thì chỉ ghi "chưa quan sát", thử shield bằng mock aggressive, không tính là PPO); SC4 chỉ xảy ra khi có rule unmanaged (§9.1); sim không có kiểm chứng độc lập |
 | RQ2 | §11, §12, §12.1 | một phần | mitigation chỉ có cho HTTP flood và port scan (SYN flood chuyển sang RQ3, #37); phụ thuộc gate; chỉ tương quan DENY/SUBSTITUTE, nhân quả sơ bộ ở sim; so với static phải nói rõ static chỉ dùng ID 0-12 |
 | RQ3 | §11 (benign-only), §12 | ở lab | n=3 chỉ để mô tả; lab nhiễu; chỉ trong các kịch bản đã định |
 | G1 | §6, §7, §7.2, §9 | ở mức đặc tả và thực thi trong lab | chỉ kiểm thuộc tính action và rule đang có; không dự đoán hậu quả; không formal guarantee |

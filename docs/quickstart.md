@@ -82,4 +82,4 @@ docker compose down
 ## Lưu ý
 
 - Gateway API (`:8000`) không xác thực, chỉ nhận nguồn trong `GATEWAY_API_ALLOW` (mặc định loopback, controller `10.10.99.10`, `10.10.99.254`); nguồn khác nhận 403.
-- Đo nền và sweep ngưỡng (`scripts/baseline.py`, `scripts/threshold_sweep.py`) dài hàng giờ và sinh tải lớn; xem `docs/do-nen.md` và `docs/progress.md` trước khi chạy.
+- Đo nền và sweep ngưỡng (`scripts/baseline.py`, `scripts/threshold_sweep.py`) dài hàng giờ và sinh tải lớn; xem `docs/design-system.md` mục 4–5 và `docs/progress.md` trước khi chạy.

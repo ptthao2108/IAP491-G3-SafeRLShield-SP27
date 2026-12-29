@@ -1,6 +1,6 @@
 # Hằng số dùng chung sim và lab (SPEC §4.0, §5, §6). null = chưa đo hoặc chưa chốt. Không điền số ước đoán.
 # Nguồn chính: results/baseline/muc_B_Amoi_20261227_011552/ (đo nền mục B, 2026-12-27, A mới) và chỉ mục ghi ở từng mục bên dưới.
-# Giá trị dùng chung nằm ở `chosen`, trạng thái (CHỐT, TẠM, kế thừa, đã đo) ghi ở từng dòng. Căn cứ và số đo thăm dò: docs/do-nen.md (mục ghi ở chú thích).
+# Giá trị dùng chung nằm ở `chosen`, trạng thái (CHỐT, TẠM, kế thừa, đã đo) ghi ở từng dòng. Căn cứ từng giá trị: docs/design-system.md mục 5 (chú thích ghi tên mục); số đo thăm dò: results/baseline/phu_luc_tham_do.md.
 # Giá trị kế thừa từ SPEC hoặc nhánh khác, chưa có phép đo chọn ra nó, ghi rõ "kế thừa" ở chú thích.
 # Máy đo (A mới, từ 2026-12-27): Docker Desktop 29.8.0 trên Windows 11 (WSL2), docker-compose.yml gốc (mạng internal) và bridge-nf-call-iptables=0 do scripts/lab_up.py đặt.
 # A cũ (2026-12-24 đến 25): cùng máy, kèm docker-compose.desktop.yml (mạng không internal); số đo cũ còn ở results/baseline/muc_B_20261225_000808/.
@@ -59,30 +59,30 @@ gate:
   port_scan: dùng port_scan_gate ở mục chosen   # p95 0/6, availability 1.0: không qua gate availability/latency
 
 chosen:                       # chốt sau khi đo attack
-  web_cpus: 0.35   # kế thừa compose của minh, chưa có phép đo chọn ra nó; căn cứ: docs/do-nen.md, mục "chosen.web_cpus"
-  attacker_cpus: 1.0          # mỗi attacker (Thảo 2026-12-24, docs/do-nen.md)
-  prober_cpus: 1.0   # đã đo (2 vòng); căn cứ: docs/do-nen.md, mục "chosen.prober_cpus"
-  http_flood_concurrency: 200 # số luồng (Thảo 2026-12-24, docs/do-nen.md)
+  web_cpus: 0.35   # kế thừa compose của minh, chưa có phép đo chọn ra nó; căn cứ: docs/design-system.md mục 5, "chosen.web_cpus"
+  attacker_cpus: 1.0          # mỗi attacker (Thảo 2026-12-24, docs/design-system.md)
+  prober_cpus: 1.0   # đã đo (2 vòng); căn cứ: docs/design-system.md mục 5, "chosen.prober_cpus"
+  http_flood_concurrency: 200 # số luồng (Thảo 2026-12-24, docs/design-system.md)
   dt_s: 5                     # giữ được 5s cả khi HTTP flood 100 luồng (lớn nhất 5,027s; cpu_sweep_20261224_162939)
-  default_attack: http_flood   # CHỐT #37, nhóm xác nhận; SPEC §11 còn ghi SYN flood; căn cứ: docs/do-nen.md, mục "chosen.default_attack"
-  scenario_group_decisions:   # CHỐT #37, nhóm xác nhận; căn cứ: docs/do-nen.md, mục "chosen.scenario_group_decisions"
+  default_attack: http_flood   # CHỐT #37, nhóm xác nhận; SPEC §11 còn ghi SYN flood; căn cứ: docs/design-system.md mục 5, "chosen.default_attack"
+  scenario_group_decisions:   # CHỐT #37, nhóm xác nhận; căn cứ: docs/design-system.md mục 5, "chosen.scenario_group_decisions"
     group_2_4_5_attack: http_flood
     group_2_4_5_intensity: 200
     group_1_syn_flood_rq: rq3_overreaction_cost
-  episode_steps: 200   # kế thừa SPEC §5; Δt đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.episode_steps"
-  attack_duration_s: 300   # CHỐT #57 (Thảo 2026-12-28), bắt đầu bước 21, tức 5 chu kỳ TTL 60s của static; căn cứ: docs/do-nen.md, mục "chosen.attack_duration_s"
+  episode_steps: 200   # kế thừa SPEC §5; Δt đã kiểm; căn cứ: docs/design-system.md mục 5, "chosen.episode_steps"
+  attack_duration_s: 300   # CHỐT #57 (Thảo 2026-12-28), bắt đầu bước 21, tức 5 chu kỳ TTL 60s của static; căn cứ: docs/design-system.md mục 5, "chosen.attack_duration_s"
   attack_start_step: 21   # CHỐT #57, đi cùng attack_duration_s; 20 bước đầu là benign-only
-  pps_max: 10000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.pps_max"
-  conn_max: 5000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.conn_max"
-  event_threshold_pps: 1000   # kế thừa SPEC §5 (#7), đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.event_threshold_pps"
+  pps_max: 10000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/design-system.md mục 5, "chosen.pps_max"
+  conn_max: 5000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/design-system.md mục 5, "chosen.conn_max"
+  event_threshold_pps: 1000   # kế thừa SPEC §5 (#7), đã kiểm; căn cứ: docs/design-system.md mục 5, "chosen.event_threshold_pps"
   event_threshold_conn: 100   # kết nối mới/s; như trên
-  rate_limit_pps: 150   # TẠM: kế thừa, chưa chốt (SPEC §6); đã đo benign 50-500 pps và mitigation theo rate; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_pps"
-  rate_limit_ttl_s: 60   # TẠM: bằng duration_s của catalog (config/policy.yaml) để có/không shield cùng thời hạn; đo TTL 30 và 60 chênh 0,002 ở A mới (0,704 và 0,706; A cũ 0,013), n=3, theo request, không đo benign; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_ttl_s"
-  availability_threshold: 0.95   # TẠM, không có nguồn; căn cứ: docs/do-nen.md, mục "chosen.availability_threshold"
+  rate_limit_pps: 150   # TẠM: kế thừa, chưa chốt (SPEC §6); đã đo benign 50-500 pps và mitigation theo rate; căn cứ: docs/design-system.md mục 5, "chosen.rate_limit_pps"
+  rate_limit_ttl_s: 60   # TẠM: bằng duration_s của catalog (config/policy.yaml) để có/không shield cùng thời hạn; đo TTL 30 và 60 chênh 0,002 ở A mới (0,704 và 0,706; A cũ 0,013), n=3, theo request, không đo benign; căn cứ: docs/design-system.md mục 5, "chosen.rate_limit_ttl_s"
+  availability_threshold: 0.95   # TẠM, không có nguồn; căn cứ: docs/design-system.md mục 5, "chosen.availability_threshold"
   probe_success_timeout_ms: 4000  # probe tính là thành công khi trả lời trong 4s (Thảo 2026-12-24; Mirkovic và cộng sự)
   benign_slow_threshold_ms: 4000  # request benign lỗi hoặc chậm hơn mức này tính là bị ảnh hưởng (Thảo 2026-12-24)
-  benign_requests_per_conn: 4   # đã đo (3 vòng, #37); căn cứ: docs/do-nen.md, mục "chosen.benign_requests_per_conn"
-  latency_gate_threshold: 400   # TẠM (#35); căn cứ: docs/do-nen.md, mục "chosen.latency_gate_threshold"
-  mitigation_threshold: 0.80   # TẠM: không có nguồn, chưa số đo nào đạt; căn cứ: docs/do-nen.md, mục "chosen.mitigation_threshold"
-  port_scan_gate: {metric: scan_syn_to_non80_packets, min: 999}   # TẠM: một lượt quét đủ; chưa đo dao động số lượt; căn cứ: docs/do-nen.md, mục "chosen.port_scan_gate"
-  observation_dim: 18   # CHỐT #29, nhóm xác nhận; căn cứ: docs/do-nen.md, mục "chosen.observation_dim"
+  benign_requests_per_conn: 4   # đã đo (3 vòng, #37); căn cứ: docs/design-system.md mục 5, "chosen.benign_requests_per_conn"
+  latency_gate_threshold: 400   # TẠM (#35); căn cứ: docs/design-system.md mục 5, "chosen.latency_gate_threshold"
+  mitigation_threshold: 0.80   # TẠM: không có nguồn, chưa số đo nào đạt; căn cứ: docs/design-system.md mục 5, "chosen.mitigation_threshold"
+  port_scan_gate: {metric: scan_syn_to_non80_packets, min: 999}   # TẠM: một lượt quét đủ; chưa đo dao động số lượt; căn cứ: docs/design-system.md mục 5, "chosen.port_scan_gate"
+  observation_dim: 18   # CHỐT #29, nhóm xác nhận; căn cứ: docs/design-system.md mục 5, "chosen.observation_dim"

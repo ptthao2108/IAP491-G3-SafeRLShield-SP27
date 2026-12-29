@@ -1,6 +1,6 @@
 # Phụ lục: số đo thăm dò đã gỡ khỏi `config/experiment.yaml`
 
-Chuyển nguyên văn từ `docs/do-nen.md` (nay gộp vào `docs/design-system.md`). Thông số và căn cứ đã chốt ở `docs/design-system.md` mục 2 và 7.
+Chuyển nguyên văn từ `docs/do-nen.md` (nay gộp vào `docs/design-system.md`). Thông số và căn cứ đã chốt ở `docs/design-system.md` mục 2 và 5.
 
 Không phải mức chốt, không phải số RQ, code không đọc. Giữ nguyên văn khối YAML cũ. Code `run_brute_force`, `run_shrew` nhắc trong các khối này đã xóa (#37); chỉ còn số đo.
 

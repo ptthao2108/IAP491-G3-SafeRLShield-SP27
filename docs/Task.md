@@ -35,13 +35,13 @@ Tất cả thời lượng chạy hiện tại đều là ước tính chưa đo
 - [ ] **Freeze** (29/12, 20:00): Tag `freeze-v1` (ít nhất 1 model). Chưa đến hạn.
   - [ ] Chưa có tag nào (`git tag` rỗng).
   - [ ] Chưa có script kiểm điều kiện freeze.
-  - [ ] Chưa thấy tài liệu tiêu chí loại episode (chỉ có một câu trong `docs/checker.md`).
+  - [ ] Chưa thấy tài liệu tiêu chí loại episode (chỉ có một câu trong `docs/design-system.md` mục 3).
 - [ ] **75%** (31/12, 18:00): **60 episode hợp lệ, có bảng RQ.** Chưa đến hạn; chưa có episode test hợp lệ nào.
 
 ### **Việc thêm còn mở (không có trong kế hoạch gốc)**
 
 - [ ] Chốt giá trị TẠM và kế thừa trong `config/experiment.yaml` (`rate_limit_pps`, `rate_limit_ttl_s`, `attack_duration_s`, `mitigation_threshold`, `availability_threshold`, `latency_gate_threshold`; kế thừa chưa kiểm: `web_cpus`, `measure.*`) và chạy lại sweep 96 episode ở môi trường mới (`docs/progress.md`; chưa chạy, dry-run 2026-12-27: 96 episode, ước 3,7 giờ). Ngưỡng `static_rules` hiện là giá trị kế thừa chưa kiểm (scan 12, SYN 12 và 6, HTTP 25 pps hoặc 8 kết nối): bản nháp đo 2026-12-27 cho thấy nó rate_limit benign1 ngay bước 1 khi chưa có tấn công (`results/q3_check/`).
-- [ ] Đưa `models/model1/` và sim `7f06b39` vào `thảo` (`thảo` mới merge `origin/mạnh` đến `81459db`, `775906e`).
+- [x] ~~Đưa `models/model1/` và sim `7f06b39` vào `thảo`.~~ Xong (2026-12-28, merge `origin/mạnh` `7f06b39`; sửa `sim/env.py:51` cho khoảng A mới; `pytest -q` 1047 passed với venv có `gymnasium`). Model1 nạp được vào lab qua `--policy ppo` (xem Cụm 3, TV1).
 - [ ] Sửa lỗi sim và model 1 rồi train lại: sim không gia hạn rule theo SPEC §6, model suy biến (59% hành động là `unblock`, số của nhánh, chưa tái lập), lệch `latency_p95`, `terminated` thay vì `truncated` (`docs/review.md` O23, O24, O25, Y18).
 - [x] ~~Cập nhật kỳ vọng hai ca `tests/test_policies_mock.py::test_mock_aggressive_22_id_moi_vi_pham_deu_bi_can_thiep` (`khong_co_active`, `registry_loi`): shield DENY nhiều hơn kỳ vọng fail-open cũ của `minanh`.~~ Xong: bản `minanh` `e7c54b9` đã sửa kỳ vọng và có trên `thảo`; `python -m pytest -q --ignore=tests/test_sim_env.py` 1040 passed, 0 failed (2026-12-28).
 - [x] ~~Sửa hoặc bỏ `tests/test_checker_fixtures.py` (import `parse_ruleset`, API khác bản `thảo`).~~ Xong: bản `minanh` `e7c54b9` đã đổi sang `parse_rules` và có trên `thảo`; file này nằm trong 1040 passed (2026-12-28).
@@ -98,6 +98,7 @@ Từ thời điểm freeze 29/12, 20:00 đến 31/12, 18:00 còn 46 giờ.
 - [ ] **TV4:** Xây dựng `scripts/baseline.py` (24/12), generator 7 kịch bản theo seed và định dạng file kết quả.
   - [x] ~~`scripts/baseline.py` có và đã chạy trên lab (`results/baseline/`).~~
   - [ ] Generator 7 kịch bản theo seed: chưa thấy (scenario-runner nhóm 2-5 chưa viết, `docs/progress.md`). Đã có seed cho phần ngẫu nhiên của traffic (`lab.runner --scenario-seed`).
+  - *Chốt tạm 2026-12-29 (#59, chờ TV4 đối chiếu):* `scenario_seed` phải đổi IP attacker (seed chẵn `attacker1`, lẻ `attacker2` cho kịch bản một attacker); lịch cố định (#57), cường độ cố định (#37). Hiện `--scenario-seed` chỉ đặt hạt `random`, không đổi kịch bản (pilot 2026-12-29: ba seed cho kết quả giống hệt). Nhóm 2–5 chưa có quy tắc theo seed, TV4 quyết khi viết generator; chưa cài vào code.
   - [ ] Định dạng file kết quả: chưa thấy file mô tả riêng trong `docs/`.
   - [ ] **Verify:** Sinh được kịch bản theo seed; định dạng kết quả được ghi vào `docs/`.
 
@@ -106,7 +107,7 @@ Từ thời điểm freeze 29/12, 20:00 đến 31/12, 18:00 còn 46 giờ.
 - [x] ~~`experiment.yaml` (đủ trường; giá trị TẠM xem "Việc thêm còn mở").~~
 - [x] ~~Shield vượt qua kiểm thử.~~
 - [x] ~~Khung simulator (scaffold `81459db`, `reset()` và `step()` chạy được).~~
-- [x] ~~Định dạng log kết quả: decision log theo SPEC §8, `logger/log_schema.py` (có nhóm trường tái lập); snapshot và summary mô tả ở `docs/checker.md`.~~
+- [x] ~~Định dạng log kết quả: decision log theo SPEC §8, `logger/log_schema.py` (có nhóm trường tái lập); snapshot và summary mô tả ở `docs/design-system.md` mục 3.~~
 
 **Dự phòng:** Nếu `baseline.py` chưa hoàn thành kịp, TV1 sử dụng `./run_baseline.sh` trên nhánh `minh`.
 
@@ -115,7 +116,7 @@ Từ thời điểm freeze 29/12, 20:00 đến 31/12, 18:00 còn 46 giờ.
 - [x] ~~**TV3:** Hiệu chỉnh simulator theo `experiment.yaml`; train model 1 (seed 0–9.999, không có shield). **Deadline:** 27/12, 20:00.~~
   - [x] ~~Hiệu chỉnh sim theo `config/experiment.yaml` và train model 1 ở `origin/mạnh`.~~
   - [x] ~~**Verify:** Model 1 được lưu kèm log training và checksum (xem mốc "Model 1").~~
-  - Lưu ý: sim có lỗi và model suy biến, chưa vào `thảo`, chưa tái tạo số nào (xem "Việc thêm còn mở").
+  - Lưu ý: sim có lỗi và model suy biến (đã vào `thảo` 2026-12-28), chưa tái tạo số nào (xem "Việc thêm còn mở").
 - [x] ~~**TV1:** Xây dựng checker độc lập (parser nft riêng, không import `shield/`, `lab/`, `gateway/`); runner chạy 4 phương án và lưu snapshot thô.~~
   - [x] ~~Checker độc lập có (`checker/nft_reader.py`, `ruleset_check.py`, `rule_age.py`, `episode_check.py`); `grep` import `shield`, `lab`, `gateway` trong `checker/` rỗng (đã chạy).~~
   - [x] ~~**Verify:** Test quét import thành công: `tests/test_rq1_metrics.py`, `tests/test_ruleset_check.py`, `tests/test_sc3_rule_age.py` pass.~~
@@ -136,18 +137,21 @@ Từ thời điểm freeze 29/12, 20:00 đến 31/12, 18:00 còn 46 giờ.
 
 **Báo cáo và deliverables cuối cụm:**
 
-- [ ] Model 1 (có ở `origin/mạnh`, chưa vào `thảo`, chưa dùng được).
+- [ ] Model 1 (đã vào `thảo` 2026-12-28, nạp được vào lab qua `--policy ppo`; đã chạy pilot 2026-12-29, `results/ppo_pilot/`, 6 episode; chỉ kiểm đường ống vì model suy biến, O24).
 - [ ] Checker và fixture.
 - [ ] Hash bộ test.
 
 ### **Cụm 3 (28–29/12): Pilot và freeze**
 
-Chưa đến hạn.
+Đang trong hạn (freeze `freeze-v1` 29/12, 20:00). TV1 xong phần pilot (2026-12-29); TV2, TV3, TV4 chưa xong.
 
-- [ ] **TV1:** Chạy pilot bằng model 1, seed 20.000–20.099, với số lượng episode giới hạn.
-  - [ ] **Verify:** `off` và `on` chạy hoàn tất; checker đọc được snapshot; có số đo sơ bộ thời gian một episode.
-  - [ ] **Cổng quyết định:** Nếu vượt 46 phút/episode, 60 episode không thể hoàn thành trong thời gian còn lại. Phải báo thầy ngay.
-  - Ghi chú: lab chưa nạp được model PPO thật (chỉ `ppo_mock`; `controller/` và `policies/` không có đoạn nạp model). Chưa có số đo thực thời gian một episode 200 bước (tổng 108 episode ≈ 30,5 giờ ở SPEC §11 là phép tính từ số đo, không phải đo trực tiếp).
+- [ ] **TV1:** Chạy pilot bằng model 1, seed 20.000–20.099, với số lượng episode giới hạn. Phần kiểm đường ống xong (2026-12-29); còn mục con chờ TV3 bên dưới nên chưa tích.
+  - [x] ~~**Verify:** `off` và `on` chạy hoàn tất; checker đọc được snapshot; có số đo sơ bộ thời gian một episode.~~ Xong (pilot, `model1`, `http_flood` 200 luồng, 200 bước, cắm sạc; `results/ppo_pilot/`): seed 20000, 20001, 20002 × `off`/`on`, 6 episode đều exit 0, 201 snapshot mỗi episode, khóa `checker` có trong summary; thời gian cả lệnh 1018–1019 s, tức khoảng 17,0 phút, gồm reset 6,1–6,2 s. Ba seed cho quyết định giống hệt nhau vì `scenario_seed` trong lab chỉ đặt hạt cho `random` của `attack_runner` và `locustfile`, không đổi lịch tấn công, IP attacker hay cường độ (lệch SPEC §11, xem `docs/progress.md` 2026-12-29 và #59); chạy thêm seed 20003–20099 theo cách này không thêm thông tin, nên chưa chạy.
+  - [x] ~~**Cổng quyết định:** Nếu vượt 46 phút/episode, 60 episode không thể hoàn thành trong thời gian còn lại. Phải báo thầy ngay.~~ Chưa vượt: 17,0 phút so với 46 phút (6 episode PPO và 9 episode No-op, tất cả 1017–1019 s; dao động giữa các lần rất nhỏ vì bước dài cố định 5 s).
+  - [x] ~~Nạp model PPO vào lab: `--policy ppo --model models/model1/policy.npz` (2026-12-28). `scripts/export_ppo_npz.py` xuất `model.zip` ra `.npz`, `lab/ppo_policy.py` forward bằng numpy trong container `controller` (không cần torch; kiểm numpy khớp SB3 trên 300 observation golden, 500 observation ngẫu nhiên và trong container thật; `docker-compose.yml` mount thêm `./models` chỉ đọc vào `controller`). `pytest -q` 1100 passed. Đã chạy một episode `off` và một `on` trên lab thật (xem Verify bên dưới).~~
+  - [x] ~~No-op 3 lần mỗi seed (mẫu số mitigation, SPEC §11).~~ Xong cho seed 20000–20002 (`results/noop_pilot/`, 9 episode exit 0): request từ attacker1 83.988–87.747 (độ lệch chuẩn 1,34%). Mitigation tính thử PPO `off` 0,983–0,984, `on` 0,910–0,912; gate HTTP flood chưa chốt nên chỉ là số tham khảo của pilot.
+  - [ ] **Chờ TV3:** train lại model 1 trên sim đã hiệu chỉnh lại theo số đo A mới (O23, O24, O27; kịch bản sim khớp #57 và #59), rồi chạy lại pilot `off`/`on` với model mới và No-op cùng seed để đóng pilot. Bản pilot hiện có (`results/ppo_pilot/`, `results/noop_pilot/`, model1 cũ suy biến) chỉ kiểm đường ống, không dùng làm số báo cáo. Chạy lại cần #59 cài vào code trước (hiện `scenario_seed` chưa đổi kịch bản); thời gian ước tính 17 phút mỗi episode.
+  - Ghi chú: thời gian một episode 200 bước đã đo (1017–1019 s, 15 episode); tổng 108 episode ≈ 30,5 giờ ở SPEC §11 vẫn là phép tính, chưa chạy đủ.
 - [ ] **TV2:** Viết tiêu chí loại episode; chạy script kiểm tra điều kiện freeze (model, config, shield và checker đã commit; hash bộ test có từ trước); tạo tag `freeze-v1` lúc 29/12, 20:00.
   - [ ] Tiêu chí loại episode: chưa có tài liệu riêng.
   - [ ] Script kiểm tra điều kiện freeze: chưa có.
