@@ -16,7 +16,7 @@ nhánh của bạn  ──(1) merge dev vào đây──►  nhánh của bạn 
 ## 1. Quy tắc cứng
 
 1. Không merge, không push vào `main`.
-2. Không `push --force`, kể cả lên nhánh của mình sau khi đã đưa vào `dev`.
+2. Không `push --force` lên `dev` và `main`. Nhánh cá nhân thì chủ nhánh tự quyết.
 3. Không commit `.pyc`, `/logs/` ở thư mục gốc, `test_private/`, `.claude/`, file khóa hay `.env`.
 4. Con số nào nêu ra phải truy được về một lần chạy (lệnh, log, thư mục kết quả). Chưa chạy thì ghi **chưa chạy**. Chưa đo thì ghi "kế thừa, chưa kiểm". Không bịa số.
 5. Code lệch `docs/SPEC.md` thì **báo lại nhóm, không sửa SPEC cho khớp code**.
@@ -105,7 +105,7 @@ Phạm vi đóng băng do nhóm chốt (đề xuất ở `docs/newtask.md` mục
 | `git push origin dev` bị từ chối | `dev` vừa đổi. Quay lại mục 5 bước 2. Không `--force`. |
 | `.pyc` hoặc `logs/` hiện trong `git status` | Nhánh chưa có `.gitignore` của `dev`. Chạy lại `git merge origin/dev`. |
 | File bị đổi chỉ vì dấu xuống dòng | Đừng commit; báo Thảo. |
-| Lỡ merge sai và chưa push | `git merge --abort` nếu còn đang merge; đã commit thì `git reset --hard <commit trước khi merge>` (xem `git reflog`). Đã push thì nhắn nhóm, đừng tự sửa lịch sử. |
+| Merge sai | Còn đang merge thì `git merge --abort`. Đã commit hoặc đã vào `dev` thì **sửa tiếp ở nhánh của mình** bằng commit mới, rồi merge lại như bình thường (mục 5). Không sửa lịch sử của `dev`. |
 | Gặp xung đột ngoài mục 5 | Dừng. Không chọn bên nào. Nhắn nhóm kèm kết quả `git status`. |
 
 ## 8. Đọc gì
