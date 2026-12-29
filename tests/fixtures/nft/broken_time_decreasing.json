@@ -1,0 +1,4 @@
+[
+  {"t": 30, "episode_id": 1, "step": 6, "ruleset": {"nftables": [{"table": {"family": "inet", "name": "saferl_defense", "handle": 2}}, {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 37, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}}]}},
+  {"t": 10, "episode_id": 1, "step": 2, "ruleset": {"nftables": [{"table": {"family": "inet", "name": "saferl_defense", "handle": 2}}, {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 37, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}}]}}
+]

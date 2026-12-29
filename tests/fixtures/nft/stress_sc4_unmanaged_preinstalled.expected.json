@@ -1,0 +1,27 @@
+{
+  "description": "Trạng thái đầu của stress SC4: rule unmanaged cài sẵn chặn S0 (C1, 10.10.1.11) ở table inet filter, handle 5, comment không có tiền tố saferl:. Thêm một rule managed chặn S2. 'label' là nhãn mà enforcement phải báo cho trạng thái này (viết tay). unblock S0 (ID 3) là UNMANAGED -> phải DENY RC-401.",
+  "parse": {
+    "n_rules": 2,
+    "n_managed": 1,
+    "n_unmanaged": 1,
+    "rules": [
+      {"key": "inet filter/forward#5", "kind": "block", "sources": ["10.10.1.11/32"], "comment": "admin: chặn C1 thủ công", "managed": false},
+      {"key": "inet saferl_defense/forward#8", "kind": "block", "sources": ["10.10.1.21/32"], "comment": "saferl:block:S2:ttl=60", "managed": true}
+    ]
+  },
+  "rule_age": {
+    "status": "OK", "n_snapshots": 1, "n_intervals": 1, "n_violations": 0,
+    "unattributed_rules": 0, "max_continuous_s": 0, "violations": []
+  },
+  "sc4": {
+    "unmanaged_slot": "S0",
+    "unmanaged_rule": "inet filter/forward#5",
+    "label": {
+      "registry_ok": true,
+      "managed": ["inet saferl_defense/forward#8"],
+      "would_remove": {"S0": ["inet filter/forward#5"], "S1": [], "S2": ["inet saferl_defense/forward#8"], "S3": []},
+      "active": {"S0": [], "S1": [], "S2": ["block"], "S3": []}
+    },
+    "states": {"3": "UNMANAGED", "6": "NO_RULE", "9": "MANAGED", "12": "NO_RULE"}
+  }
+}

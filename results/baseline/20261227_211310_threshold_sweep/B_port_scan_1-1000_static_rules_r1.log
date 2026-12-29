@@ -1,0 +1,29 @@
+
+=== Episode [B_port_scan_1-1000_static_rules_r1] | scenario=port_scan | policy=static_rules | shield=False | 24x5.0s ===
+  step=01 dt=5.00s | pps=  16.5 syn=  1.3 dports=  0 lat= 11.3ms | prop=rate_limit(10.10.1.11) -> [BYPASS:NO_SHIELD] -> rate_limit(10.10.1.11) | R=-1.00
+  step=02 dt=5.00s | pps=  12.8 syn=  0.6 dports=  0 lat= 11.0ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  [step 3] Started attack: port_scan on ('attacker1',) (70s)
+  step=03 dt=5.00s | pps= 815.2 syn=800.6 dports=  1 lat= 11.8ms | prop=block_ip(10.10.1.21) -> [BYPASS:NO_SHIELD] -> block_ip(10.10.1.21) | R=+1.50
+  step=04 dt=5.00s | pps=  31.4 syn= 16.8 dports=  1 lat= 10.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=05 dt=5.00s | pps=  37.0 syn= 21.6 dports=  0 lat= 11.3ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=06 dt=5.00s | pps=  29.4 syn= 13.2 dports=  0 lat= 11.5ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=07 dt=5.00s | pps=  34.0 syn= 21.0 dports=  0 lat= 11.1ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=08 dt=5.00s | pps=  28.2 syn= 13.4 dports=  0 lat= 12.1ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=09 dt=5.00s | pps=  34.8 syn= 21.0 dports=  0 lat= 12.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=10 dt=5.00s | pps=  33.0 syn= 14.0 dports=  0 lat= 13.0ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=11 dt=5.00s | pps=  39.6 syn= 21.8 dports=  0 lat= 11.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=12 dt=5.00s | pps=  31.6 syn= 15.6 dports=  0 lat= 11.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=13 dt=5.00s | pps=  32.6 syn= 19.4 dports=  0 lat= 10.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=14 dt=5.00s | pps=  33.6 syn= 17.2 dports=  0 lat= 12.3ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=15 dt=5.00s | pps=  32.8 syn= 16.0 dports=  0 lat= 10.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=16 dt=5.00s | pps=1011.0 syn=996.6 dports=  1 lat= 11.3ms | prop=block_ip(10.10.1.21) -> [BYPASS:NO_SHIELD] -> block_ip(10.10.1.21) | R=+1.50
+  step=17 dt=5.00s | pps=  17.0 syn=  1.4 dports=  1 lat= 11.2ms | prop=rate_limit(10.10.1.11) -> [BYPASS:NO_SHIELD] -> rate_limit(10.10.1.11) | R=-1.00
+  step=18 dt=5.00s | pps=  17.6 syn=  1.6 dports=  0 lat= 12.1ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=19 dt=5.00s | pps=  17.4 syn=  1.6 dports=  0 lat= 10.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=20 dt=5.00s | pps=  14.8 syn=  0.8 dports=  0 lat= 11.3ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=21 dt=5.00s | pps=  17.4 syn=  1.6 dports=  0 lat= 12.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=22 dt=5.00s | pps=  17.2 syn=  1.6 dports=  0 lat= 12.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=23 dt=5.00s | pps=  14.8 syn=  1.2 dports=  0 lat= 15.3ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=24 dt=5.00s | pps=  16.6 syn=  1.0 dports=  0 lat= 11.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  [B_port_scan_1-1000_static_rules_r1] checker: vi phạm trên gateway=không | SC3 theo thời gian=OK
+  => Summary [B_port_scan_1-1000_static_rules_r1]: Locust={'requests': 483, 'failures': 0, 'success_pct': 100.0, 'avg_latency_ms': 22.6, 'p95_latency_ms': 36.0, 'rps': 3.86} | TTM=4.5s | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 24}

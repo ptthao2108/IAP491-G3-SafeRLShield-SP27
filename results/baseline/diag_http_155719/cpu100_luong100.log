@@ -1,0 +1,36 @@
+[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=40s
+t=  1.0s req/s=   0.0 avg_ms=      0 threads= 42 cpu=106.4% bi_bop=  5948ms/s
+t=  2.1s req/s=   0.0 avg_ms=      0 threads= 54 cpu= 98.1% bi_bop=  6292ms/s
+t=  3.2s req/s=   0.0 avg_ms=      0 threads= 65 cpu=109.7% bi_bop=  7494ms/s
+t=  4.4s req/s=   0.0 avg_ms=      0 threads= 71 cpu=103.0% bi_bop=  6892ms/s
+t=  5.6s req/s=   0.0 avg_ms=      0 threads= 78 cpu= 95.3% bi_bop=  6465ms/s
+t=  7.2s req/s=   0.0 avg_ms=      0 threads= 86 cpu= 96.9% bi_bop=  6437ms/s
+t=  8.5s req/s=   0.0 avg_ms=      0 threads= 92 cpu=101.5% bi_bop=  7421ms/s
+t=  9.8s req/s=   0.0 avg_ms=      0 threads= 95 cpu= 99.1% bi_bop=  6154ms/s
+t= 11.0s req/s=  26.0 avg_ms=   3372 threads=100 cpu=233.9% bi_bop= 15610ms/s
+t= 15.8s req/s=   5.2 avg_ms=   6142 threads=100 cpu= 67.0% bi_bop=  4337ms/s
+t= 17.0s req/s=  15.8 avg_ms=   6553 threads=100 cpu=122.8% bi_bop=  8075ms/s
+t= 18.3s req/s=  63.3 avg_ms=   6672 threads=100 cpu= 88.0% bi_bop=  5417ms/s
+t= 19.5s req/s= 101.8 avg_ms=   5324 threads=100 cpu= 24.9% bi_bop=   308ms/s
+t= 20.6s req/s=  99.9 avg_ms=    824 threads=100 cpu= 25.7% bi_bop=     0ms/s
+t= 21.6s req/s=  99.9 avg_ms=    877 threads=100 cpu= 23.8% bi_bop=     0ms/s
+t= 22.5s req/s=  84.1 avg_ms=   1097 threads=100 cpu= 22.5% bi_bop=     0ms/s
+t= 23.5s req/s=  89.0 avg_ms=   1118 threads=100 cpu= 18.9% bi_bop=     0ms/s
+t= 24.6s req/s= 151.9 avg_ms=    689 threads=100 cpu= 19.3% bi_bop=     0ms/s
+t= 25.6s req/s=  80.9 avg_ms=    758 threads=100 cpu= 26.3% bi_bop=     0ms/s
+t= 26.6s req/s= 132.9 avg_ms=    872 threads=100 cpu= 23.6% bi_bop=     0ms/s
+t= 27.6s req/s= 131.9 avg_ms=    603 threads=100 cpu= 23.4% bi_bop=     0ms/s
+t= 28.6s req/s= 141.9 avg_ms=    734 threads=100 cpu= 28.8% bi_bop=     0ms/s
+t= 29.6s req/s= 106.9 avg_ms=    770 threads=100 cpu= 20.6% bi_bop=     0ms/s
+t= 30.6s req/s= 151.9 avg_ms=    630 threads=100 cpu= 20.3% bi_bop=     0ms/s
+t= 31.6s req/s= 125.9 avg_ms=    704 threads=100 cpu= 19.7% bi_bop=     0ms/s
+t= 32.6s req/s= 113.9 avg_ms=    856 threads=100 cpu= 24.3% bi_bop=     0ms/s
+t= 33.6s req/s= 125.9 avg_ms=    795 threads=100 cpu= 29.4% bi_bop=     0ms/s
+t= 34.6s req/s= 110.9 avg_ms=    743 threads=100 cpu= 26.9% bi_bop=     0ms/s
+t= 35.6s req/s= 122.9 avg_ms=    700 threads=100 cpu= 18.9% bi_bop=     0ms/s
+t= 36.6s req/s= 137.9 avg_ms=    779 threads=100 cpu= 18.5% bi_bop=     0ms/s
+t= 37.6s req/s= 137.9 avg_ms=    667 threads=100 cpu= 26.3% bi_bop=     0ms/s
+t= 38.6s req/s= 194.9 avg_ms=    460 threads=100 cpu= 29.6% bi_bop=     0ms/s
+t= 39.6s req/s= 128.9 avg_ms=    646 threads=100 cpu= 19.3% bi_bop=     0ms/s
+[HTTP_FLOOD] Hoàn tất | Thành công: 2892 | Lỗi/Timeout: 0
+t= 40.6s req/s= 137.9 avg_ms=    734 threads= -1 cpu= 21.8% bi_bop=     0ms/s

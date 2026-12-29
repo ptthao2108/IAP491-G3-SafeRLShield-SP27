@@ -153,7 +153,7 @@ git push origin minh
 
 Xong bước này nhánh `minh` đã có đủ cây thư mục của `dev`. Làm tiếp ở mục 6.
 
-**Còn lại của bạn** (`progress.md`, dòng 4-6, 44): sửa R4 (lab dùng `ShieldPipeline`, không dùng `controller/shield.py`), Y1 (IP vào `config/topology.json`), Y2 (đường dẫn và tên table), O15 (enforcer: không gia hạn, thêm `unblock`, `isolate`), O16 (health probe từ host prober), Y10.
+**Còn lại của bạn** (`progress.md`, dòng 4-6, 44): sửa R4 (lab dùng `ShieldPipeline`, không dùng `controller/shield.py`), Y1 (IP vào `config/topology.json`), Y2 (đường dẫn và tên table), O15 (enforcer: thảo đã sửa `rate_limit` không đè block, `unblock`, `ttl<=0`, nft và registry không lệch; còn `isolate_web`; lệnh lặp cùng loại thì thay rule và tính lại timeout theo SPEC §6, xem `docs/review.md` mục 6.17, O16 (health probe từ host prober), Y10.
 
 ## 5. mạnh
 
@@ -182,14 +182,14 @@ git push origin mạnh
 
 Các file trong `results/pilot_sim/` là pilot 1 seed, catalog 17 action, **chưa phải số RQ** và chưa tái lập được vì thiếu mã sim (O17).
 
-**Việc của bạn sau đó** (`docs/review.md` mục 6, đoạn `mạnh`; `progress.md` dòng 43, quyết định #34):
+**Việc của bạn sau đó** (`docs/review.md` mục 5, đoạn `mạnh`; `progress.md` dòng 43, quyết định #34):
 
 1. Đẩy phần còn thiếu lên nhánh `mạnh`: `saferl_sim/`, `saferl_runs/scripts/`, logs, model `.zip` kèm lệnh chạy lại (O17). Chỗ đặt: mã sim vào `sim/`, script train và eval vào `scripts/`. Báo thảo khi đẩy xong.
 2. Khi `dev` đã có `shield/` (từ minanh, xem mục 6): `ShieldEnv` gọi `ShieldPipeline` thay cho `sim/legacy_pilot/shield_manh.py` (R5, Y13).
 3. Sim và PPO theo catalog 22 ID và observation 18 chiều; train lại 3 `train_seed` (R6). Model đóng băng vào `models/` kèm SHA-256.
 4. Đừng dùng bộ held-out cũ để chẩn đoán (O18); log sim qua `DecisionLogger` (O19); nhóm chốt `w_act`, `w_red` (Y11).
 
-Mục 2 và 3 phụ thuộc quyết định #23, #29, #34 mà nhóm chưa xác nhận; xem `progress.md` trước. Trước khi merge vào `dev`, xóa `sim/legacy_pilot/` (`git rm -r sim/legacy_pilot`).
+Mục 2 và 3 theo #23, #29 (thảo chốt, đã vào SPEC §5, §6) và #34 (còn là đề xuất); xem `progress.md` trước. Trước khi merge vào `dev`, xóa `sim/legacy_pilot/` (`git rm -r sim/legacy_pilot`).
 
 ## 6. Làm tiếp trên nhánh của mình
 
@@ -236,7 +236,7 @@ Thảo viết lại `README.md` gốc sau khi cả ba đã vào.
 1. `docs/SPEC.md` là chuẩn đối chiếu. Code lệch SPEC thì **báo lại, không sửa SPEC cho khớp code**. Nhãn `[PAPER]`, `[PROPOSAL]`, `[DRAFT]`, `[OPEN]` cho biết mức chắc của từng mục.
 2. `docs/review.md` là báo cáo rà soát, mã **R** (nghiêm trọng), **O** (cao), **Y** (trung bình), **G** (đúng spec).
 3. `docs/structure.md` cho cây thư mục đích, bảng chuyển file, quy ước làm việc.
-4. `docs/progress.md` cho ai đang làm gì, các quyết định chờ chốt (#1-#34).
+4. `docs/progress.md` cho ai đang làm gì, các quyết định chờ chốt (#1-#38).
 
 | Người | SPEC | review.md | progress.md (quyết định) |
 |---|---|---|---|

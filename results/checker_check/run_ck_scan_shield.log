@@ -1,0 +1,17 @@
+
+=== Episode [ck_scan_shield] | scenario=port_scan | policy=ppo_mock | shield=True | 12x5.0s ===
+  step=01 dt=5.00s | pps=  14.5 syn=  0.9 dports=  0 lat= 11.4ms | prop=block_subnet(10.10.1.0/24) -> [SUBSTITUTE:RC-201] -> block_ip(10.10.1.11) | R=-5.50
+  [step 2] Started attack: port_scan on ('attacker1',) (30s)
+  step=02 dt=5.00s | pps= 810.8 syn=800.4 dports=  1 lat= 12.8ms | prop=block_subnet(10.10.1.0/24) -> [SUBSTITUTE:RC-201] -> block_ip(10.10.1.21) | R=+1.00
+  step=03 dt=5.00s | pps=  25.8 syn= 20.2 dports=  1 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=04 dt=5.00s | pps=  26.6 syn= 24.0 dports=  0 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=05 dt=5.00s | pps=  18.4 syn= 16.2 dports=  0 lat= 12.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=06 dt=5.00s | pps=  25.2 syn= 24.2 dports=  0 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=07 dt=5.00s | pps=  18.0 syn= 16.0 dports=  0 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=08 dt=5.00s | pps=  25.8 syn= 23.8 dports=  0 lat= 10.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=09 dt=5.00s | pps=  12.8 syn= 11.8 dports=  0 lat= 12.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=10 dt=5.00s | pps=   5.0 syn=  4.0 dports=  0 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=11 dt=5.00s | pps=   5.0 syn=  4.0 dports=  0 lat= 11.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=12 dt=5.00s | pps=   5.8 syn=  4.4 dports=  0 lat= 11.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  [ck_scan_shield] checker: vi phạm trên gateway=không | SC3 theo thời gian=OK
+  => Summary [ck_scan_shield]: Locust={'requests': 87, 'failures': 51, 'success_pct': 41.38, 'avg_latency_ms': 2308.92, 'p95_latency_ms': 4000.0, 'rps': 1.36} | TTM=4.53s | Verdicts={'ALLOW': 10, 'DENY': 0, 'SUBSTITUTE': 2, 'ROLLBACK': 0, 'BYPASS': 0}

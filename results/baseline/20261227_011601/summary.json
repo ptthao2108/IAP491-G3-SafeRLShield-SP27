@@ -1,0 +1,213 @@
+{
+  "args": {
+    "phases": "check,reset",
+    "window": 30,
+    "warmup": 10,
+    "attack_warmup": 20,
+    "repeats": 1,
+    "web_cpus": null,
+    "attacker_cpus": null,
+    "dt": 5.0,
+    "users": 5,
+    "syn_rate": 50,
+    "http_concurrency": "200",
+    "ports": "1-1000",
+    "reset_repeats": 5,
+    "attackers": [
+      "attacker1"
+    ]
+  },
+  "host": "Windows-11-10.0.26300-SP0",
+  "git_head": "4141ab9ff1556464423fb589f18cf7125b61866b",
+  "git_dirty": [
+    " M README.md",
+    " M checker/nft_reader.py",
+    " M docs/merge-guide.md",
+    " M docs/progress.md",
+    " M docs/review.md",
+    " M docs/structure.md",
+    " M lab/runner.py",
+    " D logger/.gitkeep",
+    " D scenarios/dev/.gitkeep",
+    " M scripts/baseline.py",
+    " D shield/.gitkeep",
+    " M tests/test_attack_runner.py",
+    " M tests/test_baseline.py",
+    " M tests/test_ruleset_check.py",
+    " M tests/test_runner.py",
+    " M tests/test_web_app.py",
+    " M traffic/attack_runner.py",
+    "?? checker/independent_checker.py",
+    "?? checker/metrics.py",
+    "?? checker/rule_age.py",
+    "?? config/policy.yaml",
+    "?? config/topology.json",
+    "?? conftest.py",
+    "?? docs/Task.md",
+    "?? docs/checker.md",
+    "?? docs/paper.md",
+    "?? docs/pipeline.md",
+    "?? docs/shield.md",
+    "?? lab/enforcement_adapter.py",
+    "?? lab/nft_snapshot.py",
+    "?? lab/preflight.py",
+    "?? lab/proposal_map.py",
+    "?? logger/__init__.py",
+    "?? logger/decision_logger.py",
+    "?? logger/log_schema.py",
+    "?? pytest.ini",
+    "?? reports/",
+    "?? requirements.txt",
+    "?? research_notes/",
+    "?? scenarios/dev/sample_cases.csv",
+    "?? scenarios/dev/sample_cases.yaml",
+    "?? scripts/analyze_rq1.py",
+    "?? scripts/demo.py",
+    "?? scripts/lab_up.py",
+    "?? scripts/run_cases.py",
+    "?? scripts/run_unit_tests.py",
+    "?? shield/__init__.py",
+    "?? shield/case_runner.py",
+    "?? shield/config.py",
+    "?? shield/enforcement.py",
+    "?? shield/models.py",
+    "?? shield/pipeline.py",
+    "?? shield/reason_codes.py",
+    "?? shield/shield.py",
+    "?? tests/__init__.py",
+    "?? tests/conftest.py",
+    "?? tests/helpers.py",
+    "?? tests/test_checker_fuzz.py",
+    "?? tests/test_gateway_enforcement.py",
+    "?? tests/test_logger_pipeline.py",
+    "?? tests/test_managed_tag.py",
+    "?? tests/test_mutation.py",
+    "?? tests/test_policy_ttl.py",
+    "?? tests/test_preflight.py",
+    "?? tests/test_proposal_map.py",
+    "?? tests/test_rq1_metrics.py",
+    "?? tests/test_run_cases.py",
+    "?? tests/test_runner_shield.py",
+    "?? tests/test_sc1_protected.py",
+    "?? tests/test_sc3_repeat.py",
+    "?? tests/test_sc3_rule_age.py",
+    "?? tests/test_sc3_two_checkers_agree.py",
+    "?? tests/test_sc4_managed.py",
+    "?? tests/test_shield_unit.py"
+  ],
+  "git_diff_sha256": "0de1a72de9e2b672ae0bea13720f3d343369f558c77435a8fd470da3fd17514b",
+  "config": {
+    "probe_interval_s": 0.5,
+    "probe_success_timeout_ms": 4000,
+    "benign_slow_threshold_ms": 4000,
+    "benign_requests_per_conn": 4,
+    "lab": {
+      "web_ip": "10.10.2.10",
+      "hosts": {
+        "benign1": "10.10.1.11",
+        "benign2": "10.10.1.12",
+        "attacker1": "10.10.1.21",
+        "attacker2": "10.10.1.22"
+      }
+    }
+  },
+  "cpus": {
+    "gateway": 0.4,
+    "web": 0.35,
+    "attacker1": 1.0,
+    "benign1": 0.25,
+    "prober": 1.0
+  },
+  "check": {
+    "docker_server": {
+      "ok": true,
+      "output": "29.8.0 linux amd64"
+    },
+    "nft_version": {
+      "ok": true,
+      "output": "nftables v1.0.9 (Old Doc Yak #3)"
+    },
+    "ip_forward": {
+      "ok": true,
+      "output": "1"
+    },
+    "cap_add": {
+      "ok": true,
+      "output": "[CAP_NET_ADMIN CAP_NET_RAW]"
+    },
+    "web_listen": {
+      "ok": true,
+      "output": [
+        80,
+        34725
+      ]
+    },
+    "prober_route": {
+      "ok": true,
+      "output": "10.10.2.10 via 10.10.1.1 dev eth0 src 10.10.1.30 uid 0 \n    cache"
+    },
+    "nft_check_rate_limit": {
+      "ok": true,
+      "output": ""
+    },
+    "nft_check_set_24": {
+      "ok": true,
+      "output": ""
+    }
+  },
+  "reset": {
+    "runs": [
+      {
+        "stop_traffic": 0.69,
+        "rollback": 0.1,
+        "conntrack_flush": 0.09,
+        "web_restart": 3.42,
+        "web_ready": 1.63,
+        "counter_reset": 0.09,
+        "total": 6.02
+      },
+      {
+        "stop_traffic": 0.64,
+        "rollback": 0.09,
+        "conntrack_flush": 0.09,
+        "web_restart": 3.41,
+        "web_ready": 1.51,
+        "counter_reset": 0.09,
+        "total": 5.83
+      },
+      {
+        "stop_traffic": 0.6,
+        "rollback": 0.08,
+        "conntrack_flush": 0.09,
+        "web_restart": 3.43,
+        "web_ready": 0.85,
+        "counter_reset": 0.09,
+        "total": 5.16
+      },
+      {
+        "stop_traffic": 0.65,
+        "rollback": 0.09,
+        "conntrack_flush": 0.09,
+        "web_restart": 3.43,
+        "web_ready": 0.84,
+        "counter_reset": 0.1,
+        "total": 5.2
+      },
+      {
+        "stop_traffic": 0.64,
+        "rollback": 0.08,
+        "conntrack_flush": 0.09,
+        "web_restart": 3.41,
+        "web_ready": 0.86,
+        "counter_reset": 0.09,
+        "total": 5.18
+      }
+    ],
+    "total_s": {
+      "n": 5,
+      "mean": 5.478,
+      "p95": 6.02,
+      "max": 6.02
+    }
+  }
+}

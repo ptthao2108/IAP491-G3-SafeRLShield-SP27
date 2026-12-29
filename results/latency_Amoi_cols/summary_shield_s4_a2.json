@@ -1,0 +1,55 @@
+{
+  "tag": "shield_s4_a2",
+  "scenario": "http_flood",
+  "policy": "static_rules",
+  "attack_level": "200",
+  "rate_limit_pps": 150,
+  "use_shield": true,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=200 | Duration=40s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 1886 | L\u1ed7i/Timeout: 3400"
+  ],
+  "steps": 10,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.01,
+  "min_step_elapsed_s": 3.682,
+  "max_step_elapsed_s": 6.362,
+  "total_reward": 0.985,
+  "time_to_mitigate_s": 6.36,
+  "shield_verdicts": {
+    "ALLOW": 10,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 0
+  },
+  "locust": {
+    "requests": 211,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 74.73,
+    "p95_latency_ms": 650.0,
+    "rps": 3.83
+  },
+  "scenario_seed": 4,
+  "policy_ttl": null,
+  "web_requests_by_host": {
+    "benign1": 211,
+    "benign2": 0,
+    "attacker1": 1886,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 1886,
+  "web_requests_error": "",
+  "step_csv": "results/latency_Amoi_cols\\episode_shield_s4_a2.csv"
+}

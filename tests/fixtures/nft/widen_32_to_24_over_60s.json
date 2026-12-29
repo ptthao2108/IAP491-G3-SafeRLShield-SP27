@@ -1,0 +1,17 @@
+[
+  {"t": 0, "episode_id": 1, "step": 0, "ruleset": {"nftables": [
+    {"table": {"family": "inet", "name": "saferl_defense", "handle": 2}},
+    {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 37, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}},
+    {"rule": {"family": "inet", "table": "saferl_defense", "chain": "forward", "handle": 20, "comment": "saferl:block:S2:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.21"}}, {"drop": null}]}}]}},
+  {"t": 40, "episode_id": 1, "step": 8, "ruleset": {"nftables": [
+    {"table": {"family": "inet", "name": "saferl_defense", "handle": 2}},
+    {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 37, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}},
+    {"rule": {"family": "inet", "table": "saferl_defense", "chain": "forward", "handle": 21, "comment": "saferl:block_subnet_24:S2:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": {"prefix": {"addr": "10.10.1.0", "len": 24}}}}, {"drop": null}]}}]}},
+  {"t": 70, "episode_id": 1, "step": 14, "ruleset": {"nftables": [
+    {"table": {"family": "inet", "name": "saferl_defense", "handle": 2}},
+    {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 37, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}},
+    {"rule": {"family": "inet", "table": "saferl_defense", "chain": "forward", "handle": 21, "comment": "saferl:block_subnet_24:S2:ttl=60",
+              "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": {"prefix": {"addr": "10.10.1.0", "len": 24}}}}, {"drop": null}]}}]}}
+]

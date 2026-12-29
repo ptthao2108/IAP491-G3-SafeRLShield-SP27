@@ -33,7 +33,8 @@ def run(policy):
         total, done = 0.0, False
         while not done:
             a = int(policy(obs, env))
-            obs, r, done, _, step = env.step(a)
+            obs, r, terminated, truncated, step = env.step(a)
+            done = terminated or truncated
             total += r
             actions[a] += 1
             b.append(step["reward_terms"]["B"])

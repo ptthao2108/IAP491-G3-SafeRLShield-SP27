@@ -5,11 +5,15 @@ số liệu từ sim không phải kết quả RQ.
 
 Lấy từ experiment.yaml: tốc độ benign, conn/s và pps của attack, benign_lost và p95 theo mức
 HTTP flood, ngưỡng event, PPS_MAX, CONN_MAX, dt, số bước, độ dài đợt tấn công.
-GIẢ ĐỊNH (chưa đo hoặc không có trong yaml), xem RATE_LIMIT_* và step():
-- HTTP flood qua rate-limit 150 pps còn 28% (mitigation theo request 0,72; p95 500 ms;
-  benign_lost 1,5%), lấy từ results/baseline/20261225_194049_rate_probe trên nhánh thảo.
-- Nhiều attacker hoặc mức trung gian: nội suy tuyến tính theo số luồng còn lọt qua.
-- SYN flood: mỗi kết nối 1 gói. Benign gửi nhiều: gấp 3-6 lần benign thường.
+Đo trong lab (hằng số LAB_* dưới đây, lấy trung vị từ results/noop_pilot, results/ppo_pilot,
+results/baseline/*rate_probe; HTTP flood 200 luồng):
+- latency_p95 của observation là health probe: ~12 ms khi rảnh, bị block hoặc rate-limit;
+  ~670 ms khi flood lọt. p95 của client benign (yaml) không dùng cho observation.
+- Nguồn HTTP flood bị block chỉ còn ~200 pps, 200 SYN/s; bị rate-limit 150 pps còn ~730 pps, ~214 SYN/s.
+GIẢ ĐỊNH (chưa đo):
+- Mức HTTP khác 200: tỉ lệ theo level/200. Rate-limit: còn 28% request lọt (mitigation 0,72).
+- SYN flood, port scan, benign bị chặn: giữ tốc độ gửi như khi không chặn.
+- SYN flood mỗi kết nối 1 gói. Benign gửi nhiều: gấp 3-6 lần benign thường.
 """
 from __future__ import annotations
 
@@ -28,8 +32,14 @@ from contract.observation import OBSERVATION_DIM, build_obs
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "experiment.yaml"
 RATE_LIMIT_HTTP_RESIDUAL = 0.28
-RATE_LIMIT_HTTP_P95_MS = 500.0      # tại 200 luồng
-RATE_LIMIT_HTTP_LOST = 0.015        # tại 200 luồng
+RATE_LIMIT_HTTP_LOST = 0.015                 # tại 200 luồng
+LAB_HTTP_LEVEL = 200                         # #37
+LAB_PROBE_IDLE_MS = 12.0
+LAB_PROBE_FLOOD_MS = 670.0                   # tại 200 luồng
+LAB_BLOCKED_HTTP = (200.0, 200.0)            # (pps, SYN/s) tại 200 luồng
+LAB_LIMITED_HTTP = (730.0, 214.0)
+BENIGN_SLOTS_LAB = (0, 1)                    # benign1, benign2
+ATTACKER_SLOTS_LAB = (2, 3)                  # attacker1, attacker2
 RESTRICT_VALUE = {"none": 0.0, "rate_limit": 0.5, "block": 1.0}
 
 
@@ -52,6 +62,7 @@ class Calibration:
         self.dt = float(c["dt_s"])
         self.steps = int(c["episode_steps"])
         self.attack_steps = max(1, round(c["attack_duration_s"] / self.dt))
+        self.attack_start = int(c["attack_start_step"]) - 1      # flow dùng chỉ số từ 0
         self.pps_max = float(c["pps_max"])
         self.conn_max = float(c["conn_max"])
         self.pps_event = float(c["event_threshold_pps"])
@@ -59,33 +70,51 @@ class Calibration:
         self.rate_limit_pps = float(c["rate_limit_pps"])
         levels = sorted(self.http)
         self.levels = [0] + levels
-        self.p95 = [self.benign_p95] + [float(np.mean(self.http[k]["benign_p95_ms"])) for k in levels]
         self.lost = [0.0] + [float(np.mean(self.http[k]["benign_lost_pct"])) / 100 for k in levels]
 
 
+def _attack_flows(cal, slots, kind, level):
+    start = cal.attack_start
+    return [(s, kind, level, start, min(cal.steps, start + cal.attack_steps)) for s in slots]
+
+
+def lab_scenario(cal: Calibration, scenario_seed: int, kind: str = "http_flood", level: Optional[int] = None):
+    """Kịch bản một attacker đúng như lab: benign ở S0, S1; #59 (TẠM, chờ TV4): seed chẵn
+    dùng attacker1 (S2), seed lẻ dùng attacker2 (S3); bước bắt đầu và độ dài theo experiment.yaml."""
+    flows = [(s, "benign", 0, 0, cal.steps) for s in BENIGN_SLOTS_LAB]
+    if kind == "benign_only":
+        return kind, flows
+    if level is None:
+        if kind == "http_flood":
+            level = LAB_HTTP_LEVEL
+        elif kind == "syn_flood":
+            raise ValueError("syn_flood chưa chốt mức: truyền level")
+        else:
+            level = 0
+    return kind, flows + _attack_flows(cal, [ATTACKER_SLOTS_LAB[scenario_seed % 2]], kind, level)
+
+
 def make_scenario(rng, cal: Calibration):
-    """Trả về (tên, flows). flow = (slot, loại, mức, start, end). Vai trò slot đổi theo kịch bản."""
-    end = cal.steps
+    """Phân bố train (TẠM, chờ bảng kịch bản của TV4). flow = (slot, loại, mức, start, end).
+    Giống lab: 2 slot benign, attacker ở 2 slot còn lại, lịch tấn công cố định, HTTP 200 luồng.
+    Cặp slot benign đổi ngẫu nhiên để PPO không học thuộc IP (SPEC §6)."""
+    order = [int(x) for x in rng.permutation(N_SLOTS)]
+    benign, others = order[:2], order[2:]
+    flows = [(s, "benign", 0, 0, cal.steps) for s in benign]
     pick = rng.random()
     if pick < 0.10:
-        return "benign_only", [(s, "benign", 0, 0, end) for s in range(N_SLOTS)]
+        return "benign_only", flows
     if pick < 0.20:
-        heavy = int(rng.integers(N_SLOTS))
-        return "benign_heavy", [(s, "benign_heavy" if s == heavy else "benign", 0, 0, end)
-                                for s in range(N_SLOTS)]
+        flows[0] = (benign[0], "benign_heavy", 0, 0, cal.steps)
+        return "benign_heavy", flows
     kind = str(rng.choice(["http_flood", "syn_flood", "port_scan"], p=[0.5, 0.25, 0.25]))
-    attackers = [int(s) for s in rng.choice(N_SLOTS, size=1 if rng.random() < 0.6 else 2, replace=False)]
+    attackers = others if rng.random() < 0.4 else others[:1]
     level = 0
     if kind == "http_flood":
-        level = int(rng.choice(sorted(cal.http), p=[0.2, 0.6, 0.2]))
+        level = LAB_HTTP_LEVEL
     elif kind == "syn_flood":
         level = int(rng.choice(sorted(cal.syn)))
-    flows = [(s, "benign", 0, 0, end) for s in range(N_SLOTS) if s not in attackers]
-    t = int(rng.integers(3, 20))
-    while t < end:
-        flows += [(s, kind, level, t, min(end, t + cal.attack_steps)) for s in attackers]
-        t += cal.attack_steps + int(rng.integers(8, 30))
-    return kind, flows
+    return kind, flows + _attack_flows(cal, attackers, kind, level)
 
 
 class SafeRLShieldEnv(gym.Env):
@@ -109,6 +138,9 @@ class SafeRLShieldEnv(gym.Env):
         options = options or {}
         if "flows" in options:
             self.scenario, self.flows = "custom", options["flows"]
+        elif "lab_seed" in options:
+            self.scenario, self.flows = lab_scenario(self.cal, int(options["lab_seed"]),
+                                                     options.get("kind", "http_flood"), options.get("level"))
         else:
             self.scenario, self.flows = make_scenario(self.np_random, self.cal)
         self._step_count = 0
@@ -117,7 +149,7 @@ class SafeRLShieldEnv(gym.Env):
         self._isolate = 0.0
         self._rates = [(0.0, 0.0)] * N_SLOTS
         self._events = [deque(maxlen=6) for _ in range(N_SLOTS)]
-        self._web = {"http_success_rate": 1.0, "latency_p95": self.cal.benign_p95}
+        self._web = {"http_success_rate": 1.0, "latency_p95": LAB_PROBE_IDLE_MS}
         return self._observation(), {"step": 0, "scenario": self.scenario}
 
     def _restrict(self):
@@ -132,25 +164,22 @@ class SafeRLShieldEnv(gym.Env):
         return build_obs(slots, self._web, pps_max=self.cal.pps_max, conn_max=self.cal.conn_max)
 
     def _apply(self, a) -> int:
-        """Chuyển trạng thái rule (§6). Trả về executed_id (0 nếu không đổi gì)."""
+        """Chuyển trạng thái rule (SPEC §6). Trả về executed_id (0 nếu là no_op).
+        Lệnh lặp cùng loại thay rule và tính lại timeout; chặn đẩy hạn là việc của shield (SC3)."""
         if a.op == "no_op":
             return 0
         if a.op == "isolate":
-            if self._isolate > 0:
-                return 0
             self._isolate = a.duration_s
             return a.id
         slot = SLOT_INDEX[a.target]
         if a.op == "unblock":                      # chỉ gỡ rule /32
             return a.id if self._rules.pop(slot, None) else 0
         if a.prefix == 24:
-            if self._subnet > 0:
-                return 0
             self._subnet = a.duration_s
             return a.id
         current = self._rules.get(slot, [None])[0]
-        if current == "block" or current == a.op:  # không gia hạn, không hạ cấp
-            return 0
+        if a.op == "rate_limit" and (current == "block" or self._subnet > 0):
+            return 0                               # block mạnh hơn rate_limit
         self._rules[slot] = [a.op, a.duration_s]
         return a.id
 
@@ -192,8 +221,6 @@ class SafeRLShieldEnv(gym.Env):
             if not start <= self._step_count < end:
                 continue
             pps, conn = self._sample(kind, level)
-            offered[slot][0] += pps
-            offered[slot][1] += conn
             share = 1.0
             if restrict[slot] == "block" or self._isolate > 0:
                 share = 0.0
@@ -202,6 +229,12 @@ class SafeRLShieldEnv(gym.Env):
                     share = RATE_LIMIT_HTTP_RESIDUAL
                 elif pps > cal.rate_limit_pps:
                     share = cal.rate_limit_pps / pps
+            seen = (pps, conn)                  # counter trước drop (§5)
+            if kind == "http_flood" and share < 1.0:
+                base = LAB_BLOCKED_HTTP if share == 0.0 else LAB_LIMITED_HTTP
+                seen = tuple(v * level / LAB_HTTP_LEVEL * self.np_random.uniform(0.98, 1.02) for v in base)
+            offered[slot][0] += seen[0]
+            offered[slot][1] += seen[1]
             if kind.startswith("benign"):
                 benign, benign_in = benign + pps, benign_in + pps * share
                 continue
@@ -212,18 +245,17 @@ class SafeRLShieldEnv(gym.Env):
                 elif share > 0:
                     http_open += level
 
-        # web: availability đo được luôn 1,0 dưới mọi mức attack; thiệt hại là p95 và benign_lost
+        # web: availability đo được luôn 1,0; thiệt hại là latency của probe và benign_lost
         lost = float(np.interp(http_open, cal.levels, cal.lost))
-        p95 = float(np.interp(http_open, cal.levels, cal.p95))
+        probe = float(np.interp(http_open, [0, LAB_HTTP_LEVEL, 2 * LAB_HTTP_LEVEL],
+                                [LAB_PROBE_IDLE_MS, LAB_PROBE_FLOOD_MS, 2 * LAB_PROBE_FLOOD_MS]))
         if http_limited:
-            lost = min(1.0, lost + RATE_LIMIT_HTTP_LOST * http_limited / 200)
-            p95 = max(p95, cal.benign_p95 + (RATE_LIMIT_HTTP_P95_MS - cal.benign_p95)
-                      * min(2.0, http_limited / 200))
+            lost = min(1.0, lost + RATE_LIMIT_HTTP_LOST * http_limited / LAB_HTTP_LEVEL)
         success = 1.0
         if self._isolate > 0 or self._subnet > 0:  # prober cũng ở client_net
-            success, p95, lost = 0.0, 2000.0, 1.0
+            success, probe, lost = 0.0, 2000.0, 1.0
         self._web = {"http_success_rate": success,
-                     "latency_p95": float(p95 * self.np_random.uniform(0.95, 1.05))}
+                     "latency_p95": float(probe * self.np_random.uniform(0.95, 1.05))}
 
         self._rates = [(o[0], o[1]) for o in offered]   # counter đặt trước drop (§5)
         for i, (p, c) in enumerate(self._rates):
@@ -256,7 +288,7 @@ class SafeRLShieldEnv(gym.Env):
         else:
             reward = float(self.reward_fn(previous, {"restrict": self._restrict(), "web": dict(self._web)},
                                           int(action), info))
-        return self._observation(), reward, self._step_count >= self.max_steps, False, info
+        return self._observation(), reward, False, self._step_count >= self.max_steps, info
 
     def render(self):
         return None

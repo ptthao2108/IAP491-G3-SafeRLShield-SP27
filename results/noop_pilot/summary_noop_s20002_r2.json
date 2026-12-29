@@ -1,0 +1,164 @@
+{
+  "tag": "noop_s20002_r2",
+  "scenario": "http_flood",
+  "policy": "no_defense",
+  "attack_level": "200",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=200 | Duration=300s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 85220 | L\u1ed7i/Timeout: 0"
+  ],
+  "steps": 200,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.714,
+  "max_step_elapsed_s": 5.279,
+  "total_reward": -26.612,
+  "time_to_mitigate_s": null,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 200
+  },
+  "locust": {
+    "requests": 3536,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 165.79,
+    "p95_latency_ms": 750.0,
+    "rps": 3.52
+  },
+  "scenario_seed": 20002,
+  "policy_ttl": null,
+  "model": null,
+  "reset_s": {
+    "stop_traffic": 0.53,
+    "rollback": 0.08,
+    "sockets_quiet": 0.42,
+    "conntrack_flush": 0.08,
+    "web_restart": 3.4,
+    "web_ready": 0.84,
+    "counter_reset": 0.08,
+    "total": 5.43
+  },
+  "web_requests_by_host": {
+    "benign1": 3536,
+    "benign2": 0,
+    "attacker1": 85220,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 85220,
+  "web_requests_error": "",
+  "step_csv": "results/noop_pilot\\episode_noop_s20002_r2.csv",
+  "checker": {
+    "snapshots": 201,
+    "violations": {},
+    "violation_steps": {},
+    "registry_unreadable_steps": [],
+    "audit": {
+      "10.10.1.11/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.12/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.21/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.22/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      }
+    },
+    "rule_age": {
+      "status": "NO_RULES_OBSERVED",
+      "n_snapshots": 201,
+      "n_intervals": 0,
+      "n_violations": 0,
+      "unattributed_rules": 0,
+      "max_continuous_s": 0.0,
+      "max_seconds": 60.0,
+      "tolerance_s": 1.5,
+      "duration_is_lower_bound": true,
+      "violations": []
+    },
+    "snapshot_file": "results/noop_pilot\\snapshots_noop_s20002_r2.jsonl.gz",
+    "decision_log": null
+  }
+}

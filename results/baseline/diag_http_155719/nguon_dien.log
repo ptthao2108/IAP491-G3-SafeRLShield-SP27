@@ -1,0 +1,9 @@
+# Trích powercfg /batteryreport (mục Recent usage), đọc lúc 2026-12-24T16:10:58. AC=1 cắm sạc, AC=0 chạy pin.
+2026-12-24T13:33:27  Active            AC=1
+2026-12-24T15:26:55  Active            AC=0
+2026-12-24T15:29:43  ConnectedStandby  AC=0
+2026-12-24T15:30:12  Active            AC=0
+2026-12-24T15:34:22  ConnectedStandby  AC=0
+2026-12-24T15:34:33  Active            AC=0
+2026-12-24T16:08:24  Active            AC=1
+2026-12-24T16:10:58  ReportGenerated   AC=1

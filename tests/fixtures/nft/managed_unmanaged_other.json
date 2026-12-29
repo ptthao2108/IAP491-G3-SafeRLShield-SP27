@@ -1,0 +1,11 @@
+{"nftables": [
+  {"metainfo": {"version": "1.0.6", "release_name": "Lester Gooch #5", "json_schema_version": 1}},
+  {"table": {"family": "inet", "name": "saferl_defense", "handle": 1}},
+  {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 1, "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}},
+  {"rule": {"family": "inet", "table": "saferl_defense", "chain": "forward", "handle": 10, "comment": "saferl:block:S2:ttl=60",
+            "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.21"}}, {"drop": null}]}},
+  {"rule": {"family": "inet", "table": "saferl_defense", "chain": "forward", "handle": 11,
+            "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.11"}}, {"drop": null}]}},
+  {"rule": {"family": "inet", "table": "saferl_defense", "chain": "forward", "handle": 12, "comment": "legacy-saferl:block:S1",
+            "expr": [{"match": {"op": "==", "left": {"payload": {"protocol": "ip", "field": "saddr"}}, "right": "10.10.1.12"}}, {"drop": null}]}}
+]}

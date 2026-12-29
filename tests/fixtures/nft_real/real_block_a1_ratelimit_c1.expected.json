@@ -1,0 +1,23 @@
+{
+ "mô_tả": "block_ip A1 và rate_limit C1 150pps.",
+ "rules": [
+  {
+   "handle": 196,
+   "kind": "block",
+   "src": "10.10.1.21/32",
+   "dst": "10.10.2.10/32",
+   "comment": "saferl:block_ip:10.10.1.21:ttl=60",
+   "table": "inet saferl_defense",
+   "chain": "forward"
+  },
+  {
+   "handle": 197,
+   "kind": "rate_limit",
+   "src": "10.10.1.11/32",
+   "dst": "10.10.2.10/32",
+   "comment": "saferl:rate_limit:10.10.1.11:ttl=60",
+   "table": "inet saferl_defense",
+   "chain": "forward"
+  }
+ ]
+}

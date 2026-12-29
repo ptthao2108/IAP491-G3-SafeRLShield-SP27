@@ -1,0 +1,17 @@
+{
+  "description": "Một rule managed (comment bắt đầu bằng saferl:), một rule không có comment, một rule có comment chứa 'saferl:' nhưng không bắt đầu bằng tiền tố đó. Chỉ rule handle 10 là managed.",
+  "parse": {
+    "n_rules": 3,
+    "n_managed": 1,
+    "n_unmanaged": 2,
+    "rules": [
+      {"key": "inet saferl_defense/forward#10", "kind": "block", "sources": ["10.10.1.21/32"], "comment": "saferl:block:S2:ttl=60", "managed": true},
+      {"key": "inet saferl_defense/forward#11", "kind": "block", "sources": ["10.10.1.11/32"], "comment": null, "managed": false},
+      {"key": "inet saferl_defense/forward#12", "kind": "block", "sources": ["10.10.1.12/32"], "comment": "legacy-saferl:block:S1", "managed": false}
+    ]
+  },
+  "rule_age": {
+    "status": "OK", "n_snapshots": 1, "n_intervals": 1, "n_violations": 0,
+    "unattributed_rules": 0, "max_continuous_s": 0, "violations": []
+  }
+}

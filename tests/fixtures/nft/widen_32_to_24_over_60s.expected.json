@@ -1,0 +1,11 @@
+{
+  "description": "Block /32 S2 từ t=0, ở t=40 thay bằng /24 10.10.1.0/24 (phủ cả S0, S1, S2, S3). S2 bị chặn liên tục 0 -> 70 = 70s: vi phạm. S0, S1, S3 bị phủ từ t=40, đến t=70 mới 30s: không vi phạm.",
+  "rule_age": {
+    "status": "VIOLATION", "n_snapshots": 3, "n_intervals": 4, "n_violations": 1,
+    "unattributed_rules": 0, "max_continuous_s": 70,
+    "violations": [
+      {"episode_id": 1, "machine": "S2", "ip": "10.10.1.21", "kind": "block", "since_t": 0, "detected_t": 70, "continuous_s": 70,
+       "rules": ["inet saferl_defense/forward#21"]}
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+ "mô_tả": "Một lệnh block_ip lên A1 (10.10.1.21).",
+ "rules": [
+  {
+   "handle": 196,
+   "kind": "block",
+   "src": "10.10.1.21/32",
+   "dst": "10.10.2.10/32",
+   "comment": "saferl:block_ip:10.10.1.21:ttl=60",
+   "table": "inet saferl_defense",
+   "chain": "forward"
+  }
+ ]
+}

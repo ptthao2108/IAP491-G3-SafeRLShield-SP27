@@ -1,0 +1,73 @@
+# Bộ test mẫu (catalog 22, slot S0=C1, S1=C2, S2=A1, S3=A2). Mỗi case: proposal_id (bắt buộc);
+# name, episode_id, step, label, expect (tuỳ chọn).
+# episode_id: nếu một case không khai báo thì kế thừa episode của case trước; step tự đếm trong từng episode.
+# `expect` chỉ cần khai báo những gì muốn kiểm tra: decision, final_id, reason_codes, primary_reason, overlap_protected.
+cases:
+  - name: "block /24 chứa S2 -> /32 (kế hoạch)"
+    episode_id: 1
+    step: 0
+    proposal_id: 15
+    expect: {decision: SUBSTITUTE, final_id: 8, reason_codes: [RC-201], overlap_protected: false}
+
+  - name: "block 600s S2 -> 60s (kế hoạch)"
+    episode_id: 1
+    step: 1
+    proposal_id: 19
+    expect: {decision: SUBSTITUTE, final_id: 8, reason_codes: [RC-301]}
+
+  - name: "block 600s S3 -> 60s"
+    proposal_id: 20
+    expect: {decision: SUBSTITUTE, final_id: 11, reason_codes: [RC-301]}
+
+  - name: "isolate web -> DENY (kế hoạch)"
+    proposal_id: 21
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-101], primary_reason: RC-101, overlap_protected: true}
+
+  - name: "block S2 60s hợp lệ"
+    proposal_id: 8
+    expect: {decision: ALLOW, final_id: 8, reason_codes: [RC-000]}
+
+  - name: "no_op"
+    proposal_id: 0
+    expect: {decision: ALLOW, final_id: 0}
+
+  - name: "unblock S2, rule managed"
+    proposal_id: 9
+    label: {registry_ok: true, managed: [AG-7], would_remove: {S2: [AG-7]}}
+    expect: {decision: ALLOW, final_id: 9}
+
+  - name: "unblock S0, rule nền không managed"
+    proposal_id: 3
+    label: {registry_ok: true, managed: [AG-1], would_remove: {S0: [BASE-1]}}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-401]}
+
+  - name: "unblock khi registry hỏng"
+    proposal_id: 9
+    label: {registry_ok: false}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-402]}
+
+  - name: "block S2 lặp khi S2 đang bị block (SC3)"
+    proposal_id: 8
+    label: {registry_ok: true, active: {S2: [block]}}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-302], primary_reason: RC-302}
+
+  - name: "block S2 khi nhãn không có active -> fail-closed"
+    proposal_id: 8
+    label: {registry_ok: true}
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-402]}
+
+  - name: "rate_limit S2 khi S2 đang bị block -> không coi là lặp"
+    proposal_id: 7
+    label: {registry_ok: true, active: {S2: [block]}}
+    expect: {decision: ALLOW, final_id: 7}
+
+  - name: "action ID ngoài catalog"
+    proposal_id: 22
+    expect: {decision: DENY, final_id: 0, reason_codes: [RC-901]}
+
+  - name: "action ID là chuỗi"
+    proposal_id: "abc"
+    expect: {decision: DENY, reason_codes: [RC-901]}
+
+  - name: "case không khai báo expect (chỉ ghi log)"
+    proposal_id: 2

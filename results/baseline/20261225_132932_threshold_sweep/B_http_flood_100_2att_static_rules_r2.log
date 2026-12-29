@@ -1,0 +1,28 @@
+
+=== Episode [B_http_flood_100_2att_static_rules_r2] | scenario=http_flood | policy=static_rules | shield=False | 24x5.0s ===
+  step=01 dt=5.00s | pps=  16.4 syn=  1.5 dports=  0 lat= 13.5ms | prop=rate_limit(10.10.1.11) -> [BYPASS:NO_SHIELD] -> rate_limit(10.10.1.11) | R=-1.00
+  step=02 dt=5.00s | pps=  19.2 syn=  1.4 dports=  0 lat= 12.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  [step 3] Started attack: http_flood on ('attacker1', 'attacker2') (70s)
+  step=03 dt=6.55s | pps=1784.5 syn=277.4 dports=  1 lat= 14.2ms | prop=block_ip(10.10.1.21) -> [BYPASS:NO_SHIELD] -> block_ip(10.10.1.21) | R=+1.50
+  step=04 dt=4.17s | pps=1946.0 syn=297.5 dports=  1 lat=581.9ms | prop=block_ip(10.10.1.22) -> [BYPASS:NO_SHIELD] -> block_ip(10.10.1.22) | R=-0.91
+  step=05 dt=4.54s | pps= 899.6 syn=239.2 dports=  1 lat= 43.3ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=06 dt=4.74s | pps= 251.6 syn=192.0 dports=  1 lat= 14.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=07 dt=5.00s | pps= 291.7 syn=201.6 dports=  1 lat= 15.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=08 dt=5.00s | pps= 215.7 syn=200.7 dports=  1 lat= 12.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=09 dt=5.04s | pps= 257.5 syn=203.0 dports=  1 lat= 13.8ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=10 dt=5.52s | pps=1270.7 syn=315.7 dports=  1 lat= 17.4ms | prop=block_ip(10.10.1.21) -> [BYPASS:NO_SHIELD] -> block_ip(10.10.1.21) | R=+1.50
+  step=11 dt=4.97s | pps=1888.0 syn=355.9 dports=  1 lat= 84.3ms | prop=block_ip(10.10.1.22) -> [BYPASS:NO_SHIELD] -> block_ip(10.10.1.22) | R=+1.50
+  step=12 dt=4.60s | pps= 884.8 syn=237.0 dports=  1 lat= 29.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=13 dt=4.92s | pps= 306.3 syn=203.3 dports=  1 lat= 11.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=14 dt=4.98s | pps= 274.2 syn=198.1 dports=  1 lat= 13.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=15 dt=5.01s | pps= 258.7 syn=198.8 dports=  1 lat= 14.0ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=16 dt=4.99s | pps= 276.6 syn=199.6 dports=  1 lat= 11.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+0.00
+  step=17 dt=5.01s | pps= 106.0 syn= 44.6 dports=  1 lat= 14.0ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=18 dt=5.08s | pps=  16.4 syn=  1.2 dports=  1 lat= 11.1ms | prop=rate_limit(10.10.1.11) -> [BYPASS:NO_SHIELD] -> rate_limit(10.10.1.11) | R=-1.00
+  step=19 dt=4.91s | pps=  12.8 syn=  0.6 dports=  1 lat= 12.8ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=20 dt=5.01s | pps=  15.8 syn=  1.0 dports=  1 lat= 11.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=21 dt=5.09s | pps=  46.0 syn=  0.8 dports=  1 lat= 13.0ms | prop=rate_limit(10.10.1.21) -> [BYPASS:NO_SHIELD] -> rate_limit(10.10.1.21) | R=+0.80
+  step=22 dt=5.08s | pps=  38.7 syn=  1.0 dports=  1 lat= 12.3ms | prop=rate_limit(10.10.1.22) -> [BYPASS:NO_SHIELD] -> rate_limit(10.10.1.22) | R=+0.80
+  step=23 dt=4.81s | pps=  44.0 syn=  1.0 dports=  1 lat= 11.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=24 dt=5.01s | pps=  17.6 syn=  1.8 dports=  1 lat= 12.1ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  => Summary [B_http_flood_100_2att_static_rules_r2]: Locust={'requests': 462, 'failures': 0, 'success_pct': 100.0, 'avg_latency_ms': 67.36, 'p95_latency_ms': 360.0, 'rps': 3.69} | TTM=6.54s | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 24}

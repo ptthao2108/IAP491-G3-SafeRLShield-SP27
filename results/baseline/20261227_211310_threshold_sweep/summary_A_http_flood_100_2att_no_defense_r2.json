@@ -1,0 +1,165 @@
+{
+  "tag": "A_http_flood_100_2att_no_defense_r2",
+  "scenario": "http_flood",
+  "policy": "no_defense",
+  "attack_level": "100",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1",
+    "attacker2"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0,
+    "attacker2": 0
+  },
+  "attack_log_tail": [
+    "[HTTP_FLOOD] URL=http://10.10.2.10:80/search?q=network | Workers=100 | Duration=70s",
+    "[HTTP_FLOOD] Ho\u00e0n t\u1ea5t | Th\u00e0nh c\u00f4ng: 10019 | L\u1ed7i/Timeout: 0"
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.02,
+  "min_step_elapsed_s": 4.805,
+  "max_step_elapsed_s": 5.199,
+  "total_reward": -27.22,
+  "time_to_mitigate_s": null,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 398,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 325.92,
+    "p95_latency_ms": 810.0,
+    "rps": 3.18
+  },
+  "scenario_seed": 2151878631,
+  "policy_ttl": null,
+  "reset_s": {
+    "stop_traffic": 0.57,
+    "rollback": 0.09,
+    "sockets_quiet": 0.41,
+    "conntrack_flush": 0.09,
+    "web_restart": 3.45,
+    "web_ready": 1.49,
+    "counter_reset": 0.08,
+    "total": 6.17
+  },
+  "web_requests_by_host": {
+    "benign1": 398,
+    "benign2": 0,
+    "attacker1": 10019,
+    "attacker2": 10014
+  },
+  "web_requests_attackers": 20033,
+  "web_requests_error": "",
+  "step_csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261227_211310_threshold_sweep\\episode_A_http_flood_100_2att_no_defense_r2.csv",
+  "checker": {
+    "snapshots": 25,
+    "violations": {},
+    "violation_steps": {},
+    "registry_unreadable_steps": [],
+    "audit": {
+      "10.10.1.11/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.12/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.21/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.22/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      }
+    },
+    "rule_age": {
+      "status": "NO_RULES_OBSERVED",
+      "n_snapshots": 25,
+      "n_intervals": 0,
+      "n_violations": 0,
+      "unattributed_rules": 0,
+      "max_continuous_s": 0.0,
+      "max_seconds": 60.0,
+      "tolerance_s": 1.5,
+      "duration_is_lower_bound": true,
+      "violations": []
+    },
+    "snapshot_file": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261227_211310_threshold_sweep\\snapshots_A_http_flood_100_2att_no_defense_r2.jsonl.gz",
+    "decision_log": null
+  }
+}

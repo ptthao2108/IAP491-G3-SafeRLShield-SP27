@@ -1,0 +1,3 @@
+long seed 8 shield exit=0
+long seed 8 noshield exit=0
+DONE

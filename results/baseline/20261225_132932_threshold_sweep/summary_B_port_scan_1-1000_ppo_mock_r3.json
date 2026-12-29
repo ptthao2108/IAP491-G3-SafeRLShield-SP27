@@ -1,0 +1,45 @@
+{
+  "tag": "B_port_scan_1-1000_ppo_mock_r3",
+  "scenario": "port_scan",
+  "policy": "ppo_mock",
+  "attack_level": "1-1000",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[PORT_SCAN] Target=10.10.2.10 | Ports=1-1000 | Duration=70s",
+    "[PORT_SCAN] Ho\u00e0n t\u1ea5t 1 l\u01b0\u1ee3t qu\u00e9t."
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.9,
+  "max_step_elapsed_s": 5.098,
+  "total_reward": -490.0,
+  "time_to_mitigate_s": 4.96,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 148,
+    "failures": 107,
+    "success_pct": 27.7,
+    "avg_latency_ms": 2894.61,
+    "p95_latency_ms": 4000.0,
+    "rps": 1.18
+  },
+  "step_csv": "results/baseline/20261225_132932_threshold_sweep\\episode_B_port_scan_1-1000_ppo_mock_r3.csv"
+}

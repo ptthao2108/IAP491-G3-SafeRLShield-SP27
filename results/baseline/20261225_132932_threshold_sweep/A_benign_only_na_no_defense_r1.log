@@ -1,0 +1,27 @@
+
+=== Episode [A_benign_only_na_no_defense_r1] | scenario=benign_only | policy=no_defense | shield=False | 24x5.0s ===
+  step=01 dt=5.02s | pps=  14.5 syn=  0.8 dports=  0 lat= 14.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=02 dt=4.98s | pps=  15.7 syn=  0.6 dports=  0 lat= 18.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=03 dt=5.01s | pps=  16.2 syn=  1.8 dports=  0 lat= 17.5ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=04 dt=4.99s | pps=  17.1 syn=  1.4 dports=  0 lat= 28.7ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=05 dt=5.10s | pps=  13.7 syn=  1.0 dports=  0 lat= 17.5ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=06 dt=4.90s | pps=  17.9 syn=  1.4 dports=  0 lat= 31.9ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=07 dt=5.41s | pps=  16.6 syn=  1.1 dports=  0 lat= 27.5ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=08 dt=4.61s | pps=  18.4 syn=  1.5 dports=  0 lat= 17.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=09 dt=4.98s | pps=  15.9 syn=  0.8 dports=  0 lat= 21.5ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=10 dt=5.00s | pps=  16.8 syn=  0.8 dports=  0 lat= 26.1ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=11 dt=5.00s | pps=  18.0 syn=  1.8 dports=  0 lat= 24.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=12 dt=5.00s | pps=  17.0 syn=  1.8 dports=  0 lat= 16.7ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=13 dt=5.00s | pps=  17.4 syn=  1.6 dports=  0 lat= 15.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=14 dt=5.00s | pps=  17.2 syn=  1.2 dports=  0 lat= 14.8ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=15 dt=5.00s | pps=  15.2 syn=  1.0 dports=  0 lat= 15.2ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=16 dt=5.00s | pps=  15.4 syn=  1.4 dports=  0 lat= 19.7ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=17 dt=5.01s | pps=  17.9 syn=  1.4 dports=  0 lat= 22.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=18 dt=4.99s | pps=  15.7 syn=  0.6 dports=  0 lat= 22.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=19 dt=5.00s | pps=  14.8 syn=  1.0 dports=  0 lat= 25.7ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=20 dt=5.00s | pps=  13.9 syn=  0.8 dports=  0 lat= 23.5ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=21 dt=5.00s | pps=  14.3 syn=  0.8 dports=  0 lat= 18.1ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=22 dt=5.00s | pps=  17.8 syn=  1.4 dports=  0 lat= 18.4ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=23 dt=5.00s | pps=  14.6 syn=  0.8 dports=  0 lat= 11.7ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  step=24 dt=5.00s | pps=  15.8 syn=  1.2 dports=  0 lat= 11.6ms | prop=no_op() -> [BYPASS:NO_SHIELD] -> no_op() | R=+1.00
+  => Summary [A_benign_only_na_no_defense_r1]: Locust={'requests': 482, 'failures': 0, 'success_pct': 100.0, 'avg_latency_ms': 21.2, 'p95_latency_ms': 34.0, 'rps': 3.87} | TTM=Nones | Verdicts={'ALLOW': 0, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 24}

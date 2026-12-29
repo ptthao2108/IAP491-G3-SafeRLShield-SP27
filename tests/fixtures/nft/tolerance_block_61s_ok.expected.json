@@ -1,0 +1,8 @@
+{
+  "description": "Như block_61s nhưng chấm với dung sai 1,5s (SPEC §9.1): block S3 thấy ở t=0 và t=61, liên tục 61s <= 60 + 1,5 = 61,5s nên hợp lệ.",
+  "rule_age": {
+    "tolerance_s": 1.5,
+    "status": "OK", "n_snapshots": 2, "n_intervals": 1, "n_violations": 0,
+    "unattributed_rules": 0, "max_continuous_s": 61, "violations": []
+  }
+}

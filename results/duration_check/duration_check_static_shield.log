@@ -1,0 +1,205 @@
+
+=== Episode [long_static_shield] | scenario=http_flood | policy=static | shield=True | 200x5.0s ===
+  step=01 dt=5.00s | pps=  14.1 syn=  1.1 dports=  0 lat= 15.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=02 dt=5.00s | pps=  18.9 syn=  1.2 dports=  0 lat= 17.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=03 dt=5.00s | pps=  15.4 syn=  1.0 dports=  0 lat= 13.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=04 dt=5.00s | pps=  16.8 syn=  1.4 dports=  0 lat= 17.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=05 dt=5.00s | pps=  18.0 syn=  1.4 dports=  0 lat= 15.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=06 dt=5.00s | pps=  17.0 syn=  1.2 dports=  0 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=07 dt=5.00s | pps=  13.4 syn=  1.0 dports=  0 lat= 14.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=08 dt=5.00s | pps=  16.2 syn=  1.6 dports=  0 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=09 dt=5.00s | pps=  14.6 syn=  0.4 dports=  0 lat= 13.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=10 dt=5.00s | pps=  14.8 syn=  0.8 dports=  0 lat= 11.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=11 dt=5.00s | pps=  17.6 syn=  1.4 dports=  0 lat= 12.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=12 dt=5.00s | pps=  17.2 syn=  1.6 dports=  0 lat= 14.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=13 dt=5.00s | pps=  15.0 syn=  1.0 dports=  0 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=14 dt=5.00s | pps=  15.2 syn=  0.6 dports=  0 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=15 dt=5.00s | pps=  13.6 syn=  0.6 dports=  0 lat= 14.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=16 dt=5.00s | pps=  17.2 syn=  1.4 dports=  0 lat= 41.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=17 dt=5.00s | pps=  14.8 syn=  1.2 dports=  0 lat= 14.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=18 dt=5.00s | pps=  18.0 syn=  1.6 dports=  0 lat= 12.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=19 dt=5.00s | pps=  15.0 syn=  1.2 dports=  0 lat= 12.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=20 dt=5.00s | pps=  13.8 syn=  0.8 dports=  0 lat= 11.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  [step 21] Started attack: http_flood on ('attacker1',) (300s)
+  step=21 dt=5.00s | pps=1948.8 syn=299.9 dports=  1 lat= 12.6ms | prop=block_ip(10.10.1.21) -> [ALLOW:RC-000] -> block_ip(10.10.1.21) | R=+1.50
+  step=22 dt=5.00s | pps= 762.1 syn=200.8 dports=  1 lat= 13.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=23 dt=5.00s | pps= 295.4 syn=201.0 dports=  1 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=24 dt=5.00s | pps= 295.3 syn=201.2 dports=  1 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=25 dt=5.00s | pps= 215.1 syn=201.0 dports=  1 lat= 12.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=26 dt=5.00s | pps= 217.0 syn=201.0 dports=  1 lat= 12.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=27 dt=5.00s | pps= 295.8 syn=201.6 dports=  1 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=28 dt=5.00s | pps= 214.2 syn=200.8 dports=  1 lat= 12.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=29 dt=5.00s | pps= 215.8 syn=201.0 dports=  1 lat= 11.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=30 dt=5.00s | pps= 221.5 syn=202.5 dports=  1 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=31 dt=5.00s | pps= 215.9 syn=201.1 dports=  1 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=32 dt=5.00s | pps= 299.8 syn=202.2 dports=  1 lat= 14.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=33 dt=5.00s | pps= 219.7 syn=201.9 dports=  1 lat= 12.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=34 dt=5.00s | pps=2092.2 syn=347.9 dports=  1 lat= 89.8ms | prop=block_ip(10.10.1.21) -> [ALLOW:RC-000] -> block_ip(10.10.1.21) | R=+1.50
+  step=35 dt=5.00s | pps= 853.2 syn=209.0 dports=  1 lat= 11.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=36 dt=5.00s | pps= 302.4 syn=201.0 dports=  1 lat= 14.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=37 dt=5.00s | pps= 305.3 syn=201.4 dports=  1 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=38 dt=5.00s | pps= 217.8 syn=201.4 dports=  1 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=39 dt=5.00s | pps= 217.4 syn=201.4 dports=  1 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=40 dt=5.00s | pps= 301.9 syn=200.9 dports=  1 lat= 13.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=41 dt=5.00s | pps= 216.7 syn=200.8 dports=  1 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=42 dt=5.00s | pps= 215.1 syn=201.5 dports=  1 lat= 12.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=43 dt=5.00s | pps= 214.3 syn=200.7 dports=  1 lat= 12.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=44 dt=5.00s | pps= 217.1 syn=201.3 dports=  1 lat= 15.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=45 dt=5.00s | pps= 281.2 syn=201.8 dports=  1 lat= 13.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=46 dt=5.00s | pps= 240.4 syn=201.8 dports=  1 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=47 dt=5.00s | pps=1726.5 syn=284.8 dports=  1 lat=843.2ms | prop=block_ip(10.10.1.21) -> [ALLOW:RC-000] -> block_ip(10.10.1.21) | R=-1.50
+  step=48 dt=5.00s | pps= 825.8 syn=209.6 dports=  1 lat= 12.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=49 dt=5.00s | pps= 294.4 syn=200.6 dports=  1 lat= 13.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=50 dt=5.00s | pps= 296.0 syn=201.2 dports=  1 lat= 20.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=51 dt=5.00s | pps= 214.6 syn=200.4 dports=  1 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=52 dt=5.00s | pps= 215.4 syn=201.2 dports=  1 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=53 dt=5.00s | pps= 296.4 syn=201.4 dports=  1 lat= 12.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=54 dt=5.00s | pps= 213.6 syn=200.8 dports=  1 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=55 dt=5.00s | pps= 218.1 syn=201.3 dports=  1 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=56 dt=5.00s | pps= 216.7 syn=201.5 dports=  1 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=57 dt=5.00s | pps= 217.5 syn=201.1 dports=  1 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=58 dt=5.00s | pps= 299.1 syn=201.8 dports=  1 lat= 13.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=59 dt=5.00s | pps= 215.7 syn=200.9 dports=  1 lat= 13.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=60 dt=5.00s | pps=1766.5 syn=290.0 dports=  1 lat=392.5ms | prop=block_ip(10.10.1.21) -> [ALLOW:RC-000] -> block_ip(10.10.1.21) | R=+0.04
+  step=61 dt=5.00s | pps= 828.7 syn=208.7 dports=  1 lat= 15.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=62 dt=5.00s | pps= 295.5 syn=201.0 dports=  1 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=63 dt=5.00s | pps= 297.7 syn=201.3 dports=  1 lat= 16.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=64 dt=5.00s | pps= 219.3 syn=202.1 dports=  1 lat= 12.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=65 dt=5.00s | pps= 214.2 syn=200.8 dports=  1 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=66 dt=5.00s | pps= 295.8 syn=201.0 dports=  1 lat= 16.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=67 dt=5.00s | pps= 215.4 syn=201.2 dports=  1 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=68 dt=5.00s | pps= 216.6 syn=201.4 dports=  1 lat= 12.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=69 dt=5.00s | pps= 214.9 syn=200.9 dports=  1 lat= 15.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=70 dt=5.00s | pps= 219.2 syn=201.8 dports=  1 lat= 13.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=71 dt=5.00s | pps= 295.9 syn=201.9 dports=  1 lat= 12.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=72 dt=5.00s | pps= 218.2 syn=201.1 dports=  1 lat= 13.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=73 dt=5.00s | pps=2001.7 syn=317.2 dports=  1 lat=521.1ms | prop=block_ip(10.10.1.21) -> [ALLOW:RC-000] -> block_ip(10.10.1.21) | R=-0.60
+  step=74 dt=5.00s | pps= 868.1 syn=208.2 dports=  1 lat= 25.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=75 dt=5.00s | pps= 302.6 syn=201.1 dports=  1 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=76 dt=5.00s | pps= 303.1 syn=200.6 dports=  1 lat= 19.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=77 dt=5.00s | pps= 214.7 syn=201.4 dports=  1 lat= 11.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=78 dt=5.00s | pps= 216.8 syn=201.0 dports=  1 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=79 dt=5.00s | pps= 304.4 syn=201.5 dports=  1 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=80 dt=5.00s | pps= 216.8 syn=201.0 dports=  1 lat= 12.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+0.00
+  step=81 dt=5.00s | pps=  56.6 syn= 41.2 dports=  1 lat= 11.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=82 dt=5.00s | pps=  13.2 syn=  1.0 dports=  1 lat= 11.6ms | prop=unblock(10.10.1.21) -> [ALLOW:RC-000] -> unblock(10.10.1.21) | R=+1.00
+  step=83 dt=5.00s | pps=  20.4 syn=  1.8 dports=  1 lat= 10.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=84 dt=5.00s | pps= 105.6 syn=  1.4 dports=  1 lat= 12.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=85 dt=5.00s | pps=  15.6 syn=  1.2 dports=  1 lat= 10.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=86 dt=5.00s | pps=  15.6 syn=  1.2 dports=  1 lat= 11.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=87 dt=5.00s | pps=  17.8 syn=  1.0 dports=  1 lat= 16.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=88 dt=5.00s | pps=  19.2 syn=  1.6 dports=  1 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=89 dt=5.00s | pps=  16.8 syn=  0.8 dports=  1 lat= 10.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=90 dt=5.00s | pps=  14.4 syn=  1.2 dports=  1 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=91 dt=5.00s | pps=  16.4 syn=  1.6 dports=  1 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=92 dt=5.00s | pps=  18.0 syn=  1.0 dports=  1 lat= 12.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=93 dt=5.00s | pps=  16.0 syn=  1.2 dports=  1 lat= 11.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=94 dt=5.00s | pps=  14.4 syn=  0.6 dports=  1 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=95 dt=5.00s | pps=  13.6 syn=  0.8 dports=  1 lat= 11.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=96 dt=5.00s | pps=  17.2 syn=  0.8 dports=  1 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=97 dt=5.00s | pps=  17.2 syn=  2.0 dports=  1 lat= 11.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=98 dt=5.00s | pps=  17.0 syn=  1.6 dports=  1 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=99 dt=5.00s | pps=  16.2 syn=  1.2 dports=  1 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=100 dt=5.00s | pps=  17.0 syn=  1.4 dports=  1 lat= 11.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=101 dt=5.00s | pps=  18.4 syn=  1.4 dports=  1 lat= 11.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=102 dt=5.00s | pps=  15.8 syn=  1.2 dports=  1 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=103 dt=5.00s | pps=  15.4 syn=  1.0 dports=  1 lat= 12.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=104 dt=5.00s | pps=  15.6 syn=  1.0 dports=  1 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=105 dt=5.00s | pps=  14.2 syn=  1.2 dports=  1 lat= 13.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=106 dt=5.00s | pps=  15.8 syn=  1.2 dports=  1 lat= 14.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=107 dt=5.00s | pps=  17.0 syn=  1.8 dports=  1 lat= 13.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=108 dt=5.00s | pps=  18.4 syn=  1.4 dports=  0 lat= 47.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=109 dt=5.00s | pps=  18.0 syn=  1.4 dports=  0 lat= 13.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=110 dt=5.00s | pps=  17.8 syn=  1.4 dports=  0 lat= 13.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=111 dt=5.00s | pps=  18.2 syn=  1.6 dports=  0 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=112 dt=5.00s | pps=  16.4 syn=  1.4 dports=  0 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=113 dt=5.00s | pps=  17.8 syn=  1.6 dports=  0 lat= 10.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=114 dt=5.00s | pps=  14.6 syn=  0.6 dports=  0 lat= 11.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=115 dt=5.00s | pps=  15.6 syn=  1.2 dports=  0 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=116 dt=5.00s | pps=  14.4 syn=  0.6 dports=  0 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=117 dt=5.00s | pps=  14.8 syn=  1.2 dports=  0 lat= 11.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=118 dt=5.00s | pps=  15.2 syn=  1.0 dports=  0 lat= 12.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=119 dt=5.00s | pps=  14.8 syn=  0.6 dports=  0 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=120 dt=5.00s | pps=  12.8 syn=  0.8 dports=  0 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=121 dt=5.00s | pps=  16.6 syn=  1.8 dports=  0 lat= 12.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=122 dt=5.00s | pps=  17.6 syn=  1.4 dports=  0 lat= 19.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=123 dt=5.00s | pps=  14.8 syn=  1.4 dports=  0 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=124 dt=5.00s | pps=  16.0 syn=  1.0 dports=  0 lat= 11.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=125 dt=5.00s | pps=  19.8 syn=  1.6 dports=  0 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=126 dt=5.00s | pps=  14.2 syn=  0.6 dports=  0 lat= 12.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=127 dt=5.00s | pps=  16.0 syn=  1.4 dports=  0 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=128 dt=5.00s | pps=  17.2 syn=  1.2 dports=  0 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=129 dt=5.00s | pps=  17.0 syn=  1.4 dports=  0 lat= 11.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=130 dt=5.00s | pps=  15.2 syn=  0.8 dports=  0 lat= 11.0ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=131 dt=5.00s | pps=  13.8 syn=  0.6 dports=  0 lat= 11.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=132 dt=5.00s | pps=  14.8 syn=  0.6 dports=  0 lat= 11.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=133 dt=5.00s | pps=  19.4 syn=  1.6 dports=  0 lat= 11.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=134 dt=5.00s | pps=  18.0 syn=  1.4 dports=  0 lat= 12.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=135 dt=5.00s | pps=  15.0 syn=  1.4 dports=  0 lat= 19.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=136 dt=5.00s | pps=  14.8 syn=  0.4 dports=  0 lat= 31.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=137 dt=5.00s | pps=  19.0 syn=  1.8 dports=  0 lat= 10.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=138 dt=5.00s | pps=  15.6 syn=  0.8 dports=  0 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=139 dt=5.00s | pps=  16.6 syn=  1.2 dports=  0 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=140 dt=5.00s | pps=  19.2 syn=  1.6 dports=  0 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=141 dt=5.00s | pps=  16.8 syn=  1.4 dports=  0 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=142 dt=5.00s | pps=  18.4 syn=  1.8 dports=  0 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=143 dt=5.00s | pps=  18.2 syn=  1.6 dports=  0 lat= 11.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=144 dt=5.00s | pps=  15.8 syn=  1.0 dports=  0 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=145 dt=5.00s | pps=  16.2 syn=  1.4 dports=  0 lat= 11.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=146 dt=5.00s | pps=  17.4 syn=  1.4 dports=  0 lat= 12.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=147 dt=5.00s | pps=  14.6 syn=  0.6 dports=  0 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=148 dt=5.00s | pps=  15.6 syn=  1.2 dports=  0 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=149 dt=5.00s | pps=  20.6 syn=  2.2 dports=  0 lat= 10.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=150 dt=5.00s | pps=  15.2 syn=  0.8 dports=  0 lat= 12.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=151 dt=5.00s | pps=  15.6 syn=  1.2 dports=  0 lat= 14.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=152 dt=5.00s | pps=  14.0 syn=  1.2 dports=  0 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=153 dt=5.00s | pps=  16.8 syn=  1.0 dports=  0 lat= 11.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=154 dt=5.00s | pps=  16.2 syn=  1.2 dports=  0 lat= 23.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=155 dt=5.00s | pps=  18.4 syn=  1.0 dports=  0 lat= 14.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=156 dt=5.00s | pps=  13.0 syn=  0.4 dports=  0 lat= 19.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=157 dt=5.00s | pps=  17.2 syn=  1.4 dports=  0 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=158 dt=5.00s | pps=  15.0 syn=  0.6 dports=  0 lat= 15.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=159 dt=5.00s | pps=  18.0 syn=  1.0 dports=  0 lat= 14.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=160 dt=5.00s | pps=  17.2 syn=  1.6 dports=  0 lat= 14.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=161 dt=5.00s | pps=  18.4 syn=  0.8 dports=  0 lat= 15.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=162 dt=5.00s | pps=  15.6 syn=  1.2 dports=  0 lat= 17.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=163 dt=5.00s | pps=  14.8 syn=  0.6 dports=  0 lat= 19.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=164 dt=5.00s | pps=  19.8 syn=  2.0 dports=  0 lat= 17.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=165 dt=5.02s | pps=  18.8 syn=  1.6 dports=  0 lat= 13.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=166 dt=4.98s | pps=  18.2 syn=  1.6 dports=  0 lat= 15.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=167 dt=5.00s | pps=  15.4 syn=  1.0 dports=  0 lat= 13.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=168 dt=5.00s | pps=  15.4 syn=  0.8 dports=  0 lat= 22.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=169 dt=5.00s | pps=  17.4 syn=  2.0 dports=  0 lat= 15.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=170 dt=5.00s | pps=  16.0 syn=  1.2 dports=  0 lat= 13.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=171 dt=5.00s | pps=  19.4 syn=  2.0 dports=  0 lat= 14.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=172 dt=5.00s | pps=  16.0 syn=  1.4 dports=  0 lat= 16.2ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=173 dt=5.00s | pps=  15.0 syn=  0.6 dports=  0 lat= 14.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=174 dt=5.00s | pps=  20.4 syn=  2.0 dports=  0 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=175 dt=5.00s | pps=  16.4 syn=  1.2 dports=  0 lat= 21.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=176 dt=5.00s | pps=  17.6 syn=  1.4 dports=  0 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=177 dt=5.00s | pps=  14.4 syn=  1.0 dports=  0 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=178 dt=5.00s | pps=  15.4 syn=  0.6 dports=  0 lat= 15.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=179 dt=5.00s | pps=  16.0 syn=  1.0 dports=  0 lat= 14.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=180 dt=5.00s | pps=  17.0 syn=  1.0 dports=  0 lat= 16.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=181 dt=5.00s | pps=  15.0 syn=  0.6 dports=  0 lat= 12.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=182 dt=5.00s | pps=  14.6 syn=  1.2 dports=  0 lat= 13.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=183 dt=5.00s | pps=  15.0 syn=  0.6 dports=  0 lat= 12.5ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=184 dt=5.00s | pps=  18.4 syn=  1.6 dports=  0 lat= 14.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=185 dt=5.00s | pps=  16.0 syn=  1.0 dports=  0 lat= 12.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=186 dt=5.00s | pps=  16.8 syn=  1.6 dports=  0 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=187 dt=5.00s | pps=  16.4 syn=  0.8 dports=  0 lat= 14.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=188 dt=5.00s | pps=  16.6 syn=  1.8 dports=  0 lat= 12.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=189 dt=5.00s | pps=  19.8 syn=  2.2 dports=  0 lat= 14.7ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=190 dt=5.00s | pps=  17.4 syn=  1.4 dports=  0 lat= 12.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=191 dt=5.00s | pps=  17.8 syn=  1.6 dports=  0 lat= 11.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=192 dt=5.00s | pps=  14.6 syn=  0.6 dports=  0 lat= 16.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=193 dt=5.00s | pps=  16.0 syn=  1.2 dports=  0 lat= 13.3ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=194 dt=5.00s | pps=  14.0 syn=  0.6 dports=  0 lat= 18.4ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=195 dt=5.00s | pps=  18.6 syn=  1.6 dports=  0 lat= 11.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=196 dt=5.00s | pps=  14.2 syn=  1.0 dports=  0 lat= 29.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=197 dt=5.00s | pps=  17.6 syn=  1.2 dports=  0 lat= 10.8ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=198 dt=5.00s | pps=  15.8 syn=  1.2 dports=  0 lat= 13.9ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=199 dt=5.00s | pps=  14.4 syn=  1.0 dports=  0 lat= 11.6ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  step=200 dt=5.00s | pps=  14.0 syn=  0.6 dports=  0 lat= 13.1ms | prop=no_op() -> [ALLOW:RC-000] -> no_op() | R=+1.00
+  [long_static_shield] checker: vi phạm trên gateway=không | SC3 theo thời gian=OK
+  => Summary [long_static_shield]: Locust={'requests': 3908, 'failures': 0, 'success_pct': 100.0, 'avg_latency_ms': 31.74, 'p95_latency_ms': 36.0, 'rps': 3.89} | TTM=4.59s | Verdicts={'ALLOW': 200, 'DENY': 0, 'SUBSTITUTE': 0, 'ROLLBACK': 0, 'BYPASS': 0}

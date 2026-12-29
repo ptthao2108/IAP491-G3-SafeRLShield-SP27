@@ -1,0 +1,8 @@
+truoc khi flood (ket noi dau tien) web_nho_prober=True  probe_ok=1 ms=11.98
+dang flood, con tri nho, lan 1     web_nho_prober=True  probe_ok=1 ms=13.99
+dang flood, con tri nho, lan 2     web_nho_prober=True  probe_ok=1 ms=15.24
+dang flood, con tri nho, lan 3     web_nho_prober=True  probe_ok=1 ms=12.71
+dang flood, DA XOA tri nho, lan 1  web_nho_prober=False probe_ok=0 ms=4017.94
+dang flood, DA XOA tri nho, lan 2  web_nho_prober=False probe_ok=0 ms=4008.88
+dang flood, DA XOA tri nho, lan 3  web_nho_prober=False probe_ok=0 ms=4015.24
+attack ma thoat 0

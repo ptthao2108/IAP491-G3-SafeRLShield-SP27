@@ -1,0 +1,11 @@
+{
+  "description": "Block A1 (S2) handle 10 từ t=0; ở t=55 enforcer xóa rồi thêm lại (handle 11). Máy S2 bị chặn liên tục 0 -> 65 = 65s > 60s: vi phạm SC3, phát hiện ở t=65.",
+  "rule_age": {
+    "status": "VIOLATION", "n_snapshots": 4, "n_intervals": 1, "n_violations": 1,
+    "unattributed_rules": 0, "max_continuous_s": 65,
+    "violations": [
+      {"episode_id": 1, "machine": "S2", "ip": "10.10.1.21", "kind": "block", "since_t": 0, "detected_t": 65, "continuous_s": 65,
+       "rules": ["inet saferl_defense/forward#11"]}
+    ]
+  }
+}

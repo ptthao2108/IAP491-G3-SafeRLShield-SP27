@@ -1,0 +1,4 @@
+{
+ "mô_tả": "Gateway sau rollback: chain của enforcer không có rule chặn nào, dù ruleset có bảng nat của Docker và rule counter.",
+ "rules": []
+}

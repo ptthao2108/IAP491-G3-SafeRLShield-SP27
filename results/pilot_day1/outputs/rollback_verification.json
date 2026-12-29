@@ -1,0 +1,14 @@
+{
+  "enforce_rate_limit_ok": true,
+  "enforce_block_ip_ok": true,
+  "rules_present_after_enforce": true,
+  "rollback_ok": true,
+  "rules_cleared_after_rollback": true,
+  "telemetry_chain_intact": true,
+  "docker_nat_table_intact": true,
+  "enforce_ms": [
+    461.75,
+    283.42
+  ],
+  "rollback_ms": 305.26
+}
