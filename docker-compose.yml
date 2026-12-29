@@ -228,6 +228,7 @@ services:
       - ./checker:/app/repo/checker:ro
       - ./contract:/app/repo/contract:ro
       - ./config:/app/repo/config:ro
+      - ./models:/app/repo/models:ro   # policy PPO đã xuất (.npz) và model.zip để đối chiếu sha256
     networks:
       mgmt_net:
         ipv4_address: 10.10.99.10

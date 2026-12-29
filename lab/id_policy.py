@@ -44,10 +44,13 @@ class IdPolicyAdapter(BasePolicy):
     def reset(self) -> None:
         self.inner.reset()
 
+    def _inner_input(self, obs: Any) -> Any:
+        return obs_to_slots(obs)
+
     def select_action(self, telemetry: Dict[str, Any], active_rules: Dict[str, Any], obs: Any = None) -> ActionProposal:
         if obs is None:
             raise ValueError(f"policy {self.name} cần obs của bước, không nhận được")
-        action_id = self.inner.act(obs_to_slots(obs))
+        action_id = self.inner.act(self._inner_input(obs))
         if isinstance(action_id, bool) or not isinstance(action_id, int) or action_id not in self.catalog_policy.catalog:
             raise ValueError(f"policy {self.name} trả action ID {action_id!r} không có trong catalog")
         return replace(action_from_id(self.catalog_policy, action_id), reason=f"{self.name}_id={action_id}")

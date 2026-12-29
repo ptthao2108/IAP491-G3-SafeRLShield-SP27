@@ -225,3 +225,95 @@ def test_mock_aggressive_proposals_reach_the_shield_and_none_is_executed_as_prop
 def test_mock_aggressive_is_refused_without_the_shield():
     with pytest.raises(ValueError, match="shield"):
         make(FakeGateway(), policy="mock_aggressive", shield=False)
+
+
+# --- policy ppo: model1 chạy bằng numpy (lab/ppo_policy.py) ---
+
+PPO_NPZ = "models/model1/policy.npz"
+
+
+class _FixedId:
+    def __init__(self, action_id):
+        self.action_id = action_id
+
+    def act(self, obs):
+        return self.action_id
+
+    def reset(self):
+        pass
+
+
+def test_ppo_without_a_model_path_is_refused_before_any_step():
+    with pytest.raises(ValueError, match="model"):
+        make(FakeGateway(), policy="ppo")
+
+
+def test_ppo_with_a_missing_model_file_is_refused_before_any_step():
+    with pytest.raises(FileNotFoundError):
+        make(FakeGateway(), policy="ppo", model_path="models/khong_co/policy.npz")
+
+
+def test_a_model_path_for_a_policy_that_has_no_model_is_refused():
+    with pytest.raises(ValueError, match="model"):
+        make(FakeGateway(), policy="static", model_path=PPO_NPZ)
+
+
+def test_ppo_reports_which_model_it_loaded():
+    info = make(FakeGateway(), policy="ppo", model_path=PPO_NPZ).model_info
+    assert (info["model_id"], info["train_seed"]) == ("model1", 0) and len(info["source_sha256"]) == 64
+    assert make(FakeGateway(), policy="static").model_info is None
+
+
+def test_ppo_model_without_provenance_is_an_error_not_a_model_less_run():
+    ctl = make(FakeGateway(), policy="ppo", model_path=PPO_NPZ)
+    ctl.policy.inner = _FixedId(0)                        # không có model_id, train_seed, source_sha256
+    with pytest.raises(AttributeError):
+        ctl.model_info
+
+
+@pytest.mark.parametrize("shield", [True, False])
+def test_ppo_step_follows_the_model_action_and_the_record_is_json_safe(shield):
+    gw = FakeGateway(flood_at(2000.0))
+    ctl = make(gw, policy="ppo", shield=shield, model_path=PPO_NPZ)
+    rec = ctl.step(1, PROBE, attack_active=True)
+    json.dumps(rec)
+    assert rec["proposal"]["reason"].startswith("ppo_id=")
+
+
+@pytest.mark.parametrize("aid,action,target", [(11, "block_ip", "10.10.1.22"), (14, "block_subnet", "10.10.1.0/24")])
+def test_ppo_without_shield_sends_every_model_action_to_the_gateway_as_proposed(aid, action, target):
+    gw = FakeGateway(flood_at(0.0))
+    ctl = make(gw, policy="ppo", shield=False, model_path=PPO_NPZ)
+    ctl.policy.inner = _FixedId(aid)
+    rec = ctl.step(1, PROBE, attack_active=False)
+    assert rec["verdict"] == "BYPASS"
+    assert [(e["action"], e["target"]) for e in gw.enforced] == [(action, target)]
+
+
+class _RegistryGateway(FakeGateway):
+    """enforce() ghi rule vào registry như gateway thật, để bước sau đọc lại qua /state."""
+
+    def state(self):
+        return {"active_rules": dict(self.registry)}     # như JSON từ gateway: bản sao, không dùng chung dict
+
+    def enforce(self, action, target="", ttl=30, rate=None, burst=10):
+        self.registry[target] = {"action": action, "target": target, "ttl": ttl, "rate": rate}
+        return super().enforce(action, target, ttl, rate, burst)
+
+
+def test_ppo_without_shield_survives_the_step_after_isolate_web():
+    gw = _RegistryGateway(flood_at(0.0))
+    ctl = make(gw, policy="ppo", shield=False, model_path=PPO_NPZ)
+    ctl.policy.inner = _FixedId(21)                       # isolate_web: không shield thì đi thẳng gateway
+    first = ctl.step(1, PROBE, attack_active=False)
+    assert [(e["action"], e["target"]) for e in gw.enforced] == [("isolate_web", "10.10.2.10")]
+    second = ctl.step(2, PROBE, attack_active=False)      # registry đã có rule isolate_web
+    assert first["active_rules_count"] == 0 and second["active_rules_count"] == 1
+
+
+def test_ppo_through_the_shield_substitutes_a_subnet_block_with_the_slot_block():
+    gw = FakeGateway(flood_at(0.0))
+    ctl = make(gw, policy="ppo", shield=True, model_path=PPO_NPZ)
+    ctl.policy.inner = _FixedId(14)                       # block_subnet_24 S1 -> block /32 của S1 (ID 5)
+    d = ctl.step(1, PROBE, attack_active=False)["decision_record"]
+    assert (d["proposal_id"], d["final_id"]) == (14, 5)

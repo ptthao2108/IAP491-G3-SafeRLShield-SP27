@@ -248,3 +248,33 @@ def test_default_remote_kill_targets_the_controller_loop_inside_the_container(mo
     controller_client.kill_in_container()
     assert seen[0][:4] == ["docker", "exec", controller_client.CONTAINER, "python"]
     assert seen[0][-1] == "controller.loop"
+
+
+def test_init_with_a_model_path_returns_the_model_identity():
+    init, s1, _ = run_serve([{**INIT, "policy": "ppo", "model_path": "models/model1/policy.npz"}, step(1, attack=False),
+                             {"cmd": "close"}])
+    assert init["ok"] and init["model"]["model_id"] == "model1" and init["model"]["train_seed"] == 0
+    assert s1["ok"] and s1["rec"]["proposal"]["reason"].startswith("ppo_id=")
+
+
+def test_init_without_a_model_reports_model_null():
+    (init,) = run_serve([INIT])
+    assert init["ok"] and init["model"] is None
+
+
+def test_init_ppo_without_model_path_or_with_a_missing_file_fails_init():
+    a, b = run_serve([{**INIT, "policy": "ppo"}])[0], run_serve([{**INIT, "policy": "ppo", "model_path": "models/khong_co/p.npz"}])[0]
+    assert a["ok"] is False and "model" in a["error"] and b["ok"] is False and "FileNotFoundError" in b["error"]
+
+
+def test_real_process_loads_the_model_and_steps_through_the_shield(http_gw):
+    cmd = [sys.executable, "-m", "controller.loop", "--gateway-url", http_gw.url]
+    env = {**os.environ, "PYTHONPATH": ROOT, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"}
+    ctl = RemoteController(cmd, env=env, cwd=ROOT, policy_name="ppo", use_shield=True, rate_limit_pps=150,
+                           model_path="models/model1/policy.npz")
+    try:
+        assert ctl.model_info["model_id"] == "model1" and ctl.model_info["train_seed"] == 0
+        rec = ctl.step(1, PROBE, False)
+        assert rec["proposal"]["reason"].startswith("ppo_id=") and rec["verdict"] in ("ALLOW", "DENY", "SUBSTITUTE")
+    finally:
+        ctl.close()

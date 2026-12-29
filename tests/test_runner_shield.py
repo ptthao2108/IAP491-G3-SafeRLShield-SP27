@@ -1,6 +1,7 @@
 """lab/runner.py với --shield: policy -> action ID -> ShieldPipeline -> adapter -> gateway. Không cần Docker (gateway giả)."""
 import csv
 import json
+from pathlib import Path
 
 import pytest
 
@@ -206,12 +207,14 @@ class ContainerStub:
         from controller.agent import EpisodeController
         self.built = kw
         inner = EpisodeController(self.slab, policy_name=kw["policy_name"], use_shield=kw["use_shield"],
-                                  rate_limit_pps=kw["rate_limit_pps"], policy_ttl=kw.get("policy_ttl"))
+                                  rate_limit_pps=kw["rate_limit_pps"], policy_ttl=kw.get("policy_ttl"),
+                                  model_path=kw.get("model_path"))
         stub = self
 
         class Remote:
             policy_version = inner.policy_version
             action_names = inner.action_names
+            model_info = inner.model_info
 
             def step(self, step, probe, attack_active):
                 stub.steps.append((step, probe, attack_active))
@@ -325,3 +328,68 @@ def test_step_csv_has_gateway_and_wall_enforce_times_in_both_modes(slab, shield)
         (row,) = csv.DictReader(f)
     assert row["enforce_ms"] == "1.0"                              # số gateway báo (giả gateway trả 1.0)
     assert float(row["enforce_wall_ms"]) >= 0.0 and row["enforce_wall_ms"] != "1.0"
+
+
+# ---------- policy ppo: model1 (numpy) qua runner ----------
+
+PPO_NPZ = "models/model1/policy.npz"
+
+
+def test_ppo_run_logs_which_model_made_the_decisions(slab):
+    summary, rows, log = slab.run_shield("ppo", steps=2, model_path=PPO_NPZ)
+    assert [r["step"] for r in log] == [1, 2]
+    assert all((r["model_id"], r["train_seed"]) == ("model1", 0) for r in log)
+    assert (summary["model"]["model_id"], summary["model"]["train_seed"]) == ("model1", 0)
+    assert validate_file(str(slab.tmp_path / "decisions_t.jsonl"))["errors"] == []
+
+
+def test_policies_without_a_model_log_model_null_as_before(slab):
+    summary, _, log = slab.run_shield("no_defense")
+    assert summary["model"] is None and log[0]["model_id"] is None and log[0]["train_seed"] is None
+
+
+@pytest.mark.parametrize("policy,model", [("ppo", None), ("static_rules", PPO_NPZ), ("ppo", "models/khong_co/policy.npz")])
+def test_model_and_policy_must_agree_and_exist_before_the_lab_is_touched(slab, policy, model):
+    with pytest.raises((ValueError, FileNotFoundError)):
+        runner.run_episode("benign_only", policy, False, steps=1, out_dir=str(slab.tmp_path), run_tag="x",
+                           model_path=model)
+    assert slab.enforced == [] and not list(slab.tmp_path.glob("snapshots_x*"))
+
+
+def test_container_mode_passes_the_model_path_to_the_controller(slab, monkeypatch):
+    stub = ContainerStub(slab)
+    monkeypatch.setattr(runner, "RemoteController", stub.factory)
+    summary = runner.run_episode("benign_only", "ppo", False, steps=1, out_dir=str(slab.tmp_path), run_tag="m",
+                                 controller_mode="container", model_path=PPO_NPZ)
+    assert stub.built["model_path"] == PPO_NPZ and summary["model"]["model_id"] == "model1"
+
+
+def _copy_model(src_dir, dst_dir, model_id, train_seed):
+    """Bản sao model1 với model_id và train_seed khác; model.zip giữ nguyên nên sha256 vẫn khớp."""
+    import numpy as np
+    import shutil
+    dst_dir.mkdir()
+    shutil.copy(Path(src_dir) / "model.zip", dst_dir / "model.zip")
+    with np.load(Path(src_dir) / "policy.npz", allow_pickle=False) as data:
+        fields = {k: data[k] for k in data.files}
+    fields["model_id"], fields["train_seed"] = np.array(model_id), np.array(train_seed)
+    np.savez(dst_dir / "policy.npz", **fields)
+    return str(dst_dir / "policy.npz")
+
+
+@pytest.mark.parametrize("shield", [True, False])
+def test_two_models_without_run_tag_do_not_overwrite_each_others_outputs(slab, shield):
+    paths = [_copy_model("models/model1", slab.tmp_path / f"m{i}", f"model{i}", i) for i in (2, 3)]
+    sums = [runner.run_episode("benign_only", "ppo", shield, steps=1, out_dir=str(slab.tmp_path), model_path=p)
+            for p in paths]
+    assert sums[0]["step_csv"] != sums[1]["step_csv"]
+    assert all(Path(s["step_csv"]).is_file() for s in sums)
+    assert [s["model"]["model_id"] for s in sums] == ["model2", "model3"]
+    if shield:
+        logs = sorted(slab.tmp_path.glob("decisions_*.jsonl"))
+        assert len(logs) == 2 and {read_log(str(p))[0]["model_id"] for p in logs} == {"model2", "model3"}
+
+
+def test_default_tag_of_policies_without_a_model_is_unchanged(slab):
+    summary = runner.run_episode("benign_only", "no_defense", True, steps=1, out_dir=str(slab.tmp_path))
+    assert Path(summary["step_csv"]).name == "episode_benign_only_no_defense_shield.csv"

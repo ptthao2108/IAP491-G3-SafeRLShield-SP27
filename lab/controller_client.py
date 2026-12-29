@@ -32,7 +32,8 @@ def kill_in_container() -> None:
 
 class RemoteController:
     def __init__(self, cmd: Optional[List[str]] = None, *, env=None, cwd=None, policy_name: str, use_shield: bool,
-                 rate_limit_pps: int, policy_ttl: Optional[int] = None, step_timeout: float = 30.0,
+                 rate_limit_pps: int, policy_ttl: Optional[int] = None, model_path: Optional[str] = None,
+                 step_timeout: float = 30.0,
                  init_timeout: float = 60.0, kill_remote: Optional[Callable[[], None]] = None) -> None:
         self.step_timeout = step_timeout
         # cmd tùy chỉnh (test, chạy tiến trình cục bộ) thì không có container để dọn
@@ -46,11 +47,13 @@ class RemoteController:
         self._closed = False
         try:
             resp = self._request({"cmd": "init", "policy": policy_name, "use_shield": use_shield,
-                                  "rate_limit_pps": rate_limit_pps, "policy_ttl": policy_ttl}, init_timeout)
+                                  "rate_limit_pps": rate_limit_pps, "policy_ttl": policy_ttl,
+                                  "model_path": model_path}, init_timeout)
         except BaseException:
             self.close()
             raise
         self.policy_version: Optional[str] = resp.get("policy_version")
+        self.model_info: Optional[Dict[str, Any]] = resp.get("model")
         self.action_names: Dict[int, str] = {int(k): v for k, v in resp.get("action_names", {}).items()}
 
     def _pump_stdout(self) -> None:

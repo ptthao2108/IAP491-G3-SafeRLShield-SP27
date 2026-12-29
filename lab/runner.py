@@ -298,6 +298,7 @@ def run_episode(
     policy_ttl: Optional[int] = None,
     controller_mode: str = "local",
     commit: Optional[str] = None,
+    model_path: Optional[str] = None,
 ) -> Dict[str, Any]:
     """controller_mode "container": policy, shield và adapter chạy trong saferl_controller, gọi gateway qua mgmt_net
     (SPEC §4.1); "local": chạy ngay trong tiến trình này, gọi gateway bằng docker exec (đường cũ, để đối chiếu)."""
@@ -319,12 +320,15 @@ def run_episode(
     # dựng trước reset: policy hoặc cấu hình hỏng thì dừng trước khi restart web
     if controller_mode == "container":
         controller = RemoteController(policy_name=policy_name, use_shield=use_shield,
-                                      rate_limit_pps=rate_limit_pps, policy_ttl=policy_ttl)
+                                      rate_limit_pps=rate_limit_pps, policy_ttl=policy_ttl, model_path=model_path)
     else:
         controller = EpisodeController(gw, policy_name=policy_name, use_shield=use_shield,
                                        rate_limit_pps=rate_limit_pps, policy_ttl=policy_ttl,
-                                       shield_policy_path=SHIELD_POLICY_PATH)
-    tag = run_tag or f"{scenario}_{policy_name}{'_shield' if use_shield else ''}"
+                                       shield_policy_path=SHIELD_POLICY_PATH, model_path=model_path)
+    model_info = controller.model_info
+    # model_id vào tag mặc định để các model PPO (train_seed) chạy chung out_dir không ghi đè nhau
+    model_part = f"_{re.sub(r'[^A-Za-z0-9._-]', '_', str(model_info['model_id']))}" if model_info else ""
+    tag = run_tag or f"{scenario}_{policy_name}{model_part}{'_shield' if use_shield else ''}"
     decision_logger = None
     snapshot_path = os.path.join(out_dir, f"snapshots_{tag}.jsonl.gz")
     snapshot_file = None
@@ -340,7 +344,8 @@ def run_episode(
             if os.path.exists(decision_log):
                 os.remove(decision_log)               # chạy lại cùng tag thì ghi đè, như CSV (logger mở chế độ nối)
             decision_logger = DecisionLogger(decision_log, controller.policy_version, controller.action_names, run_info={
-                "scenario": scenario, "method": f"{policy_name}+shield", "model_id": None, "train_seed": None,
+                "scenario": scenario, "method": f"{policy_name}+shield", "model_id": (model_info or {}).get("model_id"),
+                "train_seed": (model_info or {}).get("train_seed"),
                 "scenario_seed": scenario_seed, "commit": commit})
     except BaseException:
         if decision_logger is not None:
@@ -633,6 +638,7 @@ def run_episode(
         "locust": locust_summary,
         "scenario_seed": scenario_seed,
         "policy_ttl": policy_ttl,
+        "model": model_info,
         "reset_s": reset_s,
         "web_requests_by_host": web_requests_by_host,
         "web_requests_attackers": web_requests_attackers,
@@ -655,7 +661,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="SafeRL-Shield Episode Lab Runner")
     parser.add_argument("--scenario", required=True,
                          choices=["benign_only", "port_scan", "syn_flood", "http_flood"])
-    parser.add_argument("--policy", required=True, choices=["no_defense", "static", "static_rules", "ppo_mock", "rate_limit_probe", "mock_aggressive"])
+    parser.add_argument("--policy", required=True, choices=["no_defense", "static", "static_rules", "ppo", "ppo_mock", "rate_limit_probe", "mock_aggressive"])
+    parser.add_argument("--model", default=None, metavar="POLICY_NPZ",
+                        help="--policy ppo: model đã xuất bằng scripts/export_ppo_npz.py (đường dẫn tương đối thư mục gốc repo, controller mount cùng đường dẫn)")
     parser.add_argument("--shield", action="store_true", help="Enable Runtime Action Shield")
     parser.add_argument("--steps", type=int, default=8)
     parser.add_argument("--step-sec", type=float, default=5.0)
@@ -708,6 +716,7 @@ def main() -> None:
         policy_ttl=args.ttl,
         controller_mode=args.controller,
         commit=current_commit(),
+        model_path=args.model,
     )
 
 

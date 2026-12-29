@@ -1,7 +1,7 @@
 """Tiến trình controller: đọc lệnh từ host qua stdin, trả kết quả qua stdout, mỗi dòng một JSON.
 
 Chạy trong container `saferl_controller` (10.10.99.10):  python -m controller.loop
-  {"cmd":"init","policy":..,"use_shield":..,"rate_limit_pps":..,"policy_ttl":..}  -> {"ok":true,"policy_version":..,"action_names":{..}}
+  {"cmd":"init","policy":..,"use_shield":..,"rate_limit_pps":..,"policy_ttl":..,"model_path":..}  -> {"ok":true,"policy_version":..,"model":{..}|null,"action_names":{..}}
   {"cmd":"step","step":n,"probe":{..},"attack_active":bool}                      -> {"ok":true,"rec":{..}}
   {"cmd":"close"}                                                                  -> {"ok":true}
 Lỗi (dòng hỏng, lệnh lạ, chưa init, nhảy bước, gateway lỗi) trả {"ok":false,"error":..}, không đoán và không chạy tiếp bước đó.
@@ -48,8 +48,9 @@ def serve(stdin: TextIO, stdout: TextIO, gateway, kick: Callable[[], None] = lam
                     if ctl is not None:
                         raise RuntimeError("đã init rồi")
                     ctl = EpisodeController(gateway, policy_name=msg["policy"], use_shield=bool(msg["use_shield"]),
-                                            rate_limit_pps=int(msg["rate_limit_pps"]), policy_ttl=msg.get("policy_ttl"))
-                    _reply(stdout, {"ok": True, "policy_version": ctl.policy_version,
+                                            rate_limit_pps=int(msg["rate_limit_pps"]), policy_ttl=msg.get("policy_ttl"),
+                                            model_path=msg.get("model_path"))
+                    _reply(stdout, {"ok": True, "policy_version": ctl.policy_version, "model": ctl.model_info,
                                     "action_names": {str(k): v for k, v in ctl.action_names.items()}})
                 elif cmd == "step":
                     if ctl is None:
