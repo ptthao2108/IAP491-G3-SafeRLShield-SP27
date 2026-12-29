@@ -67,8 +67,40 @@ def test_thay_doi_chua_commit_o_thu_muc_dong_bang(repo, capsys):
     assert code == 1 and "[KHÔNG] 1." in out and "shield/a.py" in out
 
 
-def test_file_chua_theo_doi_khong_tinh_la_thay_doi(repo, capsys):
-    _write(repo, "scripts/moi.py", "pass\n")
+def test_file_moi_chua_theo_doi_trong_thu_muc_dong_bang_bi_bao(repo, capsys):
+    _write(repo, "shield/moi.py", "pass\n")
+    code, out = _run(repo, capsys)
+    assert code == 1 and "[KHÔNG] 1." in out
+    assert "?? shield/moi.py" in out and "1 file chưa theo dõi" in out
+    assert "Số điều kiện bắt buộc không đạt: 1/6" in out
+
+
+def test_file_chua_theo_doi_trong_thu_muc_con_moi_bao_tung_file(repo, capsys):
+    _write(repo, "checker/con/a.py", "pass\n")
+    _write(repo, "checker/con/b.py", "pass\n")
+    code, out = _run(repo, capsys)
+    assert code == 1 and "checker/con/a.py" in out and "checker/con/b.py" in out and "2 file chưa theo dõi" in out
+
+
+def test_vua_sua_vua_them_file_dem_rieng(repo, capsys):
+    _write(repo, "shield/a.py", "A = 2\n")
+    _write(repo, "config/moi.yaml", "c: 3\n")
+    code, out = _run(repo, capsys)
+    assert code == 1 and "1 thay đổi chưa commit, 1 file chưa theo dõi" in out
+
+
+def test_file_chua_theo_doi_ngoai_thu_muc_dong_bang_khong_tinh(repo, capsys):
+    _write(repo, "docs/nhap.md", "nháp\n")
+    _write(repo, "ghi_chu.txt", "x\n")
+    code, out = _run(repo, capsys)
+    assert code == 0 and "[ĐẠT] 1." in out
+
+
+def test_file_bi_gitignore_khong_tinh(repo, capsys):
+    _write(repo, ".gitignore", "__pycache__/\n*.pyc\n")
+    _git(repo, "add", ".gitignore")
+    _git(repo, "commit", "-q", "-m", "gitignore")
+    _write(repo, "shield/__pycache__/a.cpython-313.pyc", b"\x00")
     code, out = _run(repo, capsys)
     assert code == 0 and "[ĐẠT] 1." in out
 

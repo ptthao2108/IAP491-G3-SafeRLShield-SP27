@@ -1,4 +1,4 @@
-"""Kiểm điều kiện trước khi tạo tag `freeze-v1` (docs/Task.md mục 2). CHỈ ĐỌC.
+"""Kiểm điều kiện trước khi tạo tag `freeze-v1` (docs/Task.md mục 2, docs/newtask.md D3 và mục 4). CHỈ ĐỌC.
 
 Không sửa file, không tạo tag, không push. Chỉ gọi `git` qua subprocess; không gọi docker hay nft.
 
@@ -6,8 +6,9 @@ Cách dùng:  python scripts/check_freeze.py [--repo ĐƯỜNG_DẪN]
             (mặc định: repo chứa script này)
 
 Điều kiện, theo thứ tự (mỗi dòng in ĐẠT / KHÔNG / CẢNH BÁO):
-  1. (bắt buộc) không có thay đổi đã theo dõi nhưng chưa commit trong shield, checker, config, policies, scenarios, scripts
-     (`git status --porcelain`; file chưa theo dõi `??` không tính).
+  1. (bắt buộc) cây sạch trong shield, checker, config, policies, scenarios, scripts: không có thay đổi chưa commit và
+     không có file chưa theo dõi (`??`) (`git status --porcelain --untracked-files=all`). File bị `.gitignore` bỏ qua
+     (ví dụ `__pycache__/`) không tính.
   2. (bắt buộc) config/experiment.yaml và config/policy.yaml được git theo dõi.
   3. (cảnh báo) số dòng chứa "TẠM" trong config/experiment.yaml (đếm mọi dòng có chữ đó, kể cả dòng chú thích đầu file).
      KHÔNG chặn freeze, chỉ in số dòng.
@@ -19,6 +20,12 @@ Cách dùng:  python scripts/check_freeze.py [--repo ĐƯỜNG_DẪN]
 
 Giới hạn: script không kiểm NỘI DUNG tiêu chí loại episode, không kiểm nội dung bộ test, chỉ kiểm sự có mặt.
 Cảnh báo TẠM không chặn freeze: quyết định giữ hay chốt các giá trị TẠM là của nhóm.
+
+TODO (chưa làm, chờ nhóm chốt phạm vi đóng băng, docs/newtask.md D3 và mục 4):
+  (a) Phạm vi thư mục: script kiểm `FROZEN_DIRS` bên dưới; mục 4 của newtask đề xuất shield, checker, gateway, lab,
+      policies, config, sim (thêm gateway, lab, sim; không có scripts). Chưa đổi `FROZEN_DIRS` cho tới khi nhóm chốt.
+  (c) Hash danh sách held-out (việc B6 của TV4): chưa kiểm vì chưa có tên file và định dạng hash. Khi có, thêm một
+      điều kiện bắt buộc giống điều kiện 5 và tăng mẫu số "x/6".
 
 Mã thoát: 0 nếu mọi điều kiện bắt buộc đạt; 1 nếu có ít nhất một điều kiện bắt buộc không đạt.
 """
@@ -48,12 +55,14 @@ def _tracked(repo, path):
 
 
 def check_uncommitted(repo):
-    lines = [l for l in _git(repo, "status", "--porcelain", "--", *FROZEN_DIRS).splitlines()
-             if l.strip() and not l.startswith("??")]
+    lines = [l for l in _git(repo, "status", "--porcelain", "--untracked-files=all", "--", *FROZEN_DIRS).splitlines()
+             if l.strip()]
     if lines:
-        return False, "có thay đổi chưa commit: " + "; ".join(l.strip() for l in lines[:10]) + \
+        untracked = sum(l.startswith("??") for l in lines)
+        kinds = f"{len(lines) - untracked} thay đổi chưa commit, {untracked} file chưa theo dõi"
+        return False, f"cây chưa sạch ({kinds}): " + "; ".join(l.strip() for l in lines[:10]) + \
                (f" (+{len(lines) - 10} dòng)" if len(lines) > 10 else "")
-    return True, "không có thay đổi chưa commit trong " + ", ".join(FROZEN_DIRS)
+    return True, "không có thay đổi chưa commit hay file chưa theo dõi trong " + ", ".join(FROZEN_DIRS)
 
 
 def check_configs_tracked(repo):
@@ -129,7 +138,7 @@ def main(argv=None):
     repo = ap.parse_args(argv).repo
 
     checks = [
-        ("1", "Không có thay đổi chưa commit ở thư mục đóng băng", lambda: check_uncommitted(repo)),
+        ("1", "Cây sạch ở thư mục đóng băng", lambda: check_uncommitted(repo)),
         ("2", "Config được git theo dõi", lambda: check_configs_tracked(repo)),
         ("3", "Dòng TẠM trong config/experiment.yaml", None),
         ("4", "Model có SHA256SUMS khớp", lambda: check_models(repo)),
