@@ -116,8 +116,11 @@ from shield.shield import RuntimeActionShield
 policy = Policy.from_file("config/policy.yaml")
 shield = RuntimeActionShield(policy)
 
-d = shield.decide(13)                     # agent đề xuất ID 13 (block /24)
-d.decision, d.final_id, d.reason_codes    # ('SUBSTITUTE', 8, ('RC-201',))
+label = RuleLabel(registry_ok=True, active={})   # ảnh chụp rule: chưa slot nào có rule
+d = shield.decide(13, label)              # agent đề xuất ID 13 (block /24 của slot S0)
+d.decision, d.final_id, d.reason_codes    # ('SUBSTITUTE', 2, ('RC-201',))
+
+shield.decide(13)                         # không có label: DENY ('RC-201', 'RC-402'), fail-closed (#47)
 ````
 
 `decide()` **không bao giờ ném ngoại lệ**: mọi lỗi nội bộ đều thành DENY với `RC-903` (fail-safe).
@@ -127,8 +130,8 @@ Với action `unblock`, cần truyền ảnh chụp rule do Enforcement cung c�
 ```python
 label = RuleLabel(registry_ok=True,
                   managed=frozenset({"AG-7"}),                       # rule do agent/hệ thống quản lý
-                  would_remove={"A1": frozenset({"AG-7"})})          # rule mà unblock A1 SẼ gỡ
-shield.decide(9, label)                                              # ALLOW
+                  would_remove={"S2": frozenset({"AG-7"})})          # rule mà unblock slot S2 SẼ gỡ
+shield.decide(9, label)                                              # ALLOW (ID 9 = unblock_S2)
 ```
 
 ### Nối vào vòng lặp RL (gợi ý)
