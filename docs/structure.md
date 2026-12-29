@@ -11,6 +11,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── README.md                 # có sẵn, sẽ viết lại sau merge
 ├── requirements.txt  pytest.ini  conftest.py   # [từ minanh] chưa tạo, xem "File ở root"
 ├── .gitignore                # __pycache__/ *.pyc /logs/ test_private/ .claude/
+├── .gitattributes            # * text=auto eol=lf (hết nhiễu CRLF/LF giữa các máy)
 ├── .github/CODEOWNERS
 ├── docs/
 │   ├── SPEC.md               # chuẩn đối chiếu
@@ -19,7 +20,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 │   ├── progress.md           # tiến độ, cập nhật trước mỗi commit
 │   ├── review.md             # rà soát (mã R, O, Y) và đề xuất cho Minh, TV3
 │   ├── design-system.md      # thiết kế tổng thể, bảng thông số đã chốt và căn cứ, checker, đo nền
-│   └── merge-guide.md        # hướng dẫn minanh, minh, mạnh đưa nhánh vào dev không conflict
+│   └── merge-guide.md        # quy trình chung: lấy dev về nhánh mình, sửa, đưa vào dev; xung đột tự quyết hay hỏi nhóm
 ├── config/
 │   ├── topology.json         # NGUỒN DUY NHẤT: IP, subnet, protected_hosts, SLOT_ORDER
 │   ├── policy.yaml           # catalog 22 action (theo tên WEB/C1/...), SC limits, SUB_MAP
