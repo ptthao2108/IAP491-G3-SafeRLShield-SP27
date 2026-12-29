@@ -76,6 +76,13 @@ def test_restrict_state_follows_the_rules_covering_each_slot(rules, expected):
     assert [obs[3], obs[7], obs[11], obs[15]] == expected
 
 
+def test_isolate_web_rule_does_not_restrict_any_client_slot():
+    web = "10.10.2.10"          # rule isolate_web khóa theo IP web, không thuộc slot nào
+    obs = adapter().build(tel(), {web: {"action": "isolate_web", "target": web},
+                                  A1: {"action": "rate_limit", "target": A1}})
+    assert [obs[3], obs[7], obs[11], obs[15]] == [0.0, 0.0, 0.5, 0.0]
+
+
 def test_unknown_rule_action_is_an_error_not_a_guess():
     with pytest.raises(ValueError, match="action"):
         adapter().build(tel(), {A1: {"action": "quarantine", "target": A1}})

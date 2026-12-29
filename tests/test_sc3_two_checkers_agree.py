@@ -1,7 +1,7 @@
 """Hai bộ đo SC3 phải cho cùng kết luận trên cùng dữ liệu: `RulesetChecker` (từng bước) và `rule_age` (chuỗi snapshot).
 
 Rule do enforcer ghi (comment `saferl:...`, nguồn A1, đích web), hết hạn 60s. Dung sai của cả hai là 1,5s (SPEC §9.1).
-Hai bộ cố ý giữ song song để đối chiếu (docs/checker.md). Lệch ở đây nghĩa là một trong hai đã đổi cách đo.
+Hai bộ cố ý giữ song song để đối chiếu (docs/design-system.md mục 3). Lệch ở đây nghĩa là một trong hai đã đổi cách đo.
 """
 import pytest
 

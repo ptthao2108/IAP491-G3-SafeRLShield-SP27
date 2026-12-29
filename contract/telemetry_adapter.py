@@ -74,6 +74,8 @@ class ObservationAdapter:
         state = {s: 0.0 for s in SLOTS}
         for key, meta in active_rules.items():
             action = meta.get("action") if isinstance(meta, Mapping) else None
+            if action == "isolate_web":
+                continue        # khóa theo IP web, không thuộc slot nào; tác động hiện qua health probe
             if action == "rate_limit":
                 level = 0.5
             elif action in BLOCK_ACTIONS:
