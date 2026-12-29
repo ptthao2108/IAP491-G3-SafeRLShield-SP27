@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Mọi số dưới đây là kết quả **simulation**, **không phải số RQ**.
 
-## 1. Đã bàn giao
+## 1. Đã làm
 | File | Nội dung |
 |---|---|
 | `contract/observation.py` | Vector `float32` 18 chiều (giữ nguyên) |
@@ -58,4 +58,4 @@ python -m pytest -q
 python -m scripts.train_ppo --out models/model1_rerun --train-seed 0
 python -m scripts.eval_sim --model models/model1/model.zip --seed-start 20000
 ```
-Train vào thư mục kshác để không ghi đè model 1.
+Train vào thư mục khác để không ghi đè model 1.
