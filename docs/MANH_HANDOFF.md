@@ -1,6 +1,6 @@
 # Mạnh handoff (TV3): simulator và 3 model
 
-Cập nhật: 2026-12-29. Mọi số dưới đây là kết quả **simulation**, **không phải số RQ**, chưa chạy lab.
+Cập nhật: 2026-12-29. Mọi số dưới đây là kết quả **simulation**, **không phải số RQ**.
 
 ## 1. Đã bàn giao
 | File | Nội dung |
@@ -58,10 +58,4 @@ python -m pytest -q
 python -m scripts.train_ppo --out models/model1_rerun --train-seed 0
 python -m scripts.eval_sim --model models/model1/model.zip --seed-start 20000
 ```
-Train vào thư mục khác để không ghi đè model 1.
-
-## 6. Việc còn lại
-- Đưa 3 model vào trước tag `freeze-v1` (29/12, 20:00). Model nào vào sau phải có tag riêng.
-- Sau freeze không đổi config, shield, checker.
-- Xác nhận cách tính reward và các giả định ở mục 4.
-- Đối chiếu tên action trong `to_enforce_payload()` với gateway; nối runner lab và chạy thử model.
+Train vào thư mục kshác để không ghi đè model 1.
