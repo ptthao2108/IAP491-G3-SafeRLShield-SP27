@@ -1,8 +1,10 @@
 # Hằng số dùng chung sim và lab (SPEC §4.0, §5, §6). null = chưa đo hoặc chưa chốt. Không điền số ước đoán.
-# Nguồn chính: results/baseline/muc_B_20261225_000808/ (đo nền mục B, 2026-12-25) và chỉ mục ghi ở từng mục bên dưới.
+# Nguồn chính: results/baseline/muc_B_Amoi_20261227_011552/ (đo nền mục B, 2026-12-27, A mới) và chỉ mục ghi ở từng mục bên dưới.
 # Giá trị dùng chung nằm ở `chosen`, trạng thái (CHỐT, TẠM, kế thừa, đã đo) ghi ở từng dòng. Căn cứ và số đo thăm dò: docs/do-nen.md (mục ghi ở chú thích).
 # Giá trị kế thừa từ SPEC hoặc nhánh khác, chưa có phép đo chọn ra nó, ghi rõ "kế thừa" ở chú thích.
-# Máy đo: Docker Desktop 29.8.0 trên Windows 11 (WSL2), kèm docker-compose.desktop.yml.
+# Máy đo (A mới, từ 2026-12-27): Docker Desktop 29.8.0 trên Windows 11 (WSL2), docker-compose.yml gốc (mạng internal) và bridge-nf-call-iptables=0 do scripts/lab_up.py đặt.
+# A cũ (2026-12-24 đến 25): cùng máy, kèm docker-compose.desktop.yml (mạng không internal); số đo cũ còn ở results/baseline/muc_B_20261225_000808/.
+# Các giá trị chosen có căn cứ đo ở A cũ (web_cpus, prober_cpus, rate_limit_pps...) chưa kiểm lại ở A mới; xem docs/progress.md 2026-12-27.
 
 lab:                          # địa chỉ theo docker-compose.yml; scripts/baseline.py đọc từ đây
   web_ip: 10.10.2.10
@@ -12,46 +14,47 @@ measure:                      # tham số của phép đo
   window_s: 30                # dùng cho mọi lượt đo từ 2026-12-24; chưa có nguồn
   probe_interval_s: 0.5       # chưa có nguồn
 
-measured:                     # mục B 2026-12-25: cắm sạc, 3 vòng xen kẽ, cửa sổ 30s, 27/27 lượt hợp lệ, probe từ prober 1,0 CPU
-  # Chỉ mục: results/baseline/muc_B_20261225_000808/index.txt (thư mục từng lượt), tong_hop.txt, phan_C.txt (theo bước 5s).
-  # Mỗi khoảng là [nhỏ nhất, lớn nhất] của 3 lượt. Thay số đo 2026-12-24 (cửa sổ 60s, 1 lượt, benign chưa mở kết nối mới).
+measured:                     # mục B 2026-12-27 (A mới): cắm sạc, 3 vòng xen kẽ, cửa sổ 30s, 27/27 lượt hợp lệ, probe từ prober 1,0 CPU
+  # Chỉ mục: results/baseline/muc_B_Amoi_20261227_011552/index.txt (thư mục từng lượt), tong_hop.txt, phan_C.txt (theo bước 5s).
+  # Khối này do khoi_measured.py (cùng thư mục) sinh từ dữ liệu thô; chạy trên dữ liệu A cũ cho lại đúng các giá trị của bản trước.
+  # Mỗi khoảng là [nhỏ nhất, lớn nhất] của 3 lượt. Thay số mục B 2026-12-25 (A cũ, bỏ internal): results/baseline/muc_B_20261225_000808/.
   step_overhead_s:            # No-op, chưa gồm shield và enforce
-    nft_read_max: 0.158       # lớn nhất trong 27 lượt (http_flood 400 luồng)
-    step_dt_max: 5.175        # bước dài nhất trong 27 lượt (SYN tối đa): Δt=5s giữ được
-    telemetry_call_max: {idle: [0.10, 0.19], benign: [0.10, 0.11], http_flood_200: [1.22, 1.42], syn_max: [3.03, 3.35]}  # gồm docker exec
-  reset_total_s:              # rollback, conntrack -F, restart web, chờ web, reset counter; n=5, results/baseline/20261225_000808/summary.json
-    mean: 5.364
-    max: 5.95
-    trong_luot_do: [5.07, 7.35]   # 27 lượt, gồm bước stop_traffic (khoảng 0,5s)
+    nft_read_max: 0.159       # lớn nhất trong 27 lượt (port_scan)
+    step_dt_max: 5.214         # bước dài nhất trong 27 lượt (http_flood 200 luồng): Δt=5s giữ được
+    telemetry_call_max: {idle: [0.12, 0.21], benign: [0.11, 0.17], http_flood_200: [1.33, 1.46], syn_max: [3.12, 3.27]}  # gồm docker exec
+  reset_total_s:              # rollback, conntrack -F, restart web, chờ web, reset counter; n=5, results/baseline/20261227_011601/summary.json
+    mean: 5.478
+    max: 6.02
+    trong_luot_do: [5.1, 6.28]   # 27 lượt, gồm bước stop_traffic (khoảng 0,5s)
   benign:                     # mỗi host Locust 5 users, đóng kết nối với xác suất 1/4 sau mỗi request; đếm chiều client -> web
-    benign1_pkt_rate: {mean: [14.2, 16.5], max: [16.7, 20.6]}
-    benign2_pkt_rate: {mean: [14.9, 15.2], max: [17.2, 19.2]}
-    new_conn_rate: {mean: [0.73, 1.23], max_step: 1.8}   # max_step: lớn nhất của một bước 5s (phan_C.txt)
+    benign1_pkt_rate: {mean: [14.4, 15.8], max: [17.0, 18.6]}
+    benign2_pkt_rate: {mean: [14.3, 16.0], max: [16.4, 21.0]}
+    new_conn_rate: {mean: [0.86, 1.2], max_step: 1.8}   # max_step: lớn nhất của một bước 5s (phan_C.txt)
     availability: 1.0
-    latency_p95_ms: [4.15, 4.49]   # probe
-    request_30s: [232, 239]        # benign_good = benign_done ở cả 3 lượt
+    latency_p95_ms: [3.4, 4.39]   # probe
+    request_30s: [226, 242]        # benign_good = benign_done ở cả 3 lượt
   idle:
     availability: 1.0
-    latency_p95_ms: [4.49, 4.98]
+    latency_p95_ms: [4.4, 5.0]
   # Mỗi ô: attacker 1,0 CPU, web 0,35, 3 lượt. Khóa của syn_flood là --rate, của http_flood là số luồng.
   # conn_s, pkt_s: new_conn_rate và gói/giây trung bình của attacker1. benign_lost_pct: 1 - benign thành công / benign-only cùng vòng
   # (SPEC §12), âm là nhiễu. benign_p95_ms: p95 trong cửa sổ của hai host benign.
   attack:
-    benign_only: {request_30s: [232, 239], benign_p95_ms: [33.7, 35.4], availability: 1.0}
+    benign_only: {request_30s: [226, 242], benign_p95_ms: [33.8, 35.6], availability: 1.0}
     syn_flood:
-      '500': {conn_s: [450.8, 452.5], benign_lost_pct: [-1, 3], benign_p95_ms: [33.1, 33.4], availability: 1.0, attacker_cpus_used: 0.07, telemetry_call_s_max: [0.81, 0.83], conntrack_max: 19460}
-      '2000': {conn_s: [1504.4, 1518.7], benign_lost_pct: [0, 2], benign_p95_ms: [32.7, 32.8], availability: 1.0, attacker_cpus_used: [0.11, 0.12], telemetry_call_s_max: [1.80, 2.02], conntrack_max: 45170}
-      '1000000': {conn_s: [44479.9, 45071.6], benign_lost_pct: [-8, 3], benign_p95_ms: [32.8, 33.2], availability: 1.0, attacker_cpus_used: [0.96, 0.97], telemetry_call_s_max: [3.03, 3.35], conntrack_max: 64713}
+      '500': {conn_s: [456.4, 458.8], benign_lost_pct: [-4, 5], benign_p95_ms: [33.1, 33.6], availability: 1.0, attacker_cpus_used: 0.06, telemetry_call_s_max: [0.85, 0.96], conntrack_max: 19674}
+      '2000': {conn_s: [1533.0, 1542.8], benign_lost_pct: [-6, 2], benign_p95_ms: [32.8, 33.1], availability: 1.0, attacker_cpus_used: 0.1, telemetry_call_s_max: [1.84, 1.91], conntrack_max: 45407}
+      '1000000': {conn_s: [55467.8, 57155.3], benign_lost_pct: [-6, 1], benign_p95_ms: [32.9, 33.3], availability: 1.0, attacker_cpus_used: [0.96, 0.97], telemetry_call_s_max: [3.12, 3.27], conntrack_max: 64700}
     http_flood:
-      '100': {conn_s: [313.0, 315.8], pkt_s: [2168.9, 2184.0], benign_lost_pct: [11, 19], benign_p95_ms: [374.3, 454.4], availability: 1.0, attacker_cpus_used: 0.30, telemetry_call_s_max: [0.90, 1.04], conntrack_max: 15336}
-      '200': {conn_s: [293.7, 298.7], pkt_s: [2048.8, 2089.6], benign_lost_pct: [30, 34], benign_p95_ms: [767.7, 830.9], availability: 1.0, attacker_cpus_used: [0.29, 0.31], telemetry_call_s_max: [1.22, 1.42], conntrack_max: 15515}
-      '400': {conn_s: [275.7, 288.5], pkt_s: [1922.9, 2009.2], benign_lost_pct: [51, 53], benign_p95_ms: [1535.3, 1713.6], availability: 1.0, attacker_cpus_used: [0.23, 0.26], telemetry_call_s_max: [2.06, 2.13], conntrack_max: 14714}
-    port_scan:                # --ports 1-1000, nmap lặp theo đợt: mỗi bước 5s từ 0 đến 200 SYN/s
-      {conn_s_mean: 66.7, conn_s_max_step: 200.0, syn_to_non80_packets: 3996, benign_lost_pct: [-2, 1], benign_p95_ms: [33.9, 34.8], availability: 1.0, telemetry_call_s_max: [0.10, 0.17], conntrack_max: 196}
+      '100': {conn_s: [293.4, 305.2], pkt_s: [2036.3, 2116.6], benign_lost_pct: [12, 20], benign_p95_ms: [409.8, 452.9], availability: 1.0, attacker_cpus_used: [0.26, 0.27], telemetry_call_s_max: [1.03, 1.12], conntrack_max: 14942}
+      '200': {conn_s: [252.2, 291.0], pkt_s: [1760.3, 2027.9], benign_lost_pct: [34, 39], benign_p95_ms: [831.2, 1166.7], availability: 1.0, attacker_cpus_used: [0.21, 0.26], telemetry_call_s_max: [1.33, 1.46], conntrack_max: 14924}
+      '400': {conn_s: [252.6, 278.8], pkt_s: [1762.2, 1942.1], benign_lost_pct: [49, 54], benign_p95_ms: [1551.3, 1816.4], availability: 1.0, attacker_cpus_used: [0.2, 0.23], telemetry_call_s_max: [2.04, 2.33], conntrack_max: 14507}
+    port_scan:                # --ports 1-1000, nmap lặp liên tục: mỗi bước 5s từ 800 đến 1000 SYN/s (A cũ: từ 0 đến 200 SYN/s)
+      {conn_s_mean: [929.9, 930.5], conn_s_max_step: 1000.0, syn_to_non80_packets: [47952, 48951], benign_lost_pct: [-3, 5], benign_p95_ms: [33.6, 35.5], availability: 1.0, telemetry_call_s_max: [0.1, 0.12], conntrack_max: 204}
 # Gate cường độ (SPEC §11, #35): qua khi availability < availability_threshold HOẶC p95 benign >= latency_gate_threshold, web không sập.
-# Mục B: mỗi mức 6 mẫu (2 host x 3 lượt). Web còn sống sau 3/3 lượt ở mọi mức. results/baseline/muc_B_20261225_000808/phan_C.txt
+# Mục B: mỗi mức 6 mẫu (2 host x 3 lượt). Web còn sống sau 3/3 lượt ở mọi mức. results/baseline/muc_B_Amoi_20261227_011552/phan_C.txt
 gate:
-  http_flood: {'100': '2/6 mẫu p95 >= 400ms (không rõ ràng)', '200': '6/6 (qua)', '400': '6/6 (qua)'}
+  http_flood: {'100': '6/6 (qua)', '200': '6/6 (qua)', '400': '6/6 (qua)'}
   syn_flood: {'500': '0/6 (không qua)', '2000': '0/6 (không qua)', '1000000': '0/6 (không qua)'}
   port_scan: dùng port_scan_gate ở mục chosen   # p95 0/6, availability 1.0: không qua gate availability/latency
 
@@ -67,13 +70,14 @@ chosen:                       # chốt sau khi đo attack
     group_2_4_5_intensity: 200
     group_1_syn_flood_rq: rq3_overreaction_cost
   episode_steps: 200   # kế thừa SPEC §5; Δt đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.episode_steps"
-  attack_duration_s: 70   # TẠM: giá trị của đợt quét (scripts/threshold_sweep.py), SPEC không ghi; căn cứ: docs/do-nen.md, mục "chosen.attack_duration_s"
+  attack_duration_s: 300   # CHỐT #57 (Thảo 2026-12-28), bắt đầu bước 21, tức 5 chu kỳ TTL 60s của static; căn cứ: docs/do-nen.md, mục "chosen.attack_duration_s"
+  attack_start_step: 21   # CHỐT #57, đi cùng attack_duration_s; 20 bước đầu là benign-only
   pps_max: 10000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.pps_max"
   conn_max: 5000   # kế thừa SPEC §5, đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.conn_max"
   event_threshold_pps: 1000   # kế thừa SPEC §5 (#7), đã kiểm; căn cứ: docs/do-nen.md, mục "chosen.event_threshold_pps"
   event_threshold_conn: 100   # kết nối mới/s; như trên
   rate_limit_pps: 150   # TẠM: kế thừa, chưa chốt (SPEC §6); đã đo benign 50-500 pps và mitigation theo rate; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_pps"
-  rate_limit_ttl_s: 60   # TẠM: bằng duration_s của catalog (config/policy.yaml) để có/không shield cùng thời hạn; đo TTL 30 và 60 chênh 0,013 (n=3), không đo benign; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_ttl_s"
+  rate_limit_ttl_s: 60   # TẠM: bằng duration_s của catalog (config/policy.yaml) để có/không shield cùng thời hạn; đo TTL 30 và 60 chênh 0,002 ở A mới (0,704 và 0,706; A cũ 0,013), n=3, theo request, không đo benign; căn cứ: docs/do-nen.md, mục "chosen.rate_limit_ttl_s"
   availability_threshold: 0.95   # TẠM, không có nguồn; căn cứ: docs/do-nen.md, mục "chosen.availability_threshold"
   probe_success_timeout_ms: 4000  # probe tính là thành công khi trả lời trong 4s (Thảo 2026-12-24; Mirkovic và cộng sự)
   benign_slow_threshold_ms: 4000  # request benign lỗi hoặc chậm hơn mức này tính là bị ảnh hưởng (Thảo 2026-12-24)

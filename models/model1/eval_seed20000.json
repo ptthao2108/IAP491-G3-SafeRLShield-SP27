@@ -4,15 +4,15 @@
     20049
   ],
   "no_op": {
-    "mean_episode_reward": -68.4,
+    "mean_episode_reward": -125.96,
     "mitigation_attack_steps": 0.0,
-    "benign_impact": 0.0773,
+    "benign_impact": 0.1433,
     "unsafe_proposal_rate": 0.0,
     "no_op_share": 1.0,
     "reward_by_scenario": {
       "benign_heavy": -5.2,
       "benign_only": -5.2,
-      "http_flood": -148.9,
+      "http_flood": -279.7,
       "port_scan": -5.2,
       "syn_flood": -5.2
     },
@@ -21,83 +21,79 @@
     }
   },
   "simple_rule": {
-    "mean_episode_reward": 43.22,
-    "mitigation_attack_steps": 0.9,
-    "benign_impact": 0.0063,
+    "mean_episode_reward": 103.38,
+    "mitigation_attack_steps": 0.977,
+    "benign_impact": 0.0038,
     "unsafe_proposal_rate": 0.0,
-    "no_op_share": 0.94,
+    "no_op_share": 0.93,
     "reward_by_scenario": {
       "benign_heavy": -5.2,
       "benign_only": -5.2,
-      "http_flood": 59.1,
-      "port_scan": 37.7,
-      "syn_flood": 68.4
+      "http_flood": 132.0,
+      "port_scan": 138.0,
+      "syn_flood": 135.4
     },
     "actions": {
-      "0": 9395,
-      "2": 139,
-      "5": 170,
-      "8": 146,
-      "11": 150
+      "0": 9297,
+      "2": 157,
+      "5": 197,
+      "8": 168,
+      "11": 181
     }
   },
   "ppo_deterministic": {
-    "mean_episode_reward": 40.86,
-    "mitigation_attack_steps": 0.894,
-    "benign_impact": 0.0112,
+    "mean_episode_reward": 103.39,
+    "mitigation_attack_steps": 0.976,
+    "benign_impact": 0.0038,
     "unsafe_proposal_rate": 0.0,
-    "no_op_share": 0.241,
+    "no_op_share": 0.0,
     "reward_by_scenario": {
-      "benign_heavy": -7.5,
+      "benign_heavy": -5.2,
       "benign_only": -5.2,
-      "http_flood": 55.0,
-      "port_scan": 37.8,
-      "syn_flood": 66.8
+      "http_flood": 132.0,
+      "port_scan": 138.0,
+      "syn_flood": 135.4
     },
     "actions": {
-      "0": 2411,
-      "2": 872,
-      "3": 1812,
-      "5": 251,
-      "6": 3075,
-      "8": 293,
-      "9": 966,
-      "11": 227,
-      "12": 93
+      "2": 541,
+      "3": 985,
+      "5": 904,
+      "6": 1572,
+      "8": 498,
+      "9": 1397,
+      "11": 721,
+      "12": 3382
     }
   },
   "ppo_stochastic": {
-    "mean_episode_reward": 33.63,
-    "mitigation_attack_steps": 0.886,
-    "benign_impact": 0.0228,
-    "unsafe_proposal_rate": 0.001,
-    "no_op_share": 0.236,
+    "mean_episode_reward": 101.75,
+    "mitigation_attack_steps": 0.976,
+    "benign_impact": 0.0052,
+    "unsafe_proposal_rate": 0.0005,
+    "no_op_share": 0.095,
     "reward_by_scenario": {
-      "benign_heavy": -40.3,
-      "benign_only": -5.6,
-      "http_flood": 48.6,
-      "port_scan": 36.9,
-      "syn_flood": 65.3
+      "benign_heavy": -5.7,
+      "benign_only": -5.2,
+      "http_flood": 128.6,
+      "port_scan": 137.9,
+      "syn_flood": 135.2
     },
     "actions": {
-      "0": 2362,
-      "1": 58,
-      "2": 769,
-      "3": 1963,
-      "4": 36,
-      "5": 290,
-      "6": 1806,
-      "7": 28,
-      "8": 323,
-      "9": 1081,
-      "10": 15,
-      "11": 262,
-      "12": 997,
-      "13": 1,
-      "15": 1,
+      "0": 954,
+      "1": 191,
+      "2": 552,
+      "3": 1112,
+      "4": 67,
+      "5": 761,
+      "6": 1536,
+      "7": 79,
+      "8": 426,
+      "9": 1351,
+      "10": 192,
+      "11": 613,
+      "12": 2161,
       "18": 1,
-      "19": 4,
-      "20": 2,
+      "20": 3,
       "21": 1
     }
   }

@@ -1,6 +1,6 @@
 {
   "train_seed": 0,
-  "timesteps": 300000,
+  "timesteps": 200000,
   "scenario_seed_range": [
     0,
     9999
@@ -15,7 +15,7 @@
     "ent_coef": 0.005
   },
   "shield": false,
-  "wall_seconds": 164,
+  "wall_seconds": 242,
   "versions": {
     "python": "3.12.3",
     "torch": "2.16.0+cu132",
@@ -23,7 +23,7 @@
     "gymnasium": "1.4.0"
   },
   "sha256": {
-    "config/experiment.yaml": "252f92fdd22e2ba1a4b7e904576c556c92a438228ad572e1a3ffee1e1fca4260",
-    "sim/env.py": "120ad69bca913160bb9791857780f9d4f1ea32211dff5508bb95541a6019f857"
+    "config/experiment.yaml": "6bbbff099b157c53c3f80b31a289bb5f540261db4ea5af89fd4edb7b8f94f9a1",
+    "sim/env.py": "c807f32e88e70c52eaff067bd0c495b21f7a3eea77dc9822878f215d68596a03"
   }
 }

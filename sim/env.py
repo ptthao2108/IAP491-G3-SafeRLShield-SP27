@@ -48,7 +48,7 @@ class Calibration:
         self.http = {int(k): v for k, v in atk["http_flood"].items()}
         self.syn = {int(k): v for k, v in atk["syn_flood"].items()}
         self.scan_conn_max = float(atk["port_scan"]["conn_s_max_step"])
-        self.scan_conn_mean = float(atk["port_scan"]["conn_s_mean"])
+        self.scan_conn_mean = float(np.mean(atk["port_scan"]["conn_s_mean"]))
         self.dt = float(c["dt_s"])
         self.steps = int(c["episode_steps"])
         self.attack_steps = max(1, round(c["attack_duration_s"] / self.dt))
@@ -167,9 +167,12 @@ class SafeRLShieldEnv(gym.Env):
         if kind == "syn_flood":
             v = u(*_span(self.cal.syn[level]["conn_s"]))
             return v, v
-        if kind == "port_scan":                    # theo đợt, trung bình bằng số đo
-            on = self.np_random.random() < 2 * self.cal.scan_conn_mean / self.cal.scan_conn_max
-            v = u(0, self.cal.scan_conn_max) if on else 0.0
+        if kind == "port_scan":
+            mean, top = self.cal.scan_conn_mean, self.cal.scan_conn_max
+            if 2 * mean >= top:                    # quét liên tục
+                v = u(2 * mean - top, top)
+            else:                                  # quét theo đợt
+                v = u(0, top) if self.np_random.random() < 2 * mean / top else 0.0
             return v, v
         raise ValueError(f"loại flow không biết: {kind}")
 

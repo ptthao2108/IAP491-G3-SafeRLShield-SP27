@@ -1,5 +1,5 @@
 """Train PPO không shield trong sim (SPEC §10, §11). Chạy từ thư mục gốc:
-    python -m scripts.train_ppo --train-seed 0 --timesteps 300000 --out models/model1
+    python -m scripts.train_ppo --train-seed 0 --timesteps 200000 --out models/model1
 scenario_seed khi train lấy trong 0..9999."""
 import argparse, hashlib, json, platform, time
 from pathlib import Path
@@ -40,7 +40,7 @@ def sha256(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--train-seed", type=int, default=0)
-    ap.add_argument("--timesteps", type=int, default=300_000)
+    ap.add_argument("--timesteps", type=int, default=200_000)
     ap.add_argument("--out", default="models/model1")
     ap.add_argument("--gamma", type=float, default=HYPER["gamma"])
     ap.add_argument("--ent-coef", type=float, default=HYPER["ent_coef"])
@@ -52,10 +52,12 @@ def main():
 
     env = Monitor(TrainScenarios(SafeRLShieldEnv(), args.train_seed), str(out / "train"))
     model = PPO("MlpPolicy", env, seed=args.train_seed, device="cpu", verbose=0, **HYPER)
-    model.set_logger(configure(str(out), ["csv"]))
+    model.set_logger(configure(str(out), ["csv", "log"]))
     start = time.time()
     model.learn(total_timesteps=args.timesteps)
     model.save(out / "model.zip")
+    model.logger.close()
+    (out / "log.txt").replace(out / "train.log")
 
     meta = {"train_seed": args.train_seed, "timesteps": int(model.num_timesteps),
             "scenario_seed_range": [SEED_LO, SEED_HI - 1], "hyperparameters": HYPER,
@@ -64,7 +66,7 @@ def main():
                          "stable_baselines3": sb3.__version__, "gymnasium": gym.__version__},
             "sha256": {"config/experiment.yaml": sha256(CONFIG_PATH), "sim/env.py": sha256("sim/env.py")}}
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    files = ["model.zip", "meta.json", "progress.csv", "train.monitor.csv"]
+    files = ["model.zip", "meta.json", "train.log", "progress.csv", "train.monitor.csv"]
     (out / "SHA256SUMS").write_text("".join(f"{sha256(out / f)}  {f}\n" for f in files), encoding="utf-8")
     print(json.dumps(meta, indent=2))
 
