@@ -116,12 +116,12 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Bàn giao:** tên tham số bật/tắt từng SC, báo cho TV3 và TV1; dùng cho TV2 (lớp nối B4, ablation F6, tag freeze E1).
   - **Xong khi:** test chứng minh mặc định không đổi hành vi và từng cờ tắt đúng SC.
   - **Tình trạng (2026-12-29):** Chưa. Không thấy cờ bật/tắt SC trong `shield/` (grep một số từ khóa, chưa đọc kỹ).
-- [ ] **A4 · TV2 · Chặn TV1, TV2: Tiêu chí loại episode**
+- [x] **A4 · TV2 · Chặn TV1, TV2: Tiêu chí loại episode**
   - **Cần có:** không.
   - **Nhiệm vụ:** chỉ loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; loại thì chạy lại cùng seed.
   - **Bàn giao:** tài liệu một trang, cho TV2 (tag freeze E1) và TV1 (chạy lab F2).
   - **Xong khi:** có tài liệu riêng.
-  - **Tình trạng (2026-12-29):** Chưa. Chưa có tài liệu riêng.
+  - **Tình trạng (2026-12-29):** Xong theo `minanh` (`origin/minanh` `6e3197f`, `docs/tieu-chi-loai-episode.md`; vào `thảo` sau merge). Nội dung khớp: loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; không loại vì kết quả xấu, mitigation thất bại, shield can thiệp, `label_mismatches>0`, unsafe execution>0; loại thì chạy lại cùng seed. Cần `minanh` làm rõ trước freeze (sau freeze chỉ được bổ sung): (1) "health probe lỗi" phải tách lỗi hạ tầng probe (loại) khỏi request probe thất bại vì web quá tải (là dữ liệu availability, không loại); (2) header còn ghi freeze "29/12, 20:00", cần đổi theo ngày mới.
 
 ### Đợt B: cần Đợt A
 
@@ -223,7 +223,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chạy PPO không shield và có shield trên 7 kịch bản (14 episode, khoảng 4 giờ).
   - **Bàn giao:** danh sách lỗi tích hợp, cho TV2 (tag E1).
   - **Xong khi:** có danh sách lỗi tích hợp.
-- [ ] **D3 · TV2 · Chặn TV2: Script kiểm điều kiện freeze**
+- [ ] **D3 · TV2 · Chặn TV2: Script kiểm điều kiện freeze** (một phần)
   - **Cần có:**
     - bộ test và hash (từ C2 · TV4).
     - hash held-out (từ B6 · TV4).
@@ -232,6 +232,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** kiểm model, config, shield, checker đã commit; hash bộ test có từ trước. Viết sớm với đầu vào giả, chạy thật ở cuối.
   - **Bàn giao:** script chạy đạt, cho TV2 (tag E1).
   - **Xong khi:** chạy đạt trên repo.
+  - **Tình trạng (2026-12-29):** Một phần. Script `scripts/check_freeze.py` và `tests/test_check_freeze.py` (10 test, pass trên bản trích riêng) có ở `origin/minanh` `6e3197f`. Chưa đạt trên repo: chạy chỉ đọc trên `thảo` cho 4 điều kiện đạt (không có thay đổi chưa commit ở thư mục đóng băng; config được theo dõi; 4 file trong `models/model1/SHA256SUMS` khớp hash; chưa có tag `freeze-v1`), 2/6 bắt buộc không đạt (thiếu `scenarios/test.sha256`, việc C2 của TV4; thiếu tài liệu tiêu chí loại episode, hết khi merge), cảnh báo 7 dòng TẠM trong config. Cần nhóm chọn và `minanh` sửa: (1) script kiểm `shield, checker, config, policies, scenarios, scripts`, còn mục 4 của file này đề xuất `shield, checker, gateway, lab, policies, config, sim` (không có `scripts`); (2) script bỏ qua file chưa theo dõi (`??`) nên file mới trong `shield/` chưa commit không bị báo; (3) chưa kiểm hash held-out (B6).
 
 ### Đợt E: cổng freeze
 
