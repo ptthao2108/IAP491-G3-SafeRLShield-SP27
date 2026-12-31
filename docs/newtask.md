@@ -1,12 +1,12 @@
-# KẾ HOẠCH SẮP XẾP LẠI THEO PHỤ THUỘC (ĐỀ XUẤT)
+# KẾ HOẠCH VIỆC THEO PHỤ THUỘC
 
-File này **không thay** `docs/Task.md`. Nó là bản đề xuất sắp xếp lại công việc theo thứ tự phụ thuộc khi freeze dời và mục tiêu đổi sang 95%. Chưa nhóm nào xác nhận; mục nào ghi "giả định" là chưa có căn cứ trong repo. Ngày lập: 2026-12-29.
+Đây là kế hoạch việc hiện hành của cả nhóm (thay `docs/Task.md`, đã xóa 2026-12-31, bản cũ xem trong git). Công việc sắp xếp theo thứ tự phụ thuộc khi freeze dời và mục tiêu đổi sang 95%. Mục nào ghi "giả định" là chưa có căn cứ trong repo. Ngày lập: 2026-12-29.
 
 ## 1. Giả định và định nghĩa
 
 | Mục | Nội dung | Trạng thái |
 |---|---|---|
-| Freeze mới | Tag `freeze-v1` vào **31/12 20:00** (dời 2 ngày so với 29/12 20:00 trong Task.md) | giả định, chưa chốt |
+| Freeze mới | Tag `freeze-v1` vào **31/12 20:00** (dời 2 ngày so với 29/12 20:00 của kế hoạch cũ) | giả định, chưa chốt |
 | Mốc báo cáo | Dời từ 31/12 18:00 sang **9/1** | theo chỉ đạo của Thảo, giờ chưa chốt |
 | Mục tiêu 95% | Làm đủ phần lõi: P1–P7 (108 episode lab, 3 model PPO), held-out sim, ablation mức 2. **Bỏ** brute-force và Slowloris (cùng cơ chế với HTTP flood, đã quyết không thêm, #37) | theo chỉ đạo của Thảo, chưa ghi vào SPEC |
 | Thời gian một episode lab | 200 bước × 5 s, đo được **1017–1019 s (khoảng 17 phút)**, đã gồm reset (`results/ppo_pilot/`, `results/noop_pilot/`, 15 episode) | đã đo |
@@ -23,7 +23,7 @@ File này **không thay** `docs/Task.md`. Nó là bản đề xuất sắp xếp
 
 ## 2. Phân bổ có ổn chưa, và đề xuất cân lại
 
-Vấn đề của phân bổ trong `docs/Task.md`:
+Vấn đề của phân bổ trong kế hoạch cũ:
 
 1. **TV3 là điểm nghẽn duy nhất.** Sửa sim → train → giao model → nối sim với shield → held-out → ablation đều qua TV3.
 2. **TV1 chờ nhiều người nhất** (generator của TV4, model của TV3, tiêu chí loại episode của TV2).
@@ -214,7 +214,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
     - runner có quy tắc seed (từ B1 · TV1).
   - **Nhiệm vụ:** xuất model sang `policy.npz` (`scripts/export_ppo_npz.py`), pilot lại `off` và `on`, tối thiểu 1 seed (khoảng 34 phút).
   - **Bàn giao:** kết quả pilot, cho TV2 (tag E1).
-  - **Xong khi:** đóng mục pilot trong Task.md.
+  - **Xong khi:** có kết quả pilot `off` và `on` với model mới.
   - **Tình trạng (2026-12-29):** Chưa tính. Pilot đã chạy với model 1 cũ (`results/ppo_pilot/` 6 episode, `results/noop_pilot/` 9 episode), chỉ kiểm đường ống; task này cần model mới từ C1.
 - [ ] **D2 · TV1 · Chặn TV2: Diễn tập PPO**
   - **Cần có:**
@@ -308,19 +308,13 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
 
 ## 4. Phạm vi đóng băng đề xuất
 
-Task.md ghi `freeze-v1` đóng băng shield, checker, kịch bản, config và các model đã có, sau đó "chỉ được sửa tài liệu". Hai điểm cần chốt:
+Kế hoạch cũ ghi `freeze-v1` đóng băng shield, checker, kịch bản, config và các model đã có, sau đó "chỉ được sửa tài liệu". Hai điểm cần chốt:
 
-- **SPEC §4.0 bước 4** ghi train lần cuối với cả 3 `train_seed` trước freeze; **Task.md** cho model 2 và 3 xong sau freeze với tag riêng. Nhóm chọn một.
+- **SPEC §4.0 bước 4** ghi train lần cuối với cả 3 `train_seed` trước freeze; **kế hoạch cũ** cho model 2 và 3 xong sau freeze với tag riêng. Nhóm chọn một.
 - **Sim và hằng số hiệu chỉnh** chưa nằm trong danh sách đóng băng. Nếu sim đổi sau khi model 1 train thì model 2 và 3 train trên sim khác và không so được với model 1.
 
 Đề xuất: đóng băng `shield/`, `checker/`, `gateway/`, `lab/`, `policies/`, `config/`, `sim/`, model đã tag và hash bộ test. Không đóng băng: script phân tích, dashboard, tài liệu.
 
-## 5. Chỗ cần sửa khi gộp vào `docs/Task.md`
+## 5. Chỗ cần sửa trong SPEC
 
-- Dòng ghi sweep 96 episode "chưa chạy": sweep đã xong 96/96 hợp lệ (2026-12-28, 24 bước mỗi episode, pilot); việc còn lại là chốt giá trị từ kết quả đó.
-- "Tất cả thời lượng đều là ước tính": thời gian một episode đã đo (khoảng 17 phút).
-- Rủi ro số 3 "Repo hiện chưa có simulator": đã có.
-- Cổng thời gian: với 17 phút mỗi episode, cả 108 episode (khoảng 30,5 giờ) đều dưới ngưỡng 25 phút mỗi episode.
 - SPEC dòng 32 và dòng 85 ghi held-out và ablation là "hoãn, không mở rộng thêm": đổi nếu nhóm đưa chúng vào phạm vi 95%; dòng 32 ghi brute-force và Slowloris là hoãn: đổi thành bỏ.
-- Mốc 75% (31/12 18:00) và freeze (29/12 20:00) trong Task.md: đổi theo ngày mới khi nhóm chốt.
-- Ghi chú `scenario_seed` chưa đổi kịch bản (#59) đã có ở Task.md (Cụm 1 TV4 và Cụm 3 TV1); khi gộp, giữ nó gần chỗ nói về "n=3".

@@ -1,6 +1,6 @@
 # Quy trình làm việc chung: nhánh, `dev`, `main`
 
-Dành cho cả nhóm (TV1–TV4). Chỉ cần `git`; không bắt buộc dùng Claude. Kế hoạch việc hiện hành: `docs/newtask.md` (`docs/Task.md` chỉ để đối chiếu việc cũ).
+Dành cho cả nhóm (TV1–TV4). Chỉ cần `git`; không bắt buộc dùng Claude. Kế hoạch việc hiện hành: `docs/newtask.md`.
 
 ## 0. Mô hình
 
@@ -40,7 +40,7 @@ nhánh của bạn  ──(1) merge dev vào đây──►  nhánh của bạn 
 
 1. **Cập nhật tài liệu liên quan**, cùng commit hoặc commit ngay sau:
    - `docs/progress.md`: thêm một dòng vào **mục của mình** ở "Nhật ký" (dòng mới ở trên cùng) và sửa trạng thái dòng của mình trong bảng "Hạng mục". Cột "Kiểm" ghi lệnh đã chạy và kết quả. Chỉ ghi tiến độ kỹ thuật (code, số đo, quyết định thiết kế); **không ghi thao tác git** (`git log` đã có).
-   - `docs/newtask.md` và `docs/Task.md`: **tích** việc đã xong và ghi chú phần mình đã làm. Đổi trạng thái việc của mình là được; đổi nội dung kế hoạch thì xem mục 4.
+   - `docs/newtask.md`: **tích** việc đã xong và ghi chú phần mình đã làm. Đổi trạng thái việc của mình là được; đổi nội dung kế hoạch thì xem mục 4.
    - Tài liệu khác (`docs/quickstart.md`, `docs/design-system.md`...) nếu lệnh, số liệu hoặc hành vi đã đổi.
 2. **Review diff trước khi commit.**
    - Dùng Claude Code thì chạy `/code-review`.
@@ -52,10 +52,10 @@ nhánh của bạn  ──(1) merge dev vào đây──►  nhánh của bạn 
 | Phần | Ai sửa | Ghi chú |
 |---|---|---|
 | `docs/progress.md` | Mọi người, **chỉ mục và dòng của mình** | Nhật ký và bảng "Hạng mục" theo mục 3 |
-| `docs/newtask.md`, `docs/Task.md` | Mọi người: tích, đổi trạng thái, ghi chú việc **của mình** | Đổi nội dung kế hoạch, phụ thuộc, ngày, phân công, thêm hay bỏ việc: **hỏi nhóm** |
+| `docs/newtask.md` | Mọi người: tích, đổi trạng thái, ghi chú việc **của mình** | Đổi nội dung kế hoạch, phụ thuộc, ngày, phân công, thêm hay bỏ việc: **hỏi nhóm** |
 | `docs/review.md` | **Chỉ Thảo** | Muốn thêm phát hiện: nhắn Thảo |
 | `docs/SPEC.md`, `config/experiment.yaml`, `config/policy.yaml` | **Hỏi nhóm** | Đổi giá trị, không chỉ chú thích |
-| Phần của người khác | Nhắn họ trước | Phân công TV1–TV4 theo `docs/Task.md` (Cụm 1–3): TV1 lab, runner, đo nền, checker độc lập; TV2 shield, policies; TV3 sim, train, model; TV4 kịch bản, bộ test, metric |
+| Phần của người khác | Nhắn họ trước | Phân công TV1–TV4 theo `docs/newtask.md`: TV1 lab, runner, đo nền, checker độc lập; TV2 shield, policies; TV3 sim, train, model; TV4 kịch bản, bộ test, metric |
 
 ## 5. Sau commit: verify, lấy `dev`, rồi đưa vào `dev`
 
@@ -84,7 +84,7 @@ nhánh của bạn  ──(1) merge dev vào đây──►  nhánh của bạn 
 | Loại | Khi nào | Ai quyết |
 |---|---|---|
 | **Tự quyết** | Chỉ khác định dạng, chú thích, đường dẫn, tên biến, thứ tự import, câu chữ trong docs. Hai bên **cùng thêm** vào một chỗ (nhật ký, bảng): **giữ cả hai**, xóa dòng `<<<<<<<`, `=======`, `>>>>>>>`. File sinh ra: sinh lại bằng script, không chọn tay (ví dụ `models/*/policy.npz` sinh bằng `scripts/export_ppo_npz.py` từ `model.zip`). Thay đổi mới nằm trong phần việc của mình và hợp lý. | **Chủ commit** |
-| **Phải hỏi nhóm** | Diff chạm vào một trong: `docs/SPEC.md`; **giá trị** trong `config/experiment.yaml` hoặc `config/policy.yaml`; catalog 22 action, SC1–SC4, reason code; trọng số reward; ngưỡng gate; quy tắc `scenario_seed`; danh sách hoặc hash held-out, hash bộ test; số chiều observation hoặc hình dạng mạng; phạm vi đóng băng `freeze-v1`; nội dung kế hoạch trong `docs/newtask.md` hoặc `docs/Task.md`. Hoặc bạn phải **sửa kỳ vọng của một test** để nó qua. | **Cả nhóm chốt**. Ghi quyết định vào `docs/progress.md` (số `#n`) **trước khi** merge |
+| **Phải hỏi nhóm** | Diff chạm vào một trong: `docs/SPEC.md`; **giá trị** trong `config/experiment.yaml` hoặc `config/policy.yaml`; catalog 22 action, SC1–SC4, reason code; trọng số reward; ngưỡng gate; quy tắc `scenario_seed`; danh sách hoặc hash held-out, hash bộ test; số chiều observation hoặc hình dạng mạng; phạm vi đóng băng `freeze-v1`; nội dung kế hoạch trong `docs/newtask.md`. Hoặc bạn phải **sửa kỳ vọng của một test** để nó qua. | **Cả nhóm chốt**. Ghi quyết định vào `docs/progress.md` (số `#n`) **trước khi** merge |
 | **Không chắc** | Hai bên cùng sửa một hàm theo hướng khác nhau, hoặc không xếp được vào hai loại trên. | **Coi như "phải hỏi nhóm"** |
 
 Hai điều kiện đi kèm:
