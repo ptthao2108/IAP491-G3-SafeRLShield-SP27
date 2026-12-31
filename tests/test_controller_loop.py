@@ -278,3 +278,10 @@ def test_real_process_loads_the_model_and_steps_through_the_shield(http_gw):
         assert rec["proposal"]["reason"].startswith("ppo_id=") and rec["verdict"] in ("ALLOW", "DENY", "SUBSTITUTE")
     finally:
         ctl.close()
+
+
+def test_init_tells_the_host_whether_to_write_a_decision_log():
+    (with_log,) = run_serve([{**INIT, "policy": "static", "use_shield": False}])
+    (without,) = run_serve([{**INIT, "use_shield": False}])
+    assert with_log["decision_log"] is True and len(with_log["policy_version"]) == 12
+    assert without["decision_log"] is False

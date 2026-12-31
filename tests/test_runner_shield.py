@@ -188,11 +188,22 @@ def test_shield_rows_report_snapshot_ms_and_work_ms_on_every_step_even_no_op(sla
 
 def test_without_shield_snapshot_ms_is_zero_and_work_ms_still_measured(slab, monkeypatch):
     _slow_gateway(slab, monkeypatch)
-    summary = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(slab.tmp_path), run_tag="w")
+    # policy dev không ghi decision log nên không đọc trạng thái rule
+    summary = runner.run_episode("benign_only", "ppo_mock", False, steps=1, out_dir=str(slab.tmp_path), run_tag="w")
     with open(summary["step_csv"], encoding="utf-8", newline="") as f:
         (row,) = csv.DictReader(f)
     assert float(row["snapshot_ms"]) == 0.0
     assert float(row["work_ms"]) == pytest.approx(TELEMETRY_S * 1000, abs=1)
+
+
+def test_without_shield_the_log_reports_no_decision_latency(slab, monkeypatch):
+    # SPEC §12: decision latency là thời gian shield thêm vào; không shield thì 0, dù vẫn đọc trạng thái rule
+    _slow_gateway(slab, monkeypatch)
+    summary = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(slab.tmp_path), run_tag="d")
+    with open(summary["step_csv"], encoding="utf-8", newline="") as f:
+        (row,) = csv.DictReader(f)
+    (rec,) = read_log(str(slab.tmp_path / "decisions_d.jsonl"))
+    assert rec["decision_ms"] == 0.0 and float(row["snapshot_ms"]) > 0
 
 
 # ---------- controller_mode="container": vòng quyết định chạy ở tiến trình controller, host chỉ điều phối ----------
@@ -215,6 +226,7 @@ class ContainerStub:
             policy_version = inner.policy_version
             action_names = inner.action_names
             model_info = inner.model_info
+            logs_decisions = inner.logs_decisions
 
             def step(self, step, probe, attack_active):
                 stub.steps.append((step, probe, attack_active))
@@ -243,12 +255,13 @@ def test_container_mode_delegates_every_step_and_host_writes_the_decision_log(sl
     assert slab.enforced == [cmd, cmd]               # gateway giả không ghi rule vào registry nên bước 2 lặp lệnh
 
 
-def test_container_mode_without_shield_writes_no_decision_log(slab, monkeypatch):
+@pytest.mark.parametrize("policy,logged", [("no_defense", True), ("ppo_mock", False)])
+def test_container_mode_without_shield_logs_only_the_official_policies(slab, monkeypatch, policy, logged):
     stub = ContainerStub(slab)
     monkeypatch.setattr(runner, "RemoteController", stub.factory)
-    runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(slab.tmp_path), run_tag="n2",
+    runner.run_episode("benign_only", policy, False, steps=1, out_dir=str(slab.tmp_path), run_tag="n2",
                        controller_mode="container")
-    assert stub.built["use_shield"] is False and not (slab.tmp_path / "decisions_n2.jsonl").exists()
+    assert stub.built["use_shield"] is False and (slab.tmp_path / "decisions_n2.jsonl").exists() is logged
 
 
 def test_container_mode_closes_the_controller_when_a_step_fails(slab, monkeypatch):
