@@ -63,6 +63,7 @@ chosen:                       # chốt sau khi đo attack
   attacker_cpus: 1.0          # mỗi attacker (Thảo 2026-12-24, docs/design-system.md)
   prober_cpus: 1.0   # đã đo (2 vòng); căn cứ: docs/design-system.md mục 5, "chosen.prober_cpus"
   http_flood_concurrency: 200 # số luồng (Thảo 2026-12-24, docs/design-system.md)
+  syn_flood_rate: 2000        # --rate, gói/giây, nhóm 1 (RQ3); CHỐT #67 (Thảo 2026-12-31), không phải ngưỡng gate; căn cứ: docs/design-system.md mục 5, "chosen.syn_flood_rate"
   dt_s: 5                     # giữ được 5s cả khi HTTP flood 100 luồng (lớn nhất 5,027s; cpu_sweep_20261224_162939)
   default_attack: http_flood   # CHỐT #37, nhóm xác nhận; SPEC §11 còn ghi SYN flood; căn cứ: docs/design-system.md mục 5, "chosen.default_attack"
   scenario_group_decisions:   # CHỐT #37, nhóm xác nhận; căn cứ: docs/design-system.md mục 5, "chosen.scenario_group_decisions"

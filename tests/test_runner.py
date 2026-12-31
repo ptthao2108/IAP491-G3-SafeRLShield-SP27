@@ -5,6 +5,7 @@ import json
 import subprocess
 
 import pytest
+import yaml
 
 from lab import runner
 from shield.config import PolicyError
@@ -397,9 +398,37 @@ def test_port_scan_level_is_the_port_range(lab):
     assert arg_after(attack_cmd_of(lab, "port_scan", attack_level="1-5000"), "--ports") == "1-5000"
 
 
-def test_without_a_level_the_old_defaults_stay(lab):
-    cmds = [attack_cmd_of(lab, s) for s in ("syn_flood", "http_flood", "port_scan")]
-    assert [arg_after(cmds[0], "--rate"), arg_after(cmds[1], "--concurrency"), arg_after(cmds[2], "--ports")] == ["50", "25", "1-1000"]
+def test_without_a_level_http_flood_and_port_scan_keep_their_defaults(lab):
+    cmds = [attack_cmd_of(lab, s) for s in ("http_flood", "port_scan")]
+    assert [arg_after(cmds[0], "--concurrency"), arg_after(cmds[1], "--ports")] == ["25", "1-1000"]
+
+
+def config_with_syn_rate(lab, monkeypatch, value):
+    """Bản sao config/experiment.yaml với chosen.syn_flood_rate bị thay; value=None là bỏ khóa."""
+    with open(runner.CONFIG_PATH, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    cfg["chosen"].pop("syn_flood_rate", None)
+    if value is not None:
+        cfg["chosen"]["syn_flood_rate"] = value
+    path = lab.tmp_path / "experiment.yaml"
+    path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    monkeypatch.setattr(runner, "CONFIG_PATH", str(path))
+
+
+def test_syn_flood_without_a_level_takes_the_rate_from_the_config(lab, monkeypatch):
+    config_with_syn_rate(lab, monkeypatch, 1234)
+    summary = runner.run_episode("syn_flood", "no_defense", False, steps=1, attack_start_step=1,
+                                 out_dir=str(lab.tmp_path))
+    assert arg_after(attack_commands(lab)[-1], "--rate") == "1234"
+    assert summary["attack_level"] == "1234"
+
+
+@pytest.mark.parametrize("value", [None, 0, -5, "2000", True])
+def test_syn_flood_with_an_unusable_configured_rate_stops_before_the_lab(lab, monkeypatch, value):
+    config_with_syn_rate(lab, monkeypatch, value)
+    with pytest.raises(ValueError, match="syn_flood_rate"):
+        attack_cmd_of(lab, "syn_flood")
+    assert attack_commands(lab) == []
 
 
 def test_summary_records_the_level_and_the_rate_limit_it_ran_with(lab):

@@ -1,0 +1,14 @@
+tieu_chi.txt sha256 5df0376fddaf03f9556417423ea43b575f0b2238765e4bb00c125bf0a3f67018
+[1/12] A_syn_flood_500_no_defense_r1 valid=True rc=0 136.7s
+[2/12] A_syn_flood_1000_no_defense_r1 valid=True rc=0 137.3s
+[3/12] A_syn_flood_2000_no_defense_r1 valid=True rc=0 137.5s
+[4/12] A_syn_flood_1000000_no_defense_r1 valid=True rc=0 139.2s
+[5/12] A_syn_flood_500_no_defense_r2 valid=True rc=0 137.4s
+[6/12] A_syn_flood_1000_no_defense_r2 valid=True rc=0 137.2s
+[7/12] A_syn_flood_2000_no_defense_r2 valid=True rc=0 137.4s
+[8/12] A_syn_flood_1000000_no_defense_r2 valid=True rc=0 138.2s
+[9/12] A_syn_flood_500_no_defense_r3 valid=True rc=0 137.6s
+[10/12] A_syn_flood_1000_no_defense_r3 valid=True rc=0 137.2s
+[11/12] A_syn_flood_2000_no_defense_r3 valid=True rc=0 137.3s
+[12/12] A_syn_flood_1000000_no_defense_r3 valid=True rc=0 139.1s
+xong: 12/12 hợp lệ

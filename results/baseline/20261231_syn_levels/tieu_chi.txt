@@ -1,0 +1,8 @@
+Tiêu chí, ghi TRƯỚC episode đầu (2026-12-31). Đã xem số đo cũ (mục B, sweep 2026-12-27) trước khi ghi.
+C1 đủ mạnh: tải slot attacker = max(obs_S2_pkt_rate, obs_S2_new_conn_rate) >= 0.8 (ngưỡng block của static, #56)
+   ở mọi bước tấn công trừ bước tấn công đầu, ở cả 3 lượt của mức.
+C2 giữ được chu kỳ: không bước nào có step_elapsed_s > 5.5, ở cả 3 lượt.
+Báo thêm, không dùng để đạt hay không: kết nối/s của attacker, collect_ms, conntrack, p95 và lỗi của benign.
+Gate cường độ (#35): p95 benign >= 400 ms hoặc availability < 0.95.
+Cách dùng: 2000 đã chốt (#67) giữ nguyên nếu đạt C1 và C2; nếu không đạt thì báo lại, không tự đổi mức.
+Câu trong docs về 1000 và các mức giữa được sửa theo số đo, kể cả khi số đo bác câu đó.

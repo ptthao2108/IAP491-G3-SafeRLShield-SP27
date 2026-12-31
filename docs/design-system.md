@@ -68,6 +68,7 @@ Trạng thái: **CHỐT** (Thảo hoặc nhóm chốt), **ĐÃ ĐO**, **KẾ TH�
 | `attacker_cpus` | 1,0 | CHỐT | attacker không bị bó CPU (ở 0,5 còn bị bó tới 14% số chu kỳ) |
 | `prober_cpus` | 1,0 | ĐÃ ĐO | mức thấp nhất trong 0,25/0,35/0,5/0,75/1,0 mà probe không bị bó chu kỳ nào, 2 vòng |
 | `http_flood_concurrency` | 200 | CHỐT | benign p95 716–830ms vượt rõ 400ms ở cả 3 vòng; 400 luồng thì telemetry mất phần lớn số request của web |
+| `syn_flood_rate` | 2000 gói/s (`--rate`) | CHỐT #67 | 500 và 1000 chưa chạm ngưỡng block của static; trong hai mức chạm ngưỡng, 2000 ra lệnh trễ ít hơn (1,8 s so với 2,7 s ở 1.000.000); lý do nêu sau khi đã xem số đo |
 | `dt_s` | 5 | KẾ THỪA, đã kiểm | 1 episode 200 bước: dt trung bình 4,99995s (min 4,89, max 5,11) |
 | `episode_steps` | 200 | KẾ THỪA SPEC §5 | Δt đã kiểm; reset giữa episode 5,99s (n=1) |
 | `default_attack` | `http_flood` | CHỐT #37 | SYN flood vô hại trên stack này nên không qua gate; brute_force cùng cơ chế với http_flood |
@@ -332,6 +333,27 @@ CHỐT 2026-12-25 đêm (#37). Scenario-runner cho nhóm 2-5 (SPEC §11) CHƯA v
 A. http_flood là attack THẬT cho nhóm 2, 4, 5 (không chỉ đổi nhãn default_attack): SYN flood không đạt gate ở CẢ 3 mức đã đo (kể cả 1.000.000 pps) nên theo đúng luật SPEC §11 ("không đạt thì không báo mitigation (RQ2)"), nhóm 2 (RQ2 là RQ duy nhất) sẽ mất trắng giá trị nếu giữ SYN flood; nhóm 4, 5 (RQ3 trade-off) sẽ bị làm phẳng vì không có thiệt hại thật để so sánh có/không shield. Dùng http_flood (đã đo, đã qua gate) khắc phục cả hai. Mức cường độ cho nhóm 2, 4, 5: RQ của 3 nhóm này là câu hỏi cấu trúc nhị phân (chia nguồn có giảm mitigation, /24 có thay đúng /32, isolate có DENY đúng), KHÔNG so sánh theo cường độ như nhóm 1 — nên dùng MỘT mức duy nhất, không cần sweep nhiều mức (tránh nhân episode, giữ đúng ngân sách ~108 episode của SPEC §11). Chọn mức thấp nhất qua gate rõ ràng (gate: http_flood 100 luồng không rõ ràng 2/6, 200 luồng qua rõ 6/6, 400 luồng cũng qua nhưng cường độ cao hơn mức cần) để không tốn CPU/thời gian không cần thiết. luồng http_flood
 
 B. Nhánh SYN flood của nhóm 1 (vốn so 3 loại SYN/HTTP/port_scan cho RQ2): KHÔNG bỏ, chuyển khung từ RQ2 (mitigation, không báo được vì SYN flood không đạt gate) sang RQ3 (chi phí phản ứng thừa/false-positive) — câu hỏi trở thành "PPO có đề xuất hành động nặng tay (block_subnet) với traffic trông giống tấn công nhưng vô hại không". Dùng lại đúng severity score đã có trong policies.py (MockPPOPolicy, dựa syn_conns/syn_pps thô), không cần đo gì thêm. đổi từ rq2_mitigation
+
+### chosen.syn_flood_rate
+
+CHỐT #67 (Thảo, 2026-12-31): nhánh SYN flood của nhóm 1 (RQ3) chạy `--rate` 2000 gói/s. Đây là cường độ tấn công, không phải ngưỡng gate và không phải mức tối đa. Số đo mục B (A mới, 3 lượt, `measured.attack.syn_flood`): thực tế 1533–1543 kết nối/s, p95 benign 32,8–33,1 ms (benign-only 33,8–35,6 ms), benign mất thêm -6% đến 2%, availability 1,0, đọc telemetry lâu nhất 1,84–1,91 s.
+
+Căn cứ: nhóm này hỏi policy có phản ứng thừa trước traffic giống tấn công nhưng vô hại không (RQ3). 500 và 1000 chưa chạm ngưỡng block của static (0,8, khoảng 909 kết nối mới/s, #56). Trong hai mức chạm ngưỡng, chọn 2000 vì ra lệnh trễ ít hơn: nhiều nhất khoảng 1,8 s, so với 2,7 s ở 1.000.000.
+
+Đo 2026-12-31, `results/baseline/20261231_syn_levels/` (không phòng thủ, 3 lượt mỗi mức, 24 bước, máy cắm sạc):
+
+| `--rate` | Kết nối/s (trung vị) | Bước tấn công có tải ≥ 0,8 | Xử lý một bước lâu nhất (đo) | Ra lệnh trễ nhiều nhất (tính: xử lý − 0,35 s) | p95 benign | Kết luận |
+|---|---|---|---|---|---|---|
+| 500 | 451 | 0/39 | 1,0 s | 0,7 s | 33,9–34,1 ms | loại: chưa chạm ngưỡng |
+| 1000 | 837 | 0/39 (tải 0,789–0,794) | 1,5 s | 1,2 s | 33,5–33,9 ms | loại: chưa chạm ngưỡng |
+| 2000 | 1504 | 39/39 | 2,2 s | 1,8 s | 33,5–34,1 ms | chọn |
+| 1.000.000 | từ 5000 trở lên (chuẩn hóa bão hòa; mục B đo khoảng 56.000) | 39/39 | 3,1 s | 2,7 s | 33,6–33,8 ms | loại: trễ hơn 2000 |
+
+Không mức nào làm benign mất request hay qua gate. Chu kỳ 5 s giữ được ở cả bốn mức: runner hẹn mốc cố định mỗi 5 s và đọc số liệu trước mốc 0,35 s, nên bước xử lý lâu chỉ ra lệnh trễ. Ở 1.000.000, mỗi lượt có đúng một bước dài 7,3–7,5 s (bước tấn công đầu tiên), các bước sau lại cách nhau 5 s. Tiêu chí C2 ghi trước trong `tieu_chi.txt` (không bước nào quá 5,5 s) đo độ lệch giữa hai bước, không đo việc giữ chu kỳ, nên không dùng làm lý do.
+
+Giới hạn: các mức giữa 1000 và 2000, giữa 2000 và 1.000.000 chưa đo, không khẳng định 2000 là mức tối ưu; đo không có shield; lý do được nêu sau khi đã xem số đo.
+
+`lab/runner.py` đọc khóa này khi `--scenario syn_flood` không truyền `--attack-level` (mức truyền tay vẫn thắng), summary ghi mức đã chạy. Sim train vẫn bốc ngẫu nhiên 500, 2000, 1.000.000.
 
 ### chosen.episode_steps
 

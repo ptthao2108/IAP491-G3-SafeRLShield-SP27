@@ -280,9 +280,17 @@ def keep_request_logs(logs: Dict[str, str], out_dir: str) -> Dict[str, Optional[
     return kept
 
 
+def load_syn_flood_rate() -> int:
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        rate = yaml.safe_load(f)["chosen"].get("syn_flood_rate")
+    if type(rate) is not int or rate <= 0:
+        raise ValueError(f"config/experiment.yaml chosen.syn_flood_rate phải là số nguyên dương, đang là {rate!r}")
+    return rate
+
+
 def build_attack_cmd(scenario: str, duration: int, level: Optional[str] = None) -> Optional[list]:
     """level: syn_flood = gói/giây (--rate), http_flood = số luồng (--concurrency), port_scan = dải cổng (--ports).
-    Không truyền thì giữ mặc định cũ (50, 25, 1-1000)."""
+    Không truyền thì syn_flood lấy chosen.syn_flood_rate, http_flood 25, port_scan 1-1000."""
     if scenario == "benign_only":
         return None
     if scenario == "port_scan":
@@ -293,7 +301,7 @@ def build_attack_cmd(scenario: str, duration: int, level: Optional[str] = None) 
     if scenario == "syn_flood":
         return [
             "python3", "/app/attack_runner.py",
-            "--type", "syn_flood", "--duration", str(duration), "--rate", level or "50",
+            "--type", "syn_flood", "--duration", str(duration), "--rate", level or str(load_syn_flood_rate()),
         ]
     if scenario == "http_flood":
         return [
@@ -327,6 +335,8 @@ def run_episode(
     if controller_mode not in ("container", "local"):
         raise ValueError(f"controller_mode phải là 'container' hoặc 'local', nhận {controller_mode!r}")
     attack_cmd = build_attack_cmd(scenario, attack_duration_s, attack_level)  # scenario lạ thì lỗi trước khi động vào lab
+    if scenario == "syn_flood":
+        attack_level = attack_cmd[attack_cmd.index("--rate") + 1]  # summary ghi mức thật đã chạy
     if attack_cmd and scenario_seed is not None:
         attack_cmd = attack_cmd + ["--seed", str(scenario_seed)]
     if attack_cmd and not 1 <= attack_start_step <= steps:
@@ -718,7 +728,7 @@ def main() -> None:
     parser.add_argument("--tag", default="")
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="thư mục ghi CSV từng bước và summary"),
     parser.add_argument("--attack-level", default=None,
-                        help="syn_flood: gói/giây; http_flood: số luồng; port_scan: dải cổng (mặc định 50, 25, 1-1000)")
+                        help="syn_flood: gói/giây; http_flood: số luồng; port_scan: dải cổng (mặc định chosen.syn_flood_rate, 25, 1-1000)")
     parser.add_argument("--rate-limit-pps", type=int, default=RATE_LIMIT_PPS,
                         help="mức rate_limit của policy, mặc định lấy từ config/experiment.yaml (dùng để quét mức)")
     parser.add_argument("--attackers", default=None,
