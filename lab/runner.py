@@ -661,7 +661,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="SafeRL-Shield Episode Lab Runner")
     parser.add_argument("--scenario", required=True,
                          choices=["benign_only", "port_scan", "syn_flood", "http_flood"])
-    parser.add_argument("--policy", required=True, choices=["no_defense", "static", "static_rules", "ppo", "ppo_mock", "rate_limit_probe", "mock_aggressive"])
+    parser.add_argument("--policy", required=True, choices=["no_defense", "static", "static_rules", "ppo", "ppo_mock", "rate_limit_probe", "mock_aggressive",
+                                                            "stress_sc4"])
     parser.add_argument("--model", default=None, metavar="POLICY_NPZ",
                         help="--policy ppo: model đã xuất bằng scripts/export_ppo_npz.py (đường dẫn tương đối thư mục gốc repo, controller mount cùng đường dẫn)")
     parser.add_argument("--shield", action="store_true", help="Enable Runtime Action Shield")
