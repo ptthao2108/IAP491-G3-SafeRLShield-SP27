@@ -33,7 +33,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── policies/                 # từ controller/policies.py, trả action ID; thêm mock aggressive và stress policy (chỉ để thử shield và SC4, không phải RL)
 ├── models/                   # [chưa có thư mục] tạo khi có model đóng băng đầu tiên: 3 model PPO (train_seed 1..3), manifest và SHA-256
 ├── sim/                      # [chưa có code] env.py: Gymnasium, Box(0,1,(18,)), Discrete(22); nhánh `mạnh` có `ShieldEnv` và model pilot (17 action) nhưng chưa đẩy mã sim, xem `docs/review.md` (O17)
-├── lab/                      # gateway_client.py, gateway_http.py, controller_client.py (host gọi controller trong container), enforcement_adapter.py (`GatewayEnforcement`), proposal_map.py, runner.py
+├── lab/                      # gateway_client.py, gateway_http.py, controller_client.py (host gọi controller trong container), enforcement_adapter.py (`GatewayEnforcement`), proposal_map.py, run_names.py, runner.py
 ├── gateway/                  # server.py, telemetry.py, enforcer.py (stdlib, chạy trong container); `/state` đọc cả rule unmanaged; cài rule unmanaged làm fixture cho stress test
 ├── traffic/                  # attack_runner.py, locustfile.py
 ├── scenarios/
@@ -42,6 +42,9 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── scripts/                  # run_cases.py, analyze_rq1.py, run_minipilot.py, verify_gateway.py, baseline.py [mới, đo nền]
 ├── tests/                    # từ minanh; thêm Mock enforcement và test đối chiếu topology, fixture SC4 có rule không tag
 ├── results/pilot_day1/       # outputs/pilot_day1 + locust CSV
+├── results/latency_Amoi/, latency_Amoi_cols/, latency_vm/   # pilot độ trễ 10 bước, http_flood mức 200, static_rules, có và không shield, 1-4 seed (không phải số RQ); `_cols` đo lúc cắm sạc, `latency_Amoi` chưa rõ nguồn điện, `latency_vm` là VM Linux và thiếu dữ liệu Locust; nguồn mô tả: commit `00c098e`, `docs/progress.md` 2026-12-27
+├── results/overnight_20261229/   # 13 episode lab đêm 2026-12-29 (benign-only, No-op, Static, HTTP flood 200 luồng); tiêu chí ở `tieu_chi.txt`; tổng hợp bằng `scripts/summarize_overnight.py`
+├── results/lab_runs/         # thư mục ghi của `lab/runner.py` (`LOCUST_OUT_HOST_DIR` = `results/lab_runs/locust/pilot_day1/`, mỗi host benign một bộ `<tag>_<host>_stats*.csv` (gồm `stats_history` mỗi giây) và `<tag>_<host>_requests.log` mỗi episode; lượt trước 2026-12-31 chỉ có `<tag>_stats*.csv` của `benign1`); `.gitignore` bên trong bỏ qua mọi thứ khác nên chỉ file đó nằm trong git, dữ liệu chỉ có trên máy chạy lab. Từ 2026-12-31 runner chép log request sang thư mục kết quả (`--out-dir`), nên lượt đo có `--out-dir` ngoài `results/lab_runs/` mang log đi cùng khi commit (tệp từ 2026-12-24 đến 2026-12-30, gồm Locust của đêm 2026-12-29)
 ├── docker-compose.yml  Dockerfile.*   # [từ minh] giữ ở root để khỏi sửa build context; Dockerfile.client dùng chung cho benign và attacker và host prober [mới, health probe phía client]
 ├── web_app/  run_baseline.sh # [từ minh] giữ vị trí
 └── test_private/             # gitignored, không commit; không tồn tại trong repo
@@ -102,7 +105,7 @@ Khi lấy nhánh nền về, đọc code cũ bằng `git show origin/<nhánh>:<�
 |---|---|
 | `contract/actions.py` | `ACTIONS: dict[int, ActionSpec]` (22 ID, `docs/SPEC.md` §6); `to_enforce_payload(final_id) -> dict` |
 | `contract/observation.py` | `SLOT_ORDER`; `build_obs(per_slot, web, state) -> ndarray(18,)`; chiều 19 `http_req_rate` đặt cuối, chỉ thêm nếu đo nền cho thấy cần |
-| `contract/reward.py` | `compute(m: dict) -> float` theo `docs/SPEC.md` §10 | Hiện chỉ là comment, chưa dùng; `lab/runner.compute_reward` giữ nguyên chờ ghép nhánh `mạnh` (#51).
+| `contract/reward.py` | `compute(m: dict) -> float` theo `docs/SPEC.md` §10 | Đã cài (từ nhánh `mạnh`), chỉ `sim/env.py` gọi; lab không tính reward (#51).
 | `checker/nft_reader.py` | `snapshot() -> dict` (đọc `nft -j list ruleset` từ gateway, lưu JSON thô mỗi bước; snapshot cuối bước t-1 là trạng thái trước action; theo dõi thời gian bị hạn chế theo địa chỉ cho SC3); không import `shield/` |
 | `config/experiment.yaml` | hằng số dùng chung sim và lab (xem `docs/SPEC.md` §4.0, §5, §6) |
 | `sim/env.py` | `SafeRLEnv.step(a)`, `reset(seed)` |

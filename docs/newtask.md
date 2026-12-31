@@ -97,7 +97,8 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chạy benign-only 200 bước × 3 (khoảng 51 phút) để lấy p95 latency nền. Nên chạy ngay vì lab đang rảnh.
   - **Bàn giao:** số p95 và log, cho TV1 (chốt config, B5), rồi gián tiếp TV3 (train, C1).
   - **Xong khi:** có số p95 và log.
-  - **Tình trạng (2026-12-29):** Chưa. Trong `results/` chỉ có benign-only 24 bước của sweep (`results/baseline/20261225_132932_threshold_sweep/`), không phải 200 bước × 3.
+  - **Tình trạng (2026-12-30):** Xong. 6 lượt benign-only 200 bước (3 đầu đêm, 3 cuối đêm), p95 Locust 35, 36, 36, 36, 36, 36 ms, `health_ok` = 1 ở 200/200 bước; số liệu thô và log ở `results/overnight_20261229/` (`summary_a3*_r*.json`, `episode_a3*_r*.csv`), tiêu chí viết trước ở `tieu_chi.txt` (T1). Một seed, một đêm, p95 cả episode. Nhật ký và #61, #62 ở `docs/progress.md`.
+  - **Tình trạng (2026-12-31): bỏ tích.** Runner lúc đó chỉ chạy Locust ở `benign1`, nên 6 lượt trên đo ở nửa tải chuẩn (tải chuẩn: `benign1` và `benign2`, mỗi host 5 users, `config/experiment.yaml`). Số 35-36 ms giữ làm số đo 1 benign, không dùng làm nền chuẩn. Runner đã sửa (chưa chạy trên lab). Để tích lại: 3 lượt benign-only 200 bước với 2 benign (khoảng 51 phút).
 - [ ] **A6 · TV3 · Chặn TV2, TV3: Sửa sim**
   - **Cần có:** không.
   - **Nhiệm vụ:** gia hạn timeout khi lệnh lặp (O23); lệch `latency_p95` (O25); đọc số môi trường A mới (O27, kèm quy ước lấy số từ khoảng `[min,max]`); `truncated` thay `terminated` (Y18).
@@ -121,16 +122,17 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chỉ loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; loại thì chạy lại cùng seed.
   - **Bàn giao:** tài liệu một trang, cho TV2 (tag freeze E1) và TV1 (chạy lab F2).
   - **Xong khi:** có tài liệu riêng.
+  - **Đổi (2026-12-31):** mục 1 của tiêu chí có thêm lỗi thứ tư, lượt đo không chạy đúng kịch bản (`docs/progress.md` #64). Báo `minanh` biết.
   - **Tình trạng (2026-12-29):** Xong theo `minanh` (`origin/minanh` `6e3197f`, `docs/tieu-chi-loai-episode.md`; vào `thảo` sau merge). Nội dung khớp: loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; không loại vì kết quả xấu, mitigation thất bại, shield can thiệp, `label_mismatches>0`, unsafe execution>0; loại thì chạy lại cùng seed. Cần `minanh` làm rõ trước freeze (sau freeze chỉ được bổ sung): (1) "health probe lỗi" phải tách lỗi hạ tầng probe (loại) khỏi request probe thất bại vì web quá tải (là dữ liệu availability, không loại); (2) header còn ghi freeze "29/12, 20:00", cần đổi theo ngày mới. **Cập nhật (2026-12-29, `minanh`):** đã làm cả hai: (1) lỗi 2 chỉ còn lỗi hạ tầng probe, kèm ví dụ theo `lab/runner.py::read_probe`; request probe thất bại vì web quá tải, web sập hoặc probe bị chặn (`health_ok = 0`) là dữ liệu availability, có ví dụ, đưa vào danh sách không loại; (2) header ghi freeze 31/12 20:00 theo mục 1 của file này (giả định), mốc báo cáo 9/1.
 
 ### Đợt B: cần Đợt A
 
-- [ ] **B1 · TV1 · Chặn TV1, TV4: Cài quy tắc seed vào runner**
+- [x] **B1 · TV1 · Chặn TV1, TV4: Cài quy tắc seed vào runner**
   - **Cần có:** quy tắc seed chẵn lẻ (từ A1 · Nhóm).
   - **Nhiệm vụ:** runner chọn `attacker1` hoặc `attacker2` theo seed chẵn lẻ.
   - **Bàn giao:** tên tham số hoặc hàm chọn attacker theo seed, cho TV4 (viết generator B3 theo đó); cho TV1 (diễn tập C4, Q4(a) C5, pilot lại D1).
   - **Xong khi:** có test; một episode kiểm với `attacker2` chạy được (chưa từng chạy `attacker2` một mình qua runner).
-  - **Tình trạng (2026-12-29):** Một phần. Đã cài chọn attacker theo seed chẵn/lẻ trong `lab/runner.py`, có 11 test (1130 passed). Chưa đóng: một episode seed lẻ với `attacker2` chưa chạy trên lab thật.
+  - **Tình trạng (2026-12-30):** Xong. Chọn attacker theo seed chẵn/lẻ trong `lab/runner.py`, 11 test ở `tests/test_runner.py`. Đã chạy `attacker2` một mình trên lab thật: `n20001_r1` (seed 20001), `attackers=['attacker2']`, attacker1 nhận 0 request, exit 0 (`results/overnight_20261229/`). Còn mở, không chặn B1: mẫu số mitigation của `attacker2` mới có 1 lượt No-op (attacker1 có 3), cần thêm lượt seed lẻ trước khi dùng làm mẫu số (`docs/progress.md` #59).
 - [ ] **B6 · TV4 · Chặn TV2, TV3: Danh sách held-out sim (đánh giá mức độ khái quát: giấu 30 tổ hợp kịch bản khi train)**
   - **Cần có:**
     - quyết định held-out (đã chốt, #63: giấu 30 tổ hợp, model held-out riêng).
@@ -145,7 +147,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chốt `rate_limit_pps`, `rate_limit_ttl_s`, `mitigation_threshold`, `availability_threshold`, `latency_gate_threshold`, `web_cpus`, `measure.*` trong `config/experiment.yaml`. Dùng kết quả sweep 96 episode đã xong 2026-12-28 (`results/baseline/20261227_211310_threshold_sweep/`, không cần chạy lại). Ngưỡng chốt trước khi đo test.
   - **Bàn giao:** trước hết các giá trị mà sim đọc (mức rate-limit, thời hạn rule, độ dài tấn công) cho TV3 (train C1); các ngưỡng gate sau, cho TV1 (diễn tập C4, D2) và TV2 (script freeze D3).
   - **Xong khi:** mỗi giá trị có nguồn số đo hoặc ghi "kế thừa, chưa kiểm".
-  - **Tình trạng (2026-12-29):** Một phần. Sweep 96 episode đã có (`results/baseline/20261227_211310_threshold_sweep/`); `config/experiment.yaml` còn ghi TẠM ở `rate_limit_pps`, `rate_limit_ttl_s`, `availability_threshold`, `latency_gate_threshold` (400), `mitigation_threshold`, `port_scan_gate`, và `web_cpus` kế thừa chưa kiểm.
+  - **Tình trạng (2026-12-31):** Một phần. Đã có nguồn số đo cho hai giá trị: `latency_gate_threshold` giữ 400 ms (#61, phép kiểm tiêu chí viết trước đạt: nền benign-only 35-36 ms, No-op 740-760 ms) và `availability_threshold` giữ 0,95 ghi "kế thừa, chưa kiểm" (#62, `health_ok` = 1 ở 13/13 lượt); nguồn `results/overnight_20261229/`, đã ghi vào `docs/design-system.md` mục 5. **Lưu ý (2026-12-31):** số đêm 2026-12-29 đo với 1 benign (xem A3); kiểm lại #61, #62 cần thêm 1 lượt No-op HTTP flood 200 bước với 2 benign (khoảng 17 phút). Nhãn TẠM trong `config/experiment.yaml` chưa đổi (đổi config hỏi nhóm). Sweep 96 episode (`results/baseline/20261227_211310_threshold_sweep/`) đã có. Còn TẠM, chưa có quyết định: `rate_limit_pps` 150 và `rate_limit_ttl_s` 60 (hai giá trị sim đọc, chặn C1), `mitigation_threshold` 0,80 (Static giảm 91,0-91,3% request attacker so với No-op cùng seed, chỉ báo, không chọn ngưỡng từ đó), `port_scan_gate`; `web_cpus` kế thừa chưa kiểm. Chặn: A2 chưa có quyết định thời hạn SC3 và số bước mỗi episode.
 - [ ] **B3 · TV4 · Chặn TV1, TV4: Generator 7 kịch bản theo seed**
   - **Cần có:**
     - quy tắc seed chẵn lẻ (từ A1 · Nhóm).

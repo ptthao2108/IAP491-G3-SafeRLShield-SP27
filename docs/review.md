@@ -63,7 +63,7 @@ Nhãn: **Đã sửa** (thấy code hoặc test trên `thảo`), **Một phần**
 | O4 | `minh` | Một phần | `gateway/enforcer.py:283` (flush lỗi thì giữ registry), `/state` trả `active_rules`; chưa có `GET /registry`, registry không bền |
 | O5 | `minh` | Đã sửa | controller/shield.py đã xóa; còn `sys.path.insert` ở `scripts/analyze_rq1.py:15`, `scripts/demo.py:9`, `scripts/run_cases.py:20`, `scripts/lab_up.py:14` (nhỏ) |
 | O6 | `minanh` | Một phần | `logger/log_schema.py:25` (8 trường tái lập), `lab/runner.py:334` truyền chúng; `model_id` và `train_seed` hiện là None vì chưa có model |
-| O7 | `minh` | Một phần | `gateway/telemetry.py` có counter sau drop (`post_*`) cho metric; `contract/reward.py` chỉ là comment; `lab/runner.py:184` `compute_reward` vẫn không theo §10 và chỉ ghi CSV |
+| O7 | `minh` | Một phần | `gateway/telemetry.py` có counter sau drop (`post_*`) cho metric; `contract/reward.py` theo §10 (từ `mạnh`), sim dùng; hàm reward nháp của lab đã gỡ (2026-12-31); lab chưa tính reward theo §10 |
 | O8 | `minh` | Một phần | `lab/runner.py:664` (`--scenario-seed`), `--attackers`; scenario-runner nhóm 2-5 chưa viết |
 | O9 | `minh` | Đã sửa | `lab/reset.py` (diệt traffic sót, rollback, `conntrack -F`, restart web, xóa counter; bước nào lỗi thì raise) |
 | O10 | `minh` | Một phần | `.gitignore` có mục test_private/, `.github/CODEOWNERS`; chưa có script SHA-256 và git tag |
