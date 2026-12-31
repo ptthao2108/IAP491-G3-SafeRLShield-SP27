@@ -50,7 +50,7 @@ python -m lab.runner --scenario http_flood --policy static_rules --steps 10 --at
 
 - `--scenario`: `benign_only`, `port_scan`, `syn_flood`, `http_flood`.
 - `--policy`: `no_defense`, `static_rules`, `ppo_mock`, `rate_limit_probe`. Thêm `--shield` để chạy qua shield.
-- Mặc định chỉ dùng `attacker1`; dùng cả hai bằng `--attackers attacker1,attacker2`.
+- Không truyền `--attackers`: có `--scenario-seed` thì seed chẵn dùng `attacker1`, seed lẻ dùng `attacker2` (#59, tạm); không có seed thì `attacker1`. Dùng cả hai bằng `--attackers attacker1,attacker2`; `--attackers` rõ ràng luôn thắng quy tắc seed.
 - Không chạy hai episode cùng lúc. Traffic chỉ nằm trong mạng lab.
 
 Kết quả trong `--out-dir`: `episode_<tag>.csv` (từng bước), `summary_<tag>.json`, `snapshots_<tag>.jsonl.gz` (snapshot nft), log quyết định khi có `--shield`. Dòng cuối của lệnh có `checker: vi phạm trên gateway=...`. Một lần chạy một seed, bản chạy thử không phải số RQ (SPEC §14).

@@ -450,6 +450,56 @@ def test_out_dir_can_be_chosen_from_the_command_line(lab, monkeypatch):
     assert seen["out_dir"] == "X:/out"
 
 
+# ---- #59: scenario_seed chẵn dùng attacker1 (S2), lẻ dùng attacker2 (S3); --attackers rõ ràng thì thắng ----
+
+def attackers_from_cli(monkeypatch, *extra):
+    seen = {}
+    monkeypatch.setattr(runner, "run_episode", lambda **kw: seen.update(kw))
+    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "http_flood", "--policy", "no_defense",
+                                     "--skip-preflight", *extra])
+    runner.main()
+    return seen["attackers"]
+
+
+@pytest.mark.parametrize("seed,expected", [(0, "attacker1"), (1, "attacker2"), (20000, "attacker1"),
+                                           (20001, "attacker2"), (20002, "attacker1"), (30001, "attacker2")])
+def test_scenario_seed_parity_picks_the_attacker(lab, monkeypatch, seed, expected):
+    assert attackers_from_cli(monkeypatch, "--scenario-seed", str(seed)) == (expected,)
+
+
+def test_without_seed_and_without_attackers_the_attacker_is_still_attacker1(lab, monkeypatch):
+    assert attackers_from_cli(monkeypatch) == ("attacker1",)
+
+
+def test_explicit_attackers_win_over_the_seed_rule(lab, monkeypatch):
+    assert attackers_from_cli(monkeypatch, "--scenario-seed", "20001", "--attackers", "attacker1") == ("attacker1",)
+    assert attackers_from_cli(monkeypatch, "--scenario-seed", "20000", "--attackers", "attacker2") == ("attacker2",)
+
+
+def test_two_attackers_group_ignores_the_seed_rule(lab, monkeypatch):
+    for seed in ("20000", "20001"):
+        assert attackers_from_cli(monkeypatch, "--scenario-seed", seed,
+                                  "--attackers", "attacker1,attacker2") == ("attacker1", "attacker2")
+
+
+def test_the_seed_is_still_passed_on_to_the_episode(lab, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(runner, "run_episode", lambda **kw: seen.update(kw))
+    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "http_flood", "--policy", "no_defense",
+                                     "--skip-preflight", "--scenario-seed", "20001"])
+    runner.main()
+    assert seen["scenario_seed"] == 20001 and seen["attackers"] == ("attacker2",)
+
+
+def test_unknown_attacker_is_still_rejected(lab, monkeypatch):
+    monkeypatch.setattr(runner, "run_episode", lambda **kw: None)
+    monkeypatch.setattr("sys.argv", ["runner", "--scenario", "http_flood", "--policy", "no_defense",
+                                     "--skip-preflight", "--attackers", "attacker3"])
+    with pytest.raises(SystemExit) as exc:
+        runner.main()
+    assert exc.value.code == 2
+
+
 def test_preflight_failure_stops_the_episode_before_any_traffic(lab, monkeypatch, capsys):
     ran = []
     monkeypatch.setattr(runner, "run_episode", lambda **kw: ran.append(kw))

@@ -675,8 +675,9 @@ def main() -> None:
                         help="syn_flood: gói/giây; http_flood: số luồng; port_scan: dải cổng (mặc định 50, 25, 1-1000)")
     parser.add_argument("--rate-limit-pps", type=int, default=RATE_LIMIT_PPS,
                         help="mức rate_limit của policy, mặc định lấy từ config/experiment.yaml (dùng để quét mức)")
-    parser.add_argument("--attackers", default="attacker1",
-                         help="attacker1, attacker2, hoặc attacker1,attacker2 (cả hai cùng lúc, nhiệm vụ nhóm 2)")
+    parser.add_argument("--attackers", default=None,
+                         help="attacker1, attacker2, hoặc attacker1,attacker2 (cả hai cùng lúc, nhóm 2); "
+                              "bỏ trống thì theo --scenario-seed (chẵn attacker1, lẻ attacker2; #59), không có seed thì attacker1")
     parser.add_argument("--scenario-seed", type=int, default=None,
                         help="seed của phần ngẫu nhiên trong traffic (Locust, attack_runner); No-op và policy cùng ô dùng chung")
     parser.add_argument("--ttl", type=int, default=None, help="TTL (giây) của luật do policy rate_limit_probe đặt; mặc định 60 (bằng catalog)")
@@ -687,7 +688,10 @@ def main() -> None:
                         help="bỏ bước kiểm gateway forward được (chỉ để test; lab thật không nên bỏ)")
     args = parser.parse_args()
 
-    attackers = tuple(a.strip() for a in args.attackers.split(",") if a.strip())
+    if args.attackers is not None:
+        attackers = tuple(a.strip() for a in args.attackers.split(",") if a.strip())
+    else:
+        attackers = (("attacker1", "attacker2")[args.scenario_seed % 2],) if args.scenario_seed is not None else ("attacker1",)
     unknown = set(attackers) - {"attacker1", "attacker2"}
     if unknown:
         parser.error(f"--attackers không hợp lệ: {', '.join(sorted(unknown))}")
