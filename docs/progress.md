@@ -1,5 +1,7 @@
 # Tiến độ
 
+`docs/review.md` đã xóa ngày 2026-12-31: việc còn mở ở `docs/newtask.md` mục 6. Định nghĩa các mã R, O, Y được nhắc trong file này xem bằng `git show 75eb9b4:docs/review.md` (mã O30, O31, Y24-Y26 mô tả ở mục 6 của `newtask.md`).
+
 Mỗi thành viên cập nhật file này **trước mỗi commit**. Mục đích: cả nhóm biết ai đang làm gì, đã kiểm gì, còn gì chờ chốt.
 
 ## Cách cập nhật
@@ -210,6 +212,7 @@ Số #36 để trống (không dùng lại).
 
 ### thảo
 
+- 2026-12-31 | **Rà lại `minanh` `9c7536f` và `mạnh` `4a0ddbf` (chỉ đọc); bỏ `docs/review.md`, việc còn mở chuyển sang `docs/newtask.md` mục 6** (38 mã chưa sửa xong và các việc không có mã; cột người là đề xuất, cần báo nhóm). Mã mới O30, O31, Y24, Y25, Y26. Trên `mạnh` `4a0ddbf` đã sửa O23, O25, O27, Y18 (chưa vào `thảo`). Phân tích khoảng hở mitigation chuyển sang `docs/design-system.md`. Xóa `tests/test_docs_review.py`; sửa các chỗ trỏ tới | `docs/newtask.md`, `docs/design-system.md`, `docs/structure.md`, `docs/merge-guide.md`, `config/topology.json` | script tạm: 38/38 mã có trong mục 6; code của hai nhánh chỉ đọc, chưa chạy; `python -m pytest -q`: 1264 passed (bớt 8 test của file đã xóa)
 - 2026-12-31 | **Xóa `docs/Task.md`; kế hoạch việc hiện hành chỉ còn `docs/newtask.md`.** Sửa các chỗ trỏ tới file cũ (`newtask.md`, `merge-guide.md`, `design-system.md`, `tieu-chi-loai-episode.md`, docstring `scripts/check_freeze.py`); `newtask.md` mục 5 chỉ còn việc sửa SPEC. Các dòng cũ trong file này còn nhắc `Task.md` là lịch sử, giữ nguyên. | `docs/`, `scripts/check_freeze.py` | `python -m pytest -q`: 1272 passed
 - 2026-12-31 | **Đổi số quyết định "lỗi thứ tư trong tiêu chí loại episode" từ #64 thành #65.** `minanh` đã dùng #64 cho stress SC4 trên lab (`origin/dev`); nội dung không đổi, dòng #64 của `minanh` giữ nguyên. `controller/agent.py` giữ cả hai phần: ghi decision log khi không shield cùng `rate_limit_pps`, và policy `stress_sc4` (nay cũng nhận `rate_limit_pps` như các policy trả action ID khác). Chưa chạy trên lab. | `docs/`, `controller/agent.py` | `python -m pytest -q`: 1272 passed
 - 2026-12-31 | **Sửa bốn mục nhỏ còn lại.** (1) Cửa sổ tấn công giữ cả bước mà attacker thoát giữa chừng. (2) CSV thêm `executed_action`, `executed_target` (lệnh gateway đã áp; bị bỏ qua hoặc lỗi thì `no_op`); `threshold_analysis` tính action đầu tiên theo hai cột này, K1 vẫn theo đề xuất. (3) `threshold_report` không tính `benign_lost` khi nền và lượt đo khác số host benign. (4) `summarize_overnight` đếm request mọi host benign đã chạy; số của đêm 2026-12-29 không đổi. Chỉ kiểm bằng test. | `lab/runner.py`, `controller/agent.py`, `scripts/`, `tests/` | `python -m pytest -q`: 1257 passed

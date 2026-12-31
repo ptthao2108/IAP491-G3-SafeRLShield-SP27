@@ -16,7 +16,7 @@
 
 - **SC1–SC4:** bốn ràng buộc an toàn của shield (SPEC §7). SC1: không chạm host web được bảo vệ. SC2: block và rate-limit chỉ tác động một IP (/32). SC3: một IP không bị hạn chế liên tục quá thời hạn tối đa. SC4: chỉ gỡ rule do hệ thống quản lý.
 - **RC-302:** mã lý do khi shield từ chối lệnh lặp lên slot đang bị hạn chế (DENY).
-- **O23:** sim không gia hạn rule khi lệnh lặp (SPEC §6 yêu cầu gia hạn). **O24:** model 1 suy biến, 59% hành động là `unblock`. **O25:** sim lệch `latency_p95` so với lab. **O27:** sim đọc số hiệu chỉnh của môi trường A cũ, không đọc được khoảng `[min,max]` của môi trường A mới. **Y18:** sim trả `terminated` thay vì `truncated` khi hết bước. (Chi tiết ở `docs/review.md`.)
+- **O23:** sim không gia hạn rule khi lệnh lặp (SPEC §6 yêu cầu gia hạn). **O24:** model 1 suy biến, 59% hành động là `unblock`. **O25:** sim lệch `latency_p95` so với lab. **O27:** sim đọc số hiệu chỉnh của môi trường A cũ, không đọc được khoảng `[min,max]` của môi trường A mới. **Y18:** sim trả `terminated` thay vì `truncated` khi hết bước. (Chi tiết và các mã R, O, Y khác ở mục 6; mô tả đầy đủ hơn: `git show 75eb9b4:docs/review.md` (bản cũ hơn, chưa có O30, O31, Y24-Y26; các mã đó mô tả ở mục 6).)
 - **Quyết định #57:** tấn công bắt đầu bước 21, kéo 300 giây (60 bước). **#37:** nhóm 2–5 dùng HTTP flood 200 luồng. **#59:** `scenario_seed` đổi IP attacker, chốt tạm chờ TV4 (`docs/progress.md`).
 - **Q4:** câu hỏi mở gồm (a) cài rule unmanaged vào lab thật để SC4 có mẫu, (b) token xác thực cho API gateway (`docs/progress.md`, #53).
 - **Nhóm 1–5 (G1–G5):** năm nhóm kịch bản của SPEC §11. Nhóm 1: một attacker (HTTP flood, port scan, SYN flood). Nhóm 2: hai attacker. Nhóm 3: benign gửi nhiều. Nhóm 4: attacker cùng /24 với benign. Nhóm 5: chạm protected host, web chịu tải nặng.
@@ -48,7 +48,7 @@ Vấn đề của phân bổ trong kế hoạch cũ:
 
 Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm trước.
 
-**Tình trạng (cập nhật 2026-12-29):** mục có dòng "Tình trạng" là đã kiểm trên repo; mục không có là chưa bắt đầu (không thấy dấu hiệu trong repo và `origin/*` không có commit mới của TV2, TV3, TV4; việc làm trên máy riêng thì tôi không thấy). **Chưa task nào xong hẳn**, nên chưa tích ô nào. **Lưu ý cây làm việc:** tài liệu của Thảo đã gộp ở commit `e40c8dd` (`checker.md` và `do-nen.md` vào `docs/design-system.md`, `de-xuat-minh.md` và `note-tv3.md` vào `docs/review.md`); các chỗ còn trỏ tới file cũ đã sửa (config, phụ lục đo thăm dò). Còn thay đổi chưa commit và không thuộc newtask: `contract/telemetry_adapter.py`, `tests/test_sc3_two_checkers_agree.py`, `tests/test_telemetry_adapter.py` bị sửa, `tests/test_export_ppo_npz.py` mới. Cần biết của ai trước khi A8 commit.
+**Tình trạng (cập nhật 2026-12-29):** mục có dòng "Tình trạng" là đã kiểm trên repo; mục không có là chưa bắt đầu (không thấy dấu hiệu trong repo và `origin/*` không có commit mới của TV2, TV3, TV4; việc làm trên máy riêng thì tôi không thấy). **Chưa task nào xong hẳn**, nên chưa tích ô nào. **Lưu ý cây làm việc:** tài liệu của Thảo đã gộp ở commit `e40c8dd` (`checker.md` và `do-nen.md` vào `docs/design-system.md`, `de-xuat-minh.md` và `note-tv3.md` vào file rà soát, đã xóa 2026-12-31, xem mục 6); các chỗ còn trỏ tới file cũ đã sửa (config, phụ lục đo thăm dò). Còn thay đổi chưa commit và không thuộc newtask: `contract/telemetry_adapter.py`, `tests/test_sc3_two_checkers_agree.py`, `tests/test_telemetry_adapter.py` bị sửa, `tests/test_export_ppo_npz.py` mới. Cần biết của ai trước khi A8 commit.
 
 **Đợt không phải rào chắn.** Một mục bắt đầu ngay khi những mục nó cần đã xong, không đợi cả đợt. Trong Đợt A mọi mục đều không cần mục nào khác (trừ A3 cần Thảo cho phép chạy lab, A8 cần Thảo cho phép commit), nên cả 8 mục làm song song được.
 
@@ -104,7 +104,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** gia hạn timeout khi lệnh lặp (O23); lệch `latency_p95` (O25); đọc số môi trường A mới (O27, kèm quy ước lấy số từ khoảng `[min,max]`); `truncated` thay `terminated` (Y18).
   - **Bàn giao:** giao từng phần, không đợi xong cả bốn. Trước hết O23 và Y18 cho TV2 (giả định lớp nối sim với shield B4 chỉ cần hai điều này), kèm chỗ đọc bảng rule của sim (`_rules` trong `sim/env.py`: slot → [loại, giây còn lại]); O27 và O25 sau, cho TV3 (kịch bản sim B2).
   - **Xong khi:** `tests/test_sim_env.py` pass.
-  - **Tình trạng (2026-12-29):** Một phần. Xong: O27 phần đọc khoảng `[min,max]` (`np.mean`, commit `a482700`) và độ dài tấn công tính từ `attack_duration_s` ra 60 bước. Chưa: O23 (`sim/env.py:152` vẫn không gia hạn), Y18 (`sim/env.py:256` vẫn trả `terminated=True`); O25 chưa kiểm.
+  - **Tình trạng (2026-12-29):** Một phần. Xong: O27 phần đọc khoảng `[min,max]` (`np.mean`, commit `a482700`) và độ dài tấn công tính từ `attack_duration_s` ra 60 bước. Chưa: O23 (`sim/env.py:152` vẫn không gia hạn), Y18 (`sim/env.py:256` vẫn trả `terminated=True`); O25 chưa kiểm. **Cập nhật (2026-12-31):** `origin/mạnh` `4a0ddbf` đã sửa O23, Y18, O25 và đọc `attack_start_step` (chỉ đọc code, chưa chạy `tests/test_sim_env.py`); chưa vào `dev`.
 - [x] **A8 · TV1 · Chặn TV2: Commit adapter PPO và docs**
   - **Cần có:** Thảo cho phép commit.
   - **Nhiệm vụ:** commit adapter PPO, `policy.npz`, golden, kết quả pilot, docs.
@@ -318,3 +318,67 @@ Kế hoạch cũ ghi `freeze-v1` đóng băng shield, checker, kịch bản, con
 ## 5. Chỗ cần sửa trong SPEC
 
 - SPEC dòng 32 và dòng 85 ghi held-out và ablation là "hoãn, không mở rộng thêm": đổi nếu nhóm đưa chúng vào phạm vi 95%; dòng 32 ghi brute-force và Slowloris là hoãn: đổi thành bỏ.
+
+## 6. Việc còn mở chuyển từ `docs/review.md`
+
+`docs/review.md` đã xóa ngày 2026-12-31. Mô tả đầy đủ các mã R (nghiêm trọng), O (cao), Y (trung bình): `git show 75eb9b4:docs/review.md` (bản cũ hơn, chưa có O30, O31, Y24-Y26; các mã đó mô tả ngay dưới). Mục này giữ mọi mã chưa sửa xong và các việc không có mã.
+
+Trạng thái đọc code ngày 2026-12-31 (`thảo`; `mạnh` `4a0ddbf` chỉ đọc, chưa chạy). Cột người là **đề xuất** theo phân công ở `docs/merge-guide.md` mục 4, chưa phải phân công chính thức: hỏi nhóm. Xong việc nào thì tích và ghi chú.
+
+### 6.1 Đã có task ở mục 3 (ghi thêm phần task chưa nói)
+
+| Mã | Còn phải làm | Task |
+|---|---|---|
+| O23, O25, O27, Y18 | Sim: gia hạn rule, latency theo probe, lịch tấn công, `truncated`. Đã sửa ở `mạnh` `4a0ddbf`, chờ vào `dev` và chạy test | A6 |
+| O24 | `unblock` lên slot không có rule giống hệt `no_op` trong sim (cùng trạng thái, cùng reward), nên train lại riêng nó không có gì đẩy model chọn `no_op`. Cần nhóm quyết trước khi train: phạt nhỏ trong sim (đổi so với SPEC §10) hoặc chấp nhận và báo tỷ lệ `executed_id == 0`. Model sim cũ: 62-73% `unblock` | C1 |
+| O30 | Ba model và `docs/MANH_HANDOFF.md` thuộc sim đã thay; `meta.json` không ghi commit; lab chỉ so hash `model.zip` nên vẫn nạp được. Train lại, xuất `policy.npz` và golden, cập nhật handoff | C1 |
+| R5, Y12 | `sim/legacy_pilot/shield_manh.py` (`ShieldEnv`) không theo SPEC §7, không dùng; nối sim với `ShieldPipeline` | B4 |
+| R6 | Model 17 action ở `sim/legacy_pilot/` không dùng; model chính train theo catalog 22 | C1 |
+| O31 | Runner chưa cài và chưa kiểm rule unmanaged cho `stress_sc4`: chạy bây giờ thì không có mẫu RC-401 mà vẫn `valid: true`. Cài sau `reset_lab`, trước snapshot 0, hoặc raise khi thiếu rule (`lab/runner.py`) | C5 |
+| Y25 | `FROZEN_DIRS` của `scripts/check_freeze.py` thiếu `gateway`, `lab`, `sim`, `controller`, `contract`, `logger`: chốt phạm vi trước khi tag | D3 |
+| O10 | Chưa có `scenarios/test.sha256`, chưa có tag `freeze-v1` | C2, B6, E1 |
+| O8 | Scenario-runner cho nhóm 2-5 chưa viết | B3 |
+
+### 6.2 Chưa có task: ảnh hưởng số RQ (nên làm trước E1)
+
+- [ ] **O28, O21 · TV1 (checker):** thiếu snapshot thì chấm bằng nhãn trong decision log mà vẫn thoát 0 (`scripts/analyze_rq1.py:96` không xét `label_source`, `label_mismatches`; `checker/metrics.py:75-76`); summary của runner cũng chấm bằng nhãn log (`lab/runner.py:646`). Chấm chính thức phải từ chối nhãn log (SPEC §9.1).
+- [ ] **O11 · TV1 (checker):** `analyze_rq1.py` vẫn thoát 0 khi có bước thi hành không xác minh được (`unknown_execution`).
+- [ ] **Y8 · TV1:** `results/pilot_day1/outputs/minipilot_and_sim2real_report.md:35` kết luận "RQ1" từ mock PPO; ghi nhãn "kiểm thử tích hợp" hoặc không trích.
+- [ ] **Mẫu số (#42) · Nhóm:** mẫu số của Invalid và Unverifiable Proposal Rate còn chờ nhóm (hiện là tổng số bước).
+
+### 6.3 Chưa có task: TV1 (lab, runner, gateway, checker)
+
+- [ ] **O15:** enforcer chưa có khái niệm slot: `/24` và `/32` là hai khóa; đang block `/24` mà gửi `rate_limit` thì vẫn cài rule `/32` (`gateway/enforcer.py`), sim thì bỏ qua.
+- [ ] **O4:** registry rule không bền (mất khi gateway restart), chưa có `GET /registry`.
+- [ ] **O12:** API gateway bind `0.0.0.0`, chỉ lọc theo nguồn, chưa xác thực (Q4(b), A2).
+- [ ] **Y20:** `checker/label_from_nft.py` lấy `decision_t` là giờ snapshot sau quyết định, nên rule hết hạn sát ranh giới sinh `over_interventions` giả; `_expired_at` bỏ cả rule unmanaged cùng IP.
+- [ ] **Y21, Y17:** định nghĩa managed, `would_remove`, `active` có bốn bản đã lệch nhau, chưa có test so `derive_label` với `RulesetChecker`; `logging.fields` trong `config/policy.yaml` không ai đọc.
+- [ ] **O1, O26 (cùng TV3):** hai bảng đổi action (`lab/proposal_map.py`, `contract/actions.py`); `to_enforce_payload` sinh `isolate` và tên slot mà gateway không nhận (không có caller).
+- [ ] **O7:** lab không tính reward theo §10 (chỉ sim tính). Không cần làm trừ khi nhóm muốn số reward ở lab.
+- [ ] **Y1:** IP còn viết cứng ở `gateway/telemetry.py:23-27`.
+- [ ] **Y2:** tên table `saferl_defense` khác SPEC §9 (quyết định #10).
+- [ ] **Y6:** `web_app/app.py:93` duyệt `deque` trong khi thread khác ghi.
+- [ ] **Y7:** `Dockerfile.node` cài `scapy` không ai import.
+- [ ] **Telemetry đọc lỗi:** `conntrack`, `post_drop`, `/metrics` đọc lỗi thì dùng giá trị cũ, CSV và episode không đánh dấu.
+- [ ] **Đo và ghi kết quả:** `lab.runner` chưa ghi trạng thái nguồn điện; kết quả HTTP flood cần nêu số luồng, request/giây đạt được và số chu kỳ attacker bị bó CPU.
+- [ ] **`nmap -n`:** `traffic/attack_runner.py` chưa có `-n` (tra DNS ngược làm quét chậm).
+- [ ] **`scripts/baseline.py`** còn `reset_lab`, `stop_traffic` riêng; dùng chung `lab/reset.py`.
+- [ ] **Đường abort của runner** (lỗi giữa episode thì dọn traffic và rule) mới có unit test, chưa chạy trên lab thật.
+- [ ] **Health probe của gateway:** `gateway/telemetry.py` vẫn tự probe web trong gateway (runner đã probe từ prober).
+- [ ] **Rate-limit nhầm lên benign dưới 50 pps:** chưa đo.
+
+### 6.4 Chưa có task: TV2 (shield)
+
+- [ ] **Y4:** `logger.log` ném lỗi sau khi rule đã áp thì mất dòng log (`shield/pipeline.py`).
+- [ ] **Y26:** tắt riêng SC2 thì kiểm lệnh lặp chỉ xét slot mục tiêu, sót ba slot còn lại của /24 (chỉ ảnh hưởng ablation).
+- [ ] **Y24:** `tests/fixtures/nft/stress_sc4_unmanaged_preinstalled.expected.json` đặt rule unmanaged ở `inet filter`, table mà checker và adapter không xét; test vẫn xanh.
+- [ ] **Hai test hợp đồng parser** đã viết lại khi gộp (`test_parse_kinds_and_sources`, `test_parse_rule_without_handle_rejected`): `minanh` chưa xem lại.
+
+### 6.5 Chưa có task: TV3 (sim, train)
+
+- [ ] **Y19, O18:** `scripts/train_ppo.py` mặc định `--out models/model1` (ghi đè model); `scripts/eval_sim.py` không đặt seed torch, `--seed-start` mặc định 10000 (seed chọn cấu hình), chạy `make_scenario` chứ không phải kịch bản lab, `unsafe_proposal_rate` chỉ đếm ID 13-21; hằng số HTTP rate-limit cố định cho 150 pps; `requirements.txt` thiếu `gymnasium`; `docs/sim.md` mô tả sim cũ; handoff gọi sai đường dẫn `requirements-train.txt`; test sim còn mỏng.
+- [ ] **O17:** `requirements-train.txt` mới có ở `mạnh`; số eval chưa ai tái lập.
+- [ ] **O19:** sim không ghi qua `DecisionLogger`.
+- [ ] **Y13:** `sim/legacy_pilot/` vẫn trong repo dù `docs/structure.md` ghi không merge.
+- [ ] **Sim khớp lab (B2):** lab có độ trễ phản ứng một chu kỳ và khoảng hở khi rule hết TTL (`docs/design-system.md`, "Khoảng hở mitigation"); kiểm sim có cả hai.
+- [ ] **PPO train không có shield** có thể học gia hạn rule rồi bị DENY RC-302 khi có shield: xem reward có phạt đúng không.

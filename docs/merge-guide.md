@@ -53,7 +53,6 @@ nhánh của bạn  ──(1) merge dev vào đây──►  nhánh của bạn 
 |---|---|---|
 | `docs/progress.md` | Mọi người, **chỉ mục và dòng của mình** | Nhật ký và bảng "Hạng mục" theo mục 3 |
 | `docs/newtask.md` | Mọi người: tích, đổi trạng thái, ghi chú việc **của mình** | Đổi nội dung kế hoạch, phụ thuộc, ngày, phân công, thêm hay bỏ việc: **hỏi nhóm** |
-| `docs/review.md` | **Chỉ Thảo** | Muốn thêm phát hiện: nhắn Thảo |
 | `docs/SPEC.md`, `config/experiment.yaml`, `config/policy.yaml` | **Hỏi nhóm** | Đổi giá trị, không chỉ chú thích |
 | Phần của người khác | Nhắn họ trước | Phân công TV1–TV4 theo `docs/newtask.md`: TV1 lab, runner, đo nền, checker độc lập; TV2 shield, policies; TV3 sim, train, model; TV4 kịch bản, bộ test, metric |
 

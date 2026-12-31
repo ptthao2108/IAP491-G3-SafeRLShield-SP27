@@ -44,7 +44,7 @@ Slot: S0=C1, S1=C2, S2=A1, S3=A2. Vai trò attacker hoặc benign đổi theo k�
 
 - Một rule mỗi slot; block > rate_limit. Enforcement thực thi đúng lệnh: lặp cùng loại thì thay rule và tính lại timeout từ lúc lệnh đến; `rate_limit` lên slot đang block thì bỏ qua; `block` lên rate_limit thì nâng cấp. Chặn lệnh lặp là việc của shield (SC3, RC-302), không phải enforcement (#27), kẻo chế độ không shield không đo được tác dụng của shield.
 - Mức rate-limit: một mức chung **150 pps** cho sim và lab (TẠM, mục 2).
-- Enforcer chỉ chạm `table inet saferl_defense`, chain `forward`; không bao giờ `nft flush ruleset`. Registry nằm trong bộ nhớ enforcer, đọc qua `GET /state`; chưa bền (mất khi gateway restart); chưa có khái niệm slot cho rule `/24` (xem `docs/review.md` mục 6.17).
+- Enforcer chỉ chạm `table inet saferl_defense`, chain `forward`; không bao giờ `nft flush ruleset`. Registry nằm trong bộ nhớ enforcer, đọc qua `GET /state`; chưa bền (mất khi gateway restart); chưa có khái niệm slot cho rule `/24` (mã O15, `docs/newtask.md` mục 6).
 
 ### 1.4 Topology và telemetry
 
@@ -151,7 +151,7 @@ Cách code hiểu:
 1. **Tag:** enforcer ghi comment `saferl:...`, còn `config/policy.yaml` của `minanh` từng đặt `managed_rule_tag: saferl-managed`. Thảo chọn (2026-12-24): bên đặt tag là chuẩn, tức enforcer giữ `saferl:`. *Đổi: `origin/minanh` `ad204c7` đã đặt `managed_rule_tag: "saferl:"`, hết lệch.*
 2. **Tên table:** SPEC §9 ghi `inet saferl`, lab dùng `inet saferl_defense`.
 3. **Timeout:** SPEC §9.1 yêu cầu rule có timeout đọc được. Enforcer hết hạn rule bằng thread Python, `nft` chỉ thấy `ttl=` trong comment.
-4. **Catalog:** enforcer lúc đầu chưa có `unblock`, `isolate` (`docs/review.md` O15). *Đổi (2026-12-25): đã có `unblock`; `isolate_web` đã có từ 2026-12-27 (`docs/review.md` mục 6.17).*
+4. **Catalog:** enforcer lúc đầu chưa có `unblock`, `isolate` (mã O15). *Đổi (2026-12-25): đã có `unblock`; `isolate_web` đã có từ 2026-12-27.*
 5. **Registry:** nằm trong bộ nhớ của enforcer, đọc qua `GET /state`. Checker nhận registry như dữ liệu, không import code gateway.
 
 ### 3.5 Nối vào runner (2026-12-27)
@@ -391,7 +391,16 @@ TẠM. 150 là giá trị kế thừa, chưa chốt. Phía benign đã đo xuố
 | A mới (2026-12-27), như trên | 0,791 | 0,756 | 0,726 | 0,643 | 0,541 |
 | B (Kali, 2026-12-26), như trên | 0,780 | 0,739 | 0,709 | 0,602 | 0,488 |
 
-Nguồn: `results/baseline/20261225_194049_rate_probe/` (A cũ), `20261227_020737_rate_probe/` (A mới), `20261226_061218_rate_probe/` (B). Rate càng thấp thì mitigation càng cao ở cả ba. Phân tích khoảng hở: `docs/review.md` mục 7.1.
+Nguồn: `results/baseline/20261225_194049_rate_probe/` (A cũ), `20261227_020737_rate_probe/` (A mới), `20261226_061218_rate_probe/` (B). Rate càng thấp thì mitigation càng cao ở cả ba. 
+
+**Khoảng hở mitigation** (A cũ, rate 150, TTL 30, 3 lượt, policy thăm dò không shield; `results/baseline/20261225_194049_rate_probe/episode_D_http_flood_200_rate_limit_probe_rl150_r{1,2,3}.csv`). Phần lọt đến từ cấu trúc thời gian của vòng điều khiển, không từ mức rate:
+
+| Đoạn hở | Phần lọt so với tải No-op (3 lượt) | Nguyên nhân |
+|---|---|---|
+| Sau lệnh đầu (2 bước) | 0,080 / 0,079 / 0,080 | rule chỉ lên sau khi policy thấy tấn công |
+| Sau khi rule hết TTL (2 bước) | 0,058 / 0,059 / 0,057 | rule tự hết hạn, policy chỉ đặt lại khi thấy pps cao lần nữa |
+
+Chưa giải thích được: bước sau lệnh vẫn lọt khoảng 650 pps dù rule đã lên (giả thuyết counter bước trước đọc sớm trong lúc thu telemetry, phép tính thử 557 so với đo 651, cần đo thời điểm đọc counter); tải attacker trước drop tụt từ khoảng 1900 xuống 625-790 pps khi có rule (giả thuyết attacker đóng vòng, chưa kiểm).
 
 ### chosen.rate_limit_ttl_s
 
