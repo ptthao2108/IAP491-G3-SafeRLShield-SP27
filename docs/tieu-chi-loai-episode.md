@@ -16,7 +16,7 @@ Ngày trong `docs/Task.md` mục 2 (29/12, 20:00) đã cũ. Áp dụng cho mọi
 
    Hiện runner ném lỗi và dừng khi gặp các trường hợp này, nên trong thực tế chúng cũng rơi vào lỗi 3.
 3. **Runner thoát bất thường** (exception, timeout, bị kill) và không hoàn tất đủ số bước của episode.
-4. **Lượt đo không chạy đúng kịch bản** (*Đổi:* thêm ngày 2026-12-31, `docs/progress.md` #64). Runner ghi `valid: false` trong `summary` khi có một trong:
+4. **Lượt đo không chạy đúng kịch bản** (*Đổi:* thêm ngày 2026-12-31, `docs/progress.md` #65). Runner ghi `valid: false` trong `summary` khi có một trong:
    - traffic tấn công chạy lỗi (mã thoát khác 0);
    - một host benign không ghi được request nào, hoặc im quá 10 s trong lượt đo (host bị chặn vẫn ghi request lỗi, nên **không** bị loại);
    - rollback cuối episode lỗi, rule còn trên gateway.

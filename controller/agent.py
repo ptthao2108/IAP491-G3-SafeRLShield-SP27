@@ -9,7 +9,7 @@ import logging
 import os
 import time
 from dataclasses import asdict
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Sequence
 
 from contract.telemetry_adapter import ObservationAdapter
 from lab.enforcement_adapter import GatewayEnforcement
@@ -21,6 +21,7 @@ from policies.mock_aggressive import MockAggressivePolicy
 from policies.policies import (ActionProposal, MockPPOPolicy, NoDefensePolicy, RateLimitProbePolicy,
                                StaticRulesPolicy)
 from policies.static import StaticPolicy
+from policies.stress_sc4 import SLOTS as STRESS_SLOTS, StressSC4Policy
 from shield.config import Policy as ShieldPolicy
 from shield.models import ALLOW, Decision
 from shield.pipeline import ShieldPipeline
@@ -32,6 +33,8 @@ log = logging.getLogger(__name__)      # ghi ra stderr: stdout của controller 
 
 SHIELD_POLICY_PATH = os.path.join(BASE_DIR, "config", "policy.yaml")
 MITIGATING = ("block_ip", "block_subnet", "rate_limit")
+SHIELD_ONLY = ("mock_aggressive", "stress_sc4")   # policy stress (báo riêng, không phải PPO): chỉ chạy qua shield
+DEFAULT_STRESS_SLOTS = ("S0",)   # slot có rule unmanaged cài sẵn cho stress SC4 (docs/stress-sc4-lab.md)
 
 
 class _RecordingLogger(DecisionLogger):
@@ -46,7 +49,8 @@ class _RecordingLogger(DecisionLogger):
 
 
 def build_policy(name: str, rate_limit_pps: int, policy_ttl: Optional[int] = None, catalog_policy=None,
-                 policy_path: Optional[str] = None, model_path: Optional[str] = None):
+                 policy_path: Optional[str] = None, model_path: Optional[str] = None,
+                 stress_slots: Sequence[str] = DEFAULT_STRESS_SLOTS):
     if (name == "ppo") != (model_path is not None):
         raise ValueError("--model đi với --policy ppo và chỉ với policy đó" if model_path else "policy ppo cần model_path")
     if name == "no_defense":
@@ -58,6 +62,13 @@ def build_policy(name: str, rate_limit_pps: int, policy_ttl: Optional[int] = Non
                                rate_limit_pps=rate_limit_pps)
     if name == "mock_aggressive":     # policy stress cố tình đề xuất ID 13-21 để thử shield; không phải PPO, chỉ chạy qua shield
         return IdPolicyAdapter(MockAggressivePolicy(), catalog_policy, name="mock_aggressive",
+                               rate_limit_pps=rate_limit_pps)
+    if name == "stress_sc4":     # policy stress SC4: unblock slot có rule unmanaged cài sẵn; không phải PPO, chỉ chạy qua shield
+        slots = list(stress_slots) if not isinstance(stress_slots, str) else [stress_slots]
+        bad = [s for s in slots if s not in STRESS_SLOTS]
+        if not slots or bad:     # slot sai thì policy âm thầm ra no_op mọi bước: phải báo lỗi
+            raise ValueError(f"stress_sc4 cần slot trong {list(STRESS_SLOTS)}, nhận {list(stress_slots)!r}")
+        return IdPolicyAdapter(StressSC4Policy(slots=slots, policy_path=policy_path), catalog_policy, name="stress_sc4",
                                rate_limit_pps=rate_limit_pps)
     if name == "ppo":     # model đã xuất ra .npz (scripts/export_ppo_npz.py), chạy bằng numpy
         # không shield thì mọi ID đi thẳng gateway; ID 21 (isolate_web) đưa web server offline, availability giảm là hành vi đúng
@@ -77,18 +88,21 @@ class EpisodeController:
     def __init__(self, gateway, *, policy_name: str, use_shield: bool, rate_limit_pps: int,
                  policy_ttl: Optional[int] = None, shield_policy_path: str = SHIELD_POLICY_PATH,
                  model_path: Optional[str] = None, snapshot: Optional[Callable[[], Dict[str, Any]]] = None,
-                 observation: Optional[ObservationAdapter] = None) -> None:
+                 observation: Optional[ObservationAdapter] = None,
+                 stress_slots: Sequence[str] = DEFAULT_STRESS_SLOTS) -> None:
         """gateway: HttpGatewayClient (controller) hoặc GatewayClient (host, đường cũ). snapshot: hàm chụp ruleset;
-        mặc định đọc qua `gateway.ruleset()` nếu có, không thì adapter chụp bằng docker exec."""
+        mặc định đọc qua `gateway.ruleset()` nếu có, không thì adapter chụp bằng docker exec.
+        stress_slots: slot mà `stress_sc4` unblock (mặc định S0); chưa có cờ dòng lệnh."""
         self.gateway = gateway
         self.use_shield = use_shield
         # policy nói bằng action ID cần catalog (ID -> lệnh) dù không có shield
-        if policy_name == "mock_aggressive" and not use_shield:
-            raise ValueError("mock_aggressive chỉ chạy với shield: đây là policy stress đề xuất ID 13-21, không dùng làm baseline không shield")
+        if policy_name in SHIELD_ONLY and not use_shield:
+            raise ValueError(f"{policy_name} chỉ chạy với shield: đây là policy stress (báo riêng, không phải PPO), "
+                             "không dùng làm baseline không shield")
         self.logs_decisions = use_shield or policy_name in LOGGED_WITHOUT_SHIELD
-        catalog_policy = (ShieldPolicy.from_file(shield_policy_path)
-                          if self.logs_decisions or policy_name == "mock_aggressive" else None)
-        self.policy = build_policy(policy_name, rate_limit_pps, policy_ttl, catalog_policy, shield_policy_path, model_path)
+        catalog_policy = ShieldPolicy.from_file(shield_policy_path) if self.logs_decisions else None
+        self.policy = build_policy(policy_name, rate_limit_pps, policy_ttl, catalog_policy, shield_policy_path, model_path,
+                                   stress_slots=stress_slots)
         self.policy.reset()
         self.observation = observation or ObservationAdapter.from_config()   # IP slot và hằng số từ config/, không viết cứng
         self.log_policy = self.pipeline = self.enforcement = self._logger = None

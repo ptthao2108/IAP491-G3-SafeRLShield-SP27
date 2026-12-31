@@ -122,7 +122,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chỉ loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; loại thì chạy lại cùng seed.
   - **Bàn giao:** tài liệu một trang, cho TV2 (tag freeze E1) và TV1 (chạy lab F2).
   - **Xong khi:** có tài liệu riêng.
-  - **Đổi (2026-12-31):** mục 1 của tiêu chí có thêm lỗi thứ tư, lượt đo không chạy đúng kịch bản (`docs/progress.md` #64). Báo `minanh` biết.
+  - **Đổi (2026-12-31):** mục 1 của tiêu chí có thêm lỗi thứ tư, lượt đo không chạy đúng kịch bản (`docs/progress.md` #65). Báo `minanh` biết.
   - **Tình trạng (2026-12-29):** Xong theo `minanh` (`origin/minanh` `6e3197f`, `docs/tieu-chi-loai-episode.md`; vào `thảo` sau merge). Nội dung khớp: loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; không loại vì kết quả xấu, mitigation thất bại, shield can thiệp, `label_mismatches>0`, unsafe execution>0; loại thì chạy lại cùng seed. Cần `minanh` làm rõ trước freeze (sau freeze chỉ được bổ sung): (1) "health probe lỗi" phải tách lỗi hạ tầng probe (loại) khỏi request probe thất bại vì web quá tải (là dữ liệu availability, không loại); (2) header còn ghi freeze "29/12, 20:00", cần đổi theo ngày mới. **Cập nhật (2026-12-29, `minanh`):** đã làm cả hai: (1) lỗi 2 chỉ còn lỗi hạ tầng probe, kèm ví dụ theo `lab/runner.py::read_probe`; request probe thất bại vì web quá tải, web sập hoặc probe bị chặn (`health_ok = 0`) là dữ liệu availability, có ví dụ, đưa vào danh sách không loại; (2) header ghi freeze 31/12 20:00 theo mục 1 của file này (giả định), mốc báo cáo 9/1.
 
 ### Đợt B: cần Đợt A
@@ -204,6 +204,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** TV2 viết cách cài rule unmanaged và stress policy; TV1 chạy 6 episode (khoảng 1,7 giờ). Báo riêng, không tính là PPO.
   - **Bàn giao:** mẫu SC4 cho RQ1.
   - **Xong khi:** có mẫu SC4.
+  - **Tình trạng (2026-12-31, `minanh`):** Phần TV2 xong, chưa kiểm trên lab thật. `docs/stress-sc4-lab.md` (cách cài ở `inet saferl_defense`/`forward`, lệnh đề xuất chưa chạy, thời điểm cài sau `reset_lab` và trước snapshot bước 0, kỳ vọng DENY RC-401 mọi bước); `--policy stress_sc4 --shield` chạy được qua controller (slot mặc định S0, `tests/test_controller_stress_sc4.py` 15 test, gateway giả); #64 chờ nhóm. Chưa: bước tự động cài rule trong runner (chờ Q4(a), #53), TV1 chạy 6 episode. Không shield thì enforcer tự không gỡ rule unmanaged, nên chưa có mẫu "tắt shield thì vi phạm".
 
 ### Đợt D: cần Đợt C
 
