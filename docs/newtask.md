@@ -28,7 +28,7 @@ Vấn đề của phân bổ trong `docs/Task.md`:
 1. **TV3 là điểm nghẽn duy nhất.** Sửa sim → train → giao model → nối sim với shield → held-out → ablation đều qua TV3.
 2. **TV1 chờ nhiều người nhất** (generator của TV4, model của TV3, tiêu chí loại episode của TV2).
 3. **TV2 còn dư sức** (chỉ có tiêu chí loại, script freeze và cờ SC).
-4. **Held-out có thể phải định nghĩa trước khi train.** Nếu "held-out" là kịch bản model chưa thấy lúc train, TV3 phải loại 15 kịch bản đó khỏi tập train. SPEC chưa nói rõ (giả định).
+4. **Held-out định nghĩa trước khi train model held-out.** Đã quyết (#60, `docs/progress.md`): giấu 30 tổ hợp, chỉ một model held-out riêng giấu chúng; 3 model lab train trên đủ 108 tổ hợp. SPEC §11 còn ghi 15 kịch bản held-out × 8 (chưa sửa SPEC theo quyết định).
 
 Đề xuất cân lại:
 
@@ -52,7 +52,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
 
 **Đợt không phải rào chắn.** Một mục bắt đầu ngay khi những mục nó cần đã xong, không đợi cả đợt. Trong Đợt A mọi mục đều không cần mục nào khác (trừ A3 cần Thảo cho phép chạy lab, A8 cần Thảo cho phép commit), nên cả 8 mục làm song song được.
 
-**Đường găng** (trễ là freeze trễ): A7 → B6 → B2 → C1 → D1 → E1 (nếu held-out bị loại khỏi train), hoặc A1 → B2 → C1 → D1 → E1 (nếu không). Chuỗi phụ: A3 → B5 → C1. Chuỗi khác: A1 → B1 → B3 → C2 → D3 → E1. Việc cần làm sớm nhất là hỏi TV3 thời gian train một model.
+**Đường găng** (trễ là freeze trễ): A1 → B2 → C1 → D1 → E1. B6 (danh sách held-out và hash) không nằm trên đường găng vì 3 model lab không giấu tổ hợp nào (#60); nó phải xong trước E1 (hash vào tag) và trước F5. Chuỗi phụ: A3 → B5 → C1. Chuỗi khác: A1 → B1 → B3 → C2 → D3 → E1. Việc cần làm sớm nhất là hỏi TV3 thời gian train một model.
 
 **Thứ tự gợi ý cho từng người:**
 - Nhóm: A1, A2.
@@ -68,11 +68,11 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** seed chẵn dùng `attacker1`, seed lẻ dùng `attacker2` cho kịch bản một attacker; lịch (#57) và cường độ (#37) cố định. TV4 xác nhận hoặc đổi.
   - **Bàn giao:** một dòng văn bản quy tắc, cho TV1 (cài vào runner, B1), TV3 (kịch bản sim, B2), TV4 (generator, B3).
   - **Xong khi:** có quyết định trong `docs/progress.md`.
-  - **Tình trạng (2026-12-29):** Một phần. Chốt tạm (#59 trong `docs/progress.md`); TV4 chưa xác nhận; chưa cài vào code.
+  - **Tình trạng (2026-12-29):** Một phần. Chốt tạm (#59 trong `docs/progress.md`); TV4 chưa xác nhận; đã cài vào `lab/runner.py` (B1).
 - [ ] **A2 · Nhóm · Chặn TV1, TV2, TV3, TV4: Chốt nhóm quyết định còn lại**
   - **Cần có:** không.
   - **Nhiệm vụ:** chốt từng quyết định dưới đây, nên ghi từng cái ngay, không đợi chốt cả nhóm một lúc:
-    - held-out có phải kịch bản chưa thấy lúc train không (ưu tiên cao: quyết định B6 và B2);
+    - ~~held-out có phải kịch bản chưa thấy lúc train không~~ (đã chốt, #60: model held-out riêng giấu 30 tổ hợp; 3 model lab không giấu, nên B6 không chặn B2);
     - thời hạn tối đa SC3: 60 hay 30 giây, và `ttl=0` xử lý thế nào (lab đang dùng 60);
     - SC3 ở ranh giới hết hạn: rule vừa hết hạn trong dung sai 1,5 giây vẫn tính là liên tục nên lệnh block bị DENY RC-302 (đã sửa trên `thảo`, cần `minanh` và nhóm xác nhận; SPEC chưa định nghĩa khoảng nghỉ bao lâu thì tính là hết hạn thật);
     - quy trình bộ test đóng kín: ai tạo, lưu đâu, tính SHA-256 thế nào, ai cắt tag;
@@ -130,14 +130,14 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** runner chọn `attacker1` hoặc `attacker2` theo seed chẵn lẻ.
   - **Bàn giao:** tên tham số hoặc hàm chọn attacker theo seed, cho TV4 (viết generator B3 theo đó); cho TV1 (diễn tập C4, Q4(a) C5, pilot lại D1).
   - **Xong khi:** có test; một episode kiểm với `attacker2` chạy được (chưa từng chạy `attacker2` một mình qua runner).
-  - **Tình trạng (2026-12-29):** Chưa. `--scenario-seed` vẫn chỉ đặt hạt `random`.
-- [ ] **B6 · TV4 · Chặn TV2, TV3: Định nghĩa held-out sim**
+  - **Tình trạng (2026-12-29):** Một phần. Đã cài chọn attacker theo seed chẵn/lẻ trong `lab/runner.py`, có 11 test (1130 passed). Chưa đóng: một episode seed lẻ với `attacker2` chưa chạy trên lab thật.
+- [ ] **B6 · TV4 · Chặn TV2, TV3: Danh sách held-out sim (đánh giá mức độ khái quát: giấu 30 tổ hợp kịch bản khi train)**
   - **Cần có:**
-    - quyết định held-out có loại khỏi train không (từ A2 · Nhóm).
-    - bảng đặc tả 7 kịch bản (từ A7 · TV4).
-  - **Nhiệm vụ:** định nghĩa 15 kịch bản held-out sim, tách khỏi bộ test lab, cùng cấu trúc kịch bản sim đã có (`make_scenario` trong `sim/env.py`: mỗi luồng là slot, loại tấn công, mức, bước bắt đầu, bước kết thúc), rồi hash trước khi xem kết quả. Phải xong trước B2 nếu A2 quyết held-out bị loại khỏi tập train.
-  - **Bàn giao:** danh sách 15 kịch bản theo cấu trúc trên, cho TV3 (kịch bản sim B2); hash cho TV2 (script freeze D3, tag E1).
-  - **Xong khi:** có danh sách 15 kịch bản và hash.
+    - quyết định held-out (đã chốt, #60: giấu 30 tổ hợp, model held-out riêng).
+    - bảng đặc tả 7 kịch bản (từ A7 · TV4): danh sách tạm theo `make_scenario` hiện tại (`origin/mạnh` `4a0ddbf`), đổi khi có bảng, không chặn việc làm danh sách tạm.
+  - **Nhiệm vụ:** giữ danh sách 30 tổ hợp held-out sim theo #60: `train_test_split` phân tầng theo loại và mức, `random_state=42`, trên 75 ứng viên (108 tổ hợp trừ 15 tổ hợp lab và 18 tổ hợp benign); Mạnh chạy bước chia trên `make_scenario` thật, TV4 giữ danh sách và hash, hash trước khi xem kết quả. Danh sách tách khỏi bộ test lab. Không chặn B2 (3 model lab không giấu).
+  - **Bàn giao:** danh sách 30 tổ hợp, cho TV3 (train model held-out và chạy F5); hash cho TV2 (script freeze D3, tag E1).
+  - **Xong khi:** có danh sách 30 tổ hợp, hash và kết quả script kiểm cấu trúc (mỗi loại, mỗi slot attacker, cả kiểu một và hai attacker còn trong train).
 - [ ] **B5 · TV1 · Chặn TV1, TV2, TV3: Chốt giá trị tạm trong config**
   - **Cần có:**
     - quyết định thời hạn SC3 và số bước mỗi episode (từ A2 · Nhóm).
@@ -157,10 +157,8 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
 - [ ] **B2 · TV3 · Chặn TV3: Kịch bản sim khớp lab**
   - **Cần có:**
     - quy tắc seed chẵn lẻ (từ A1 · Nhóm).
-    - quyết định held-out có loại khỏi train không (từ A2 · Nhóm).
     - sim đã sửa, ít nhất phần đọc số môi trường A mới (từ A6 · TV3).
-    - danh sách 15 kịch bản held-out (từ B6 · TV4), chỉ cần nếu held-out bị loại khỏi train.
-  - **Nhiệm vụ:** tấn công bắt đầu bước 21 kéo 60 bước, HTTP flood 200 luồng, slot attacker theo quy tắc seed; loại 15 kịch bản held-out khỏi tập train nếu A2 quyết như vậy. Phần không phụ thuộc held-out làm trước.
+  - **Nhiệm vụ:** tấn công bắt đầu bước 21 kéo 60 bước, HTTP flood 200 luồng, slot attacker theo quy tắc seed; thêm cho `make_scenario` tham số danh sách tổ hợp loại trừ (mặc định rỗng: 3 model lab không giấu, #60). Tham số phải có trước tag vì `sim/` bị đóng băng; danh sách cụ thể đến từ B6 sau, không chặn B2.
   - **Bàn giao:** sim khớp lab, cho TV3 (train C1).
   - **Xong khi:** sim và lab cùng kịch bản (có test so tham số).
   - **Tình trạng (2026-12-29):** Chưa. Sim còn bốc điểm bắt đầu tấn công ngẫu nhiên ở bước 3–19, chưa khớp bước 21.
@@ -272,12 +270,12 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chạy P6 và P7. Tổng P5–P7 là 48 episode, khoảng 13,6 giờ.
   - **Bàn giao:** dữ liệu lab, cho TV4 (báo cáo F8).
   - **Xong khi:** P6, P7 xong.
-- [ ] **F5 · TV3 · Chặn TV4: Chạy held-out sim**
+- [ ] **F5 · TV3 · Chặn TV4: Chạy held-out sim (đánh giá mức độ khái quát của model sim)**
   - **Cần có:**
     - danh sách held-out và hash (từ B6 · TV4).
     - lớp nối sim với shield (từ B4 · TV2).
-    - model 2 và 3 (từ F1 · TV3).
-  - **Nhiệm vụ:** khoảng 120 episode (15 kịch bản × 8). Chạy trên máy khác máy lab.
+    - sim đã đóng băng có tham số loại trừ (từ B2 · TV3, tag E1).
+  - **Nhiệm vụ:** train model held-out (giấu 30 tổ hợp, `train_seed` 0, #60), chạy trên 78 tổ hợp đã học và 30 tổ hợp đã giấu, so hai điểm. Số episode chưa tính lại cho 30 tổ hợp: nếu giữ 8 lần mỗi tổ hợp như bản cũ (15 × 8 = 120) thì 30 × 8 = 240 (giả định, chưa chạy). Chạy trên máy khác máy lab.
   - **Bàn giao:** số held-out, cho TV4 (báo cáo F8).
   - **Xong khi:** có số.
 - [ ] **F6 · TV2 · Chặn TV4: Ablation mức 2 và phân tích DENY/SUBSTITUTE mức 1**
@@ -301,7 +299,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Xong khi:** báo cáo xong.
 
 ### Ghi chú phụ thuộc đã sửa khi lập mục này
-- **Vòng tròn cũ giữa B2 và định nghĩa held-out:** TV3 cần danh sách held-out để loại khỏi train, nhưng TV4 định nghĩa held-out cần cấu trúc kịch bản sim. Cấu trúc đó đã có sẵn trong `sim/env.py`, nên định nghĩa held-out tách thành B6 (cần A2, A7) và đứng trước B2.
+- **Vòng tròn cũ giữa B2 và định nghĩa held-out:** TV3 cần danh sách held-out để loại khỏi train, nhưng TV4 định nghĩa held-out cần cấu trúc kịch bản sim. Cấu trúc đó đã có sẵn trong `sim/env.py`, nên định nghĩa held-out tách thành B6. Sau #60 vòng này không còn: 3 model lab không giấu tổ hợp nào, nên B6 không chặn B2.
 - **C1 cần B5:** sim và lab đọc chung `config/experiment.yaml`.
 - **B4 không chặn freeze**, trừ khi lớp nối nằm trong phần bị đóng băng.
 
