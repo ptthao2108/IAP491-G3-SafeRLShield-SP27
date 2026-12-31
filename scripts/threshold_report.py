@@ -38,6 +38,11 @@ def fmt(values: List[Any], digits: int = 3) -> str:
     return "[" + ", ".join("-" if v is None else f"{v:.{digits}f}".rstrip("0").rstrip(".") for v in values) + "]"
 
 
+def benign_hosts(summary: Dict[str, Any]) -> tuple:
+    """Host benign đã chạy Locust; summary trước 2026-12-31 không có locust_by_host và chỉ chạy benign1."""
+    return tuple(sorted(summary.get("locust_by_host") or ("benign1",)))
+
+
 def mitigation_by_rate(eps: List[Dict[str, Any]]) -> Dict[int, Dict[str, Any]]:
     """Như mitigation_by_setting, chỉ lấy episode không đặt TTL riêng (đợt D thường)."""
     return {rate: m for (rate, ttl), m in mitigation_by_setting(eps).items() if ttl is None}
@@ -78,6 +83,10 @@ def report(sweep_dir: str, baseline_dir: str = "") -> str:
     if not base:
         return "\n".join(out + ["Chưa có episode benign_only không phòng thủ: không tính được benign_lost."])
     baseline_rps = ta.median(base)
+    base_runs = [e for e in base_eps if e["group"] == "A" and e["scenario"] == "benign_only"]
+    hosts = sorted({benign_hosts(e["sum"]) for e in base_runs + eps})
+    if len(hosts) > 1:          # rps cộng cả hai host: so với nền một host thì benign_lost vô nghĩa
+        return "\n".join(out + [f"Nền và lượt đo chạy khác host benign {hosts}: không tính được benign_lost."])
     out.append(f"rps benign nền (benign_only, no_defense, n={len(base)}): {fmt(base, 2)} trung vị {baseline_rps:.2f}")
 
     for e in eps:

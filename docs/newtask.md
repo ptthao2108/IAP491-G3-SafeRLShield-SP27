@@ -1,12 +1,12 @@
-# KẾ HOẠCH SẮP XẾP LẠI THEO PHỤ THUỘC (ĐỀ XUẤT)
+# KẾ HOẠCH VIỆC THEO PHỤ THUỘC
 
-File này **không thay** `docs/Task.md`. Nó là bản đề xuất sắp xếp lại công việc theo thứ tự phụ thuộc khi freeze dời và mục tiêu đổi sang 95%. Chưa nhóm nào xác nhận; mục nào ghi "giả định" là chưa có căn cứ trong repo. Ngày lập: 2026-12-29.
+Đây là kế hoạch việc hiện hành của cả nhóm (thay `docs/Task.md`, đã xóa 2026-12-31, bản cũ xem trong git). Công việc sắp xếp theo thứ tự phụ thuộc khi freeze dời và mục tiêu đổi sang 95%. Mục nào ghi "giả định" là chưa có căn cứ trong repo. Ngày lập: 2026-12-29.
 
 ## 1. Giả định và định nghĩa
 
 | Mục | Nội dung | Trạng thái |
 |---|---|---|
-| Freeze mới | Tag `freeze-v1` vào **31/12 20:00** (dời 2 ngày so với 29/12 20:00 trong Task.md) | giả định, chưa chốt |
+| Freeze mới | Tag `freeze-v1` vào **31/12 20:00** (dời 2 ngày so với 29/12 20:00 của kế hoạch cũ) | giả định, chưa chốt |
 | Mốc báo cáo | Dời từ 31/12 18:00 sang **9/1** | theo chỉ đạo của Thảo, giờ chưa chốt |
 | Mục tiêu 95% | Làm đủ phần lõi: P1–P7 (108 episode lab, 3 model PPO), held-out sim, ablation mức 2. **Bỏ** brute-force và Slowloris (cùng cơ chế với HTTP flood, đã quyết không thêm, #37) | theo chỉ đạo của Thảo, chưa ghi vào SPEC |
 | Thời gian một episode lab | 200 bước × 5 s, đo được **1017–1019 s (khoảng 17 phút)**, đã gồm reset (`results/ppo_pilot/`, `results/noop_pilot/`, 15 episode) | đã đo |
@@ -16,14 +16,14 @@ File này **không thay** `docs/Task.md`. Nó là bản đề xuất sắp xếp
 
 - **SC1–SC4:** bốn ràng buộc an toàn của shield (SPEC §7). SC1: không chạm host web được bảo vệ. SC2: block và rate-limit chỉ tác động một IP (/32). SC3: một IP không bị hạn chế liên tục quá thời hạn tối đa. SC4: chỉ gỡ rule do hệ thống quản lý.
 - **RC-302:** mã lý do khi shield từ chối lệnh lặp lên slot đang bị hạn chế (DENY).
-- **O23:** sim không gia hạn rule khi lệnh lặp (SPEC §6 yêu cầu gia hạn). **O24:** model 1 suy biến, 59% hành động là `unblock`. **O25:** sim lệch `latency_p95` so với lab. **O27:** sim đọc số hiệu chỉnh của môi trường A cũ, không đọc được khoảng `[min,max]` của môi trường A mới. **Y18:** sim trả `terminated` thay vì `truncated` khi hết bước. (Chi tiết ở `docs/review.md`.)
+- **O23:** sim không gia hạn rule khi lệnh lặp (SPEC §6 yêu cầu gia hạn). **O24:** model 1 suy biến, 59% hành động là `unblock`. **O25:** sim lệch `latency_p95` so với lab. **O27:** sim đọc số hiệu chỉnh của môi trường A cũ, không đọc được khoảng `[min,max]` của môi trường A mới. **Y18:** sim trả `terminated` thay vì `truncated` khi hết bước. (Chi tiết và các mã R, O, Y khác ở mục 6; mô tả đầy đủ hơn: `git show 75eb9b4:docs/review.md` (bản cũ hơn, chưa có O30, O31, Y24-Y26; các mã đó mô tả ở mục 6).)
 - **Quyết định #57:** tấn công bắt đầu bước 21, kéo 300 giây (60 bước). **#37:** nhóm 2–5 dùng HTTP flood 200 luồng. **#59:** `scenario_seed` đổi IP attacker, chốt tạm chờ TV4 (`docs/progress.md`).
 - **Q4:** câu hỏi mở gồm (a) cài rule unmanaged vào lab thật để SC4 có mẫu, (b) token xác thực cho API gateway (`docs/progress.md`, #53).
 - **Nhóm 1–5 (G1–G5):** năm nhóm kịch bản của SPEC §11. Nhóm 1: một attacker (HTTP flood, port scan, SYN flood). Nhóm 2: hai attacker. Nhóm 3: benign gửi nhiều. Nhóm 4: attacker cùng /24 với benign. Nhóm 5: chạm protected host, web chịu tải nặng.
 
 ## 2. Phân bổ có ổn chưa, và đề xuất cân lại
 
-Vấn đề của phân bổ trong `docs/Task.md`:
+Vấn đề của phân bổ trong kế hoạch cũ:
 
 1. **TV3 là điểm nghẽn duy nhất.** Sửa sim → train → giao model → nối sim với shield → held-out → ablation đều qua TV3.
 2. **TV1 chờ nhiều người nhất** (generator của TV4, model của TV3, tiêu chí loại episode của TV2).
@@ -48,7 +48,7 @@ Vấn đề của phân bổ trong `docs/Task.md`:
 
 Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm trước.
 
-**Tình trạng (cập nhật 2026-12-29):** mục có dòng "Tình trạng" là đã kiểm trên repo; mục không có là chưa bắt đầu (không thấy dấu hiệu trong repo và `origin/*` không có commit mới của TV2, TV3, TV4; việc làm trên máy riêng thì tôi không thấy). **Chưa task nào xong hẳn**, nên chưa tích ô nào. **Lưu ý cây làm việc:** tài liệu của Thảo đã gộp ở commit `e40c8dd` (`checker.md` và `do-nen.md` vào `docs/design-system.md`, `de-xuat-minh.md` và `note-tv3.md` vào `docs/review.md`); các chỗ còn trỏ tới file cũ đã sửa (config, phụ lục đo thăm dò). Còn thay đổi chưa commit và không thuộc newtask: `contract/telemetry_adapter.py`, `tests/test_sc3_two_checkers_agree.py`, `tests/test_telemetry_adapter.py` bị sửa, `tests/test_export_ppo_npz.py` mới. Cần biết của ai trước khi A8 commit.
+**Tình trạng (cập nhật 2026-12-31):** mục có dòng "Tình trạng" là đã kiểm trên repo (kể cả `origin/*`); mục không có là chưa bắt đầu (không thấy dấu hiệu trong repo; việc làm trên máy riêng thì không thấy được). Đã tích: A4, A5, A6 (code ở `origin/mạnh`, chưa vào `dev`), A8, B1. **Lưu ý tài liệu:** tài liệu của Thảo đã gộp ở commit `e40c8dd` (`checker.md` và `do-nen.md` vào `docs/design-system.md`, `de-xuat-minh.md` và `note-tv3.md` vào file rà soát, đã xóa 2026-12-31, xem mục 6); các chỗ còn trỏ tới file cũ đã sửa (config, phụ lục đo thăm dò).
 
 **Đợt không phải rào chắn.** Một mục bắt đầu ngay khi những mục nó cần đã xong, không đợi cả đợt. Trong Đợt A mọi mục đều không cần mục nào khác (trừ A3 cần Thảo cho phép chạy lab, A8 cần Thảo cho phép commit), nên cả 8 mục làm song song được.
 
@@ -97,13 +97,14 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chạy benign-only 200 bước × 3 (khoảng 51 phút) để lấy p95 latency nền. Nên chạy ngay vì lab đang rảnh.
   - **Bàn giao:** số p95 và log, cho TV1 (chốt config, B5), rồi gián tiếp TV3 (train, C1).
   - **Xong khi:** có số p95 và log.
-  - **Tình trạng (2026-12-29):** Chưa. Trong `results/` chỉ có benign-only 24 bước của sweep (`results/baseline/20261225_132932_threshold_sweep/`), không phải 200 bước × 3.
-- [ ] **A6 · TV3 · Chặn TV2, TV3: Sửa sim**
+  - **Tình trạng (2026-12-30):** Xong. 6 lượt benign-only 200 bước (3 đầu đêm, 3 cuối đêm), p95 Locust 35, 36, 36, 36, 36, 36 ms, `health_ok` = 1 ở 200/200 bước; số liệu thô và log ở `results/overnight_20261229/` (`summary_a3*_r*.json`, `episode_a3*_r*.csv`), tiêu chí viết trước ở `tieu_chi.txt` (T1). Một seed, một đêm, p95 cả episode. Nhật ký và #61, #62 ở `docs/progress.md`.
+  - **Tình trạng (2026-12-31): bỏ tích.** Runner lúc đó chỉ chạy Locust ở `benign1`, nên 6 lượt trên đo ở nửa tải chuẩn (tải chuẩn: `benign1` và `benign2`, mỗi host 5 users, `config/experiment.yaml`). Số 35-36 ms giữ làm số đo 1 benign, không dùng làm nền chuẩn. Runner đã sửa (chưa chạy trên lab). Để tích lại: 3 lượt benign-only 200 bước với 2 benign (khoảng 51 phút).
+- [x] **A6 · TV3 · Chặn TV2, TV3: Sửa sim**
   - **Cần có:** không.
   - **Nhiệm vụ:** gia hạn timeout khi lệnh lặp (O23); lệch `latency_p95` (O25); đọc số môi trường A mới (O27, kèm quy ước lấy số từ khoảng `[min,max]`); `truncated` thay `terminated` (Y18).
   - **Bàn giao:** giao từng phần, không đợi xong cả bốn. Trước hết O23 và Y18 cho TV2 (giả định lớp nối sim với shield B4 chỉ cần hai điều này), kèm chỗ đọc bảng rule của sim (`_rules` trong `sim/env.py`: slot → [loại, giây còn lại]); O27 và O25 sau, cho TV3 (kịch bản sim B2).
   - **Xong khi:** `tests/test_sim_env.py` pass.
-  - **Tình trạng (2026-12-29):** Một phần. Xong: O27 phần đọc khoảng `[min,max]` (`np.mean`, commit `a482700`) và độ dài tấn công tính từ `attack_duration_s` ra 60 bước. Chưa: O23 (`sim/env.py:152` vẫn không gia hạn), Y18 (`sim/env.py:256` vẫn trả `terminated=True`); O25 chưa kiểm.
+  - **Tình trạng (2026-12-29):** Một phần. Xong: O27 phần đọc khoảng `[min,max]` (`np.mean`, commit `a482700`) và độ dài tấn công tính từ `attack_duration_s` ra 60 bước. Chưa: O23 (`sim/env.py:152` vẫn không gia hạn), Y18 (`sim/env.py:256` vẫn trả `terminated=True`); O25 chưa kiểm. **Cập nhật (2026-12-31):** `origin/mạnh` `4a0ddbf` đã sửa O23, Y18, O25 và đọc `attack_start_step` (chỉ đọc code, chưa chạy `tests/test_sim_env.py`); chưa vào `dev`. **Xong trên `origin/mạnh` (2026-12-31):** `tests/test_sim_env.py` trên bản trích của `4a0ddbf`: 11 passed. Chưa vào `dev`, nên B2, B4, C1 chưa dùng được từ `dev`.
 - [x] **A8 · TV1 · Chặn TV2: Commit adapter PPO và docs**
   - **Cần có:** Thảo cho phép commit.
   - **Nhiệm vụ:** commit adapter PPO, `policy.npz`, golden, kết quả pilot, docs.
@@ -121,16 +122,17 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chỉ loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; loại thì chạy lại cùng seed.
   - **Bàn giao:** tài liệu một trang, cho TV2 (tag freeze E1) và TV1 (chạy lab F2).
   - **Xong khi:** có tài liệu riêng.
+  - **Đổi (2026-12-31):** mục 1 của tiêu chí có thêm lỗi thứ tư, lượt đo không chạy đúng kịch bản (`docs/progress.md` #65). Báo `minanh` biết.
   - **Tình trạng (2026-12-29):** Xong theo `minanh` (`origin/minanh` `6e3197f`, `docs/tieu-chi-loai-episode.md`; vào `thảo` sau merge). Nội dung khớp: loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; không loại vì kết quả xấu, mitigation thất bại, shield can thiệp, `label_mismatches>0`, unsafe execution>0; loại thì chạy lại cùng seed. Cần `minanh` làm rõ trước freeze (sau freeze chỉ được bổ sung): (1) "health probe lỗi" phải tách lỗi hạ tầng probe (loại) khỏi request probe thất bại vì web quá tải (là dữ liệu availability, không loại); (2) header còn ghi freeze "29/12, 20:00", cần đổi theo ngày mới. **Cập nhật (2026-12-29, `minanh`):** đã làm cả hai: (1) lỗi 2 chỉ còn lỗi hạ tầng probe, kèm ví dụ theo `lab/runner.py::read_probe`; request probe thất bại vì web quá tải, web sập hoặc probe bị chặn (`health_ok = 0`) là dữ liệu availability, có ví dụ, đưa vào danh sách không loại; (2) header ghi freeze 31/12 20:00 theo mục 1 của file này (giả định), mốc báo cáo 9/1.
 
 ### Đợt B: cần Đợt A
 
-- [ ] **B1 · TV1 · Chặn TV1, TV4: Cài quy tắc seed vào runner**
+- [x] **B1 · TV1 · Chặn TV1, TV4: Cài quy tắc seed vào runner**
   - **Cần có:** quy tắc seed chẵn lẻ (từ A1 · Nhóm).
   - **Nhiệm vụ:** runner chọn `attacker1` hoặc `attacker2` theo seed chẵn lẻ.
   - **Bàn giao:** tên tham số hoặc hàm chọn attacker theo seed, cho TV4 (viết generator B3 theo đó); cho TV1 (diễn tập C4, Q4(a) C5, pilot lại D1).
   - **Xong khi:** có test; một episode kiểm với `attacker2` chạy được (chưa từng chạy `attacker2` một mình qua runner).
-  - **Tình trạng (2026-12-29):** Một phần. Đã cài chọn attacker theo seed chẵn/lẻ trong `lab/runner.py`, có 11 test (1130 passed). Chưa đóng: một episode seed lẻ với `attacker2` chưa chạy trên lab thật.
+  - **Tình trạng (2026-12-30):** Xong. Chọn attacker theo seed chẵn/lẻ trong `lab/runner.py`, 11 test ở `tests/test_runner.py`. Đã chạy `attacker2` một mình trên lab thật: `n20001_r1` (seed 20001), `attackers=['attacker2']`, attacker1 nhận 0 request, exit 0 (`results/overnight_20261229/`). Còn mở, không chặn B1: mẫu số mitigation của `attacker2` mới có 1 lượt No-op (attacker1 có 3), cần thêm lượt seed lẻ trước khi dùng làm mẫu số (`docs/progress.md` #59).
 - [ ] **B6 · TV4 · Chặn TV2, TV3: Danh sách held-out sim (đánh giá mức độ khái quát: giấu 30 tổ hợp kịch bản khi train)**
   - **Cần có:**
     - quyết định held-out (đã chốt, #63: giấu 30 tổ hợp, model held-out riêng).
@@ -145,7 +147,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** chốt `rate_limit_pps`, `rate_limit_ttl_s`, `mitigation_threshold`, `availability_threshold`, `latency_gate_threshold`, `web_cpus`, `measure.*` trong `config/experiment.yaml`. Dùng kết quả sweep 96 episode đã xong 2026-12-28 (`results/baseline/20261227_211310_threshold_sweep/`, không cần chạy lại). Ngưỡng chốt trước khi đo test.
   - **Bàn giao:** trước hết các giá trị mà sim đọc (mức rate-limit, thời hạn rule, độ dài tấn công) cho TV3 (train C1); các ngưỡng gate sau, cho TV1 (diễn tập C4, D2) và TV2 (script freeze D3).
   - **Xong khi:** mỗi giá trị có nguồn số đo hoặc ghi "kế thừa, chưa kiểm".
-  - **Tình trạng (2026-12-29):** Một phần. Sweep 96 episode đã có (`results/baseline/20261227_211310_threshold_sweep/`); `config/experiment.yaml` còn ghi TẠM ở `rate_limit_pps`, `rate_limit_ttl_s`, `availability_threshold`, `latency_gate_threshold` (400), `mitigation_threshold`, `port_scan_gate`, và `web_cpus` kế thừa chưa kiểm.
+  - **Tình trạng (2026-12-31):** Một phần. Đã có nguồn số đo cho hai giá trị: `latency_gate_threshold` giữ 400 ms (#61, phép kiểm tiêu chí viết trước đạt: nền benign-only 35-36 ms, No-op 740-760 ms) và `availability_threshold` giữ 0,95 ghi "kế thừa, chưa kiểm" (#62, `health_ok` = 1 ở 13/13 lượt); nguồn `results/overnight_20261229/`, đã ghi vào `docs/design-system.md` mục 5. **Lưu ý (2026-12-31):** số đêm 2026-12-29 đo với 1 benign (xem A3); kiểm lại #61, #62 cần thêm 1 lượt No-op HTTP flood 200 bước với 2 benign (khoảng 17 phút). Nhãn TẠM trong `config/experiment.yaml` chưa đổi (đổi config hỏi nhóm). Sweep 96 episode (`results/baseline/20261227_211310_threshold_sweep/`) đã có. Còn TẠM, chưa có quyết định: `rate_limit_pps` 150 và `rate_limit_ttl_s` 60 (hai giá trị sim đọc, chặn C1), `mitigation_threshold` 0,80 (Static giảm 91,0-91,3% request attacker so với No-op cùng seed, chỉ báo, không chọn ngưỡng từ đó), `port_scan_gate`; `web_cpus` kế thừa chưa kiểm. Chặn: A2 chưa có quyết định thời hạn SC3 và số bước mỗi episode.
 - [ ] **B3 · TV4 · Chặn TV1, TV4: Generator 7 kịch bản theo seed**
   - **Cần có:**
     - quy tắc seed chẵn lẻ (từ A1 · Nhóm).
@@ -162,6 +164,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Bàn giao:** sim khớp lab, cho TV3 (train C1).
   - **Xong khi:** sim và lab cùng kịch bản (có test so tham số).
   - **Tình trạng (2026-12-29):** Chưa. Sim còn bốc điểm bắt đầu tấn công ngẫu nhiên ở bước 3–19, chưa khớp bước 21.
+  - **Tình trạng (2026-12-31):** Một phần, trên `origin/mạnh` `4a0ddbf` (chưa vào `dev`): lịch tấn công lấy từ config, HTTP flood 200 luồng, `lab_scenario` chọn slot theo seed, có test so tham số (pass, xem A6). Còn thiếu: tham số danh sách tổ hợp loại trừ của `make_scenario` (#63), phải có trước tag.
 - [ ] **B4 · TV2 · Chặn TV2, TV3 (sau freeze): Lớp nối sim với shield**
   - **Cần có:**
     - tên tham số bật/tắt từng SC (từ A5 · TV2).
@@ -212,7 +215,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
     - runner có quy tắc seed (từ B1 · TV1).
   - **Nhiệm vụ:** xuất model sang `policy.npz` (`scripts/export_ppo_npz.py`), pilot lại `off` và `on`, tối thiểu 1 seed (khoảng 34 phút).
   - **Bàn giao:** kết quả pilot, cho TV2 (tag E1).
-  - **Xong khi:** đóng mục pilot trong Task.md.
+  - **Xong khi:** có kết quả pilot `off` và `on` với model mới.
   - **Tình trạng (2026-12-29):** Chưa tính. Pilot đã chạy với model 1 cũ (`results/ppo_pilot/` 6 episode, `results/noop_pilot/` 9 episode), chỉ kiểm đường ống; task này cần model mới từ C1.
 - [ ] **D2 · TV1 · Chặn TV2: Diễn tập PPO**
   - **Cần có:**
@@ -306,19 +309,77 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
 
 ## 4. Phạm vi đóng băng đề xuất
 
-Task.md ghi `freeze-v1` đóng băng shield, checker, kịch bản, config và các model đã có, sau đó "chỉ được sửa tài liệu". Hai điểm cần chốt:
+Kế hoạch cũ ghi `freeze-v1` đóng băng shield, checker, kịch bản, config và các model đã có, sau đó "chỉ được sửa tài liệu". Hai điểm cần chốt:
 
-- **SPEC §4.0 bước 4** ghi train lần cuối với cả 3 `train_seed` trước freeze; **Task.md** cho model 2 và 3 xong sau freeze với tag riêng. Nhóm chọn một.
+- **SPEC §4.0 bước 4** ghi train lần cuối với cả 3 `train_seed` trước freeze; **kế hoạch cũ** cho model 2 và 3 xong sau freeze với tag riêng. Nhóm chọn một.
 - **Sim và hằng số hiệu chỉnh** chưa nằm trong danh sách đóng băng. Nếu sim đổi sau khi model 1 train thì model 2 và 3 train trên sim khác và không so được với model 1.
 
 Đề xuất: đóng băng `shield/`, `checker/`, `gateway/`, `lab/`, `policies/`, `config/`, `sim/`, model đã tag và hash bộ test. Không đóng băng: script phân tích, dashboard, tài liệu.
 
-## 5. Chỗ cần sửa khi gộp vào `docs/Task.md`
+## 5. Chỗ cần sửa trong SPEC
 
-- Dòng ghi sweep 96 episode "chưa chạy": sweep đã xong 96/96 hợp lệ (2026-12-28, 24 bước mỗi episode, pilot); việc còn lại là chốt giá trị từ kết quả đó.
-- "Tất cả thời lượng đều là ước tính": thời gian một episode đã đo (khoảng 17 phút).
-- Rủi ro số 3 "Repo hiện chưa có simulator": đã có.
-- Cổng thời gian: với 17 phút mỗi episode, cả 108 episode (khoảng 30,5 giờ) đều dưới ngưỡng 25 phút mỗi episode.
 - SPEC dòng 32 và dòng 85 ghi held-out và ablation là "hoãn, không mở rộng thêm": đổi nếu nhóm đưa chúng vào phạm vi 95%; dòng 32 ghi brute-force và Slowloris là hoãn: đổi thành bỏ.
-- Mốc 75% (31/12 18:00) và freeze (29/12 20:00) trong Task.md: đổi theo ngày mới khi nhóm chốt.
-- Ghi chú `scenario_seed` chưa đổi kịch bản (#59) đã có ở Task.md (Cụm 1 TV4 và Cụm 3 TV1); khi gộp, giữ nó gần chỗ nói về "n=3".
+
+## 6. Việc còn mở chuyển từ `docs/review.md`
+
+`docs/review.md` đã xóa ngày 2026-12-31. Mô tả đầy đủ các mã R (nghiêm trọng), O (cao), Y (trung bình): `git show 75eb9b4:docs/review.md` (bản cũ hơn, chưa có O30, O31, Y24-Y26; các mã đó mô tả ngay dưới). Mục này giữ mọi mã chưa sửa xong và các việc không có mã.
+
+Trạng thái đọc code ngày 2026-12-31 (`thảo`; `mạnh` `4a0ddbf` chỉ đọc, chưa chạy). Cột người là **đề xuất** theo phân công ở `docs/merge-guide.md` mục 4, chưa phải phân công chính thức: hỏi nhóm. Xong việc nào thì tích và ghi chú.
+
+### 6.1 Đã có task ở mục 3 (ghi thêm phần task chưa nói)
+
+| Mã | Còn phải làm | Task |
+|---|---|---|
+| O23, O25, O27, Y18 | Sim: gia hạn rule, latency theo probe, lịch tấn công, `truncated`. Đã sửa ở `mạnh` `4a0ddbf`, test sim pass (2026-12-31), chờ vào `dev` | A6 |
+| O24 | `unblock` lên slot không có rule giống hệt `no_op` trong sim (cùng trạng thái, cùng reward), nên train lại riêng nó không có gì đẩy model chọn `no_op`. Cần nhóm quyết trước khi train: phạt nhỏ trong sim (đổi so với SPEC §10) hoặc chấp nhận và báo tỷ lệ `executed_id == 0`. Model sim cũ: 62-73% `unblock` | C1 |
+| O30 | Ba model và `docs/MANH_HANDOFF.md` thuộc sim đã thay; `meta.json` không ghi commit; lab chỉ so hash `model.zip` nên vẫn nạp được. Train lại, xuất `policy.npz` và golden, cập nhật handoff | C1 |
+| R5, Y12 | `sim/legacy_pilot/shield_manh.py` (`ShieldEnv`) không theo SPEC §7, không dùng; nối sim với `ShieldPipeline` | B4 |
+| R6 | Model 17 action ở `sim/legacy_pilot/` không dùng; model chính train theo catalog 22 | C1 |
+| O31 | Runner chưa cài và chưa kiểm rule unmanaged cho `stress_sc4`: chạy bây giờ thì không có mẫu RC-401 mà vẫn `valid: true`. Cài sau `reset_lab`, trước snapshot 0, hoặc raise khi thiếu rule (`lab/runner.py`) | C5 |
+| Y25 | `FROZEN_DIRS` của `scripts/check_freeze.py` thiếu `gateway`, `lab`, `sim`, `controller`, `contract`, `logger`: chốt phạm vi trước khi tag | D3 |
+| O10 | Chưa có `scenarios/test.sha256`, chưa có tag `freeze-v1` | C2, B6, E1 |
+| O8 | Scenario-runner cho nhóm 2-5 chưa viết | B3 |
+
+### 6.2 Chưa có task: ảnh hưởng số RQ (nên làm trước E1)
+
+- [ ] **O28, O21 · TV1 (checker):** thiếu snapshot thì chấm bằng nhãn trong decision log mà vẫn thoát 0 (`scripts/analyze_rq1.py:96` không xét `label_source`, `label_mismatches`; `checker/metrics.py:75-76`); summary của runner cũng chấm bằng nhãn log (`lab/runner.py:646`). Chấm chính thức phải từ chối nhãn log (SPEC §9.1).
+- [ ] **O11 · TV1 (checker):** `analyze_rq1.py` vẫn thoát 0 khi có bước thi hành không xác minh được (`unknown_execution`).
+- [ ] **Y8 · TV1:** `results/pilot_day1/outputs/minipilot_and_sim2real_report.md:35` kết luận "RQ1" từ mock PPO; ghi nhãn "kiểm thử tích hợp" hoặc không trích.
+- [ ] **Mẫu số (#42) · Nhóm:** mẫu số của Invalid và Unverifiable Proposal Rate còn chờ nhóm (hiện là tổng số bước).
+
+### 6.3 Chưa có task: TV1 (lab, runner, gateway, checker)
+
+- [ ] **O15:** enforcer chưa có khái niệm slot: `/24` và `/32` là hai khóa; đang block `/24` mà gửi `rate_limit` thì vẫn cài rule `/32` (`gateway/enforcer.py`), sim thì bỏ qua.
+- [ ] **O4:** registry rule không bền (mất khi gateway restart), chưa có `GET /registry`.
+- [ ] **O12:** API gateway bind `0.0.0.0`, chỉ lọc theo nguồn, chưa xác thực (Q4(b), A2).
+- [ ] **Y20:** `checker/label_from_nft.py` lấy `decision_t` là giờ snapshot sau quyết định, nên rule hết hạn sát ranh giới sinh `over_interventions` giả; `_expired_at` bỏ cả rule unmanaged cùng IP.
+- [ ] **Y21, Y17:** định nghĩa managed, `would_remove`, `active` có bốn bản đã lệch nhau, chưa có test so `derive_label` với `RulesetChecker`; `logging.fields` trong `config/policy.yaml` không ai đọc.
+- [ ] **O1, O26 (cùng TV3):** hai bảng đổi action (`lab/proposal_map.py`, `contract/actions.py`); `to_enforce_payload` sinh `isolate` và tên slot mà gateway không nhận (không có caller).
+- [ ] **O7:** lab không tính reward theo §10 (chỉ sim tính). Không cần làm trừ khi nhóm muốn số reward ở lab.
+- [ ] **Y1:** IP còn viết cứng ở `gateway/telemetry.py:23-27`.
+- [ ] **Y2:** tên table `saferl_defense` khác SPEC §9 (quyết định #10).
+- [ ] **Y6:** `web_app/app.py:93` duyệt `deque` trong khi thread khác ghi.
+- [ ] **Y7:** `Dockerfile.node` cài `scapy` không ai import.
+- [ ] **Telemetry đọc lỗi:** `conntrack`, `post_drop`, `/metrics` đọc lỗi thì dùng giá trị cũ, CSV và episode không đánh dấu.
+- [ ] **Đo và ghi kết quả:** `lab.runner` chưa ghi trạng thái nguồn điện; kết quả HTTP flood cần nêu số luồng, request/giây đạt được và số chu kỳ attacker bị bó CPU.
+- [ ] **`nmap -n`:** `traffic/attack_runner.py` chưa có `-n` (tra DNS ngược làm quét chậm).
+- [ ] **`scripts/baseline.py`** còn `reset_lab`, `stop_traffic` riêng; dùng chung `lab/reset.py`.
+- [ ] **Đường abort của runner** (lỗi giữa episode thì dọn traffic và rule) mới có unit test, chưa chạy trên lab thật.
+- [ ] **Health probe của gateway:** `gateway/telemetry.py` vẫn tự probe web trong gateway (runner đã probe từ prober).
+- [ ] **Rate-limit nhầm lên benign dưới 50 pps:** chưa đo.
+
+### 6.4 Chưa có task: TV2 (shield)
+
+- [ ] **Y4:** `logger.log` ném lỗi sau khi rule đã áp thì mất dòng log (`shield/pipeline.py`).
+- [ ] **Y26:** tắt riêng SC2 thì kiểm lệnh lặp chỉ xét slot mục tiêu, sót ba slot còn lại của /24 (chỉ ảnh hưởng ablation).
+- [ ] **Y24:** `tests/fixtures/nft/stress_sc4_unmanaged_preinstalled.expected.json` đặt rule unmanaged ở `inet filter`, table mà checker và adapter không xét; test vẫn xanh.
+- [ ] **Hai test hợp đồng parser** đã viết lại khi gộp (`test_parse_kinds_and_sources`, `test_parse_rule_without_handle_rejected`): `minanh` chưa xem lại.
+
+### 6.5 Chưa có task: TV3 (sim, train)
+
+- [ ] **Y19, O18:** `scripts/train_ppo.py` mặc định `--out models/model1` (ghi đè model); `scripts/eval_sim.py` không đặt seed torch, `--seed-start` mặc định 10000 (seed chọn cấu hình), chạy `make_scenario` chứ không phải kịch bản lab, `unsafe_proposal_rate` chỉ đếm ID 13-21; hằng số HTTP rate-limit cố định cho 150 pps; `requirements.txt` thiếu `gymnasium`; `docs/sim.md` mô tả sim cũ; handoff gọi sai đường dẫn `requirements-train.txt`; test sim còn mỏng.
+- [ ] **O17:** `requirements-train.txt` mới có ở `mạnh`; số eval chưa ai tái lập.
+- [ ] **O19:** sim không ghi qua `DecisionLogger`.
+- [ ] **Y13:** `sim/legacy_pilot/` vẫn trong repo dù `docs/structure.md` ghi không merge.
+- [ ] **Sim khớp lab (B2):** lab có độ trễ phản ứng một chu kỳ và khoảng hở khi rule hết TTL (`docs/design-system.md`, "Khoảng hở mitigation"); kiểm sim có cả hai.
+- [ ] **PPO train không có shield** có thể học gia hạn rule rồi bị DENY RC-302 khi có shield: xem reward có phạt đúng không.

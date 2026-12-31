@@ -7,7 +7,7 @@ rồi đổi sang `ActionProposal` để đi chung đường với policy khác:
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any, Dict, Sequence
+from typing import Any, Dict, Optional, Sequence
 
 from contract.observation import OBSERVATION_DIM, SLOT_COUNT
 from lab.proposal_map import action_from_id
@@ -36,8 +36,9 @@ class IdPolicyAdapter(BasePolicy):
 
     wants_obs = True       # EpisodeController đưa observation của bước vào select_action
 
-    def __init__(self, inner: Any, catalog_policy: Any, name: str) -> None:
+    def __init__(self, inner: Any, catalog_policy: Any, name: str, rate_limit_pps: Optional[int] = None) -> None:
         self.inner = inner
+        self.rate_limit_pps = rate_limit_pps     # catalog không mang mức rate: lấy mức chung của episode (SPEC §6)
         self.catalog_policy = catalog_policy
         self.name = name
 
@@ -53,4 +54,5 @@ class IdPolicyAdapter(BasePolicy):
         action_id = self.inner.act(self._inner_input(obs))
         if isinstance(action_id, bool) or not isinstance(action_id, int) or action_id not in self.catalog_policy.catalog:
             raise ValueError(f"policy {self.name} trả action ID {action_id!r} không có trong catalog")
-        return replace(action_from_id(self.catalog_policy, action_id), reason=f"{self.name}_id={action_id}")
+        command = replace(action_from_id(self.catalog_policy, action_id), reason=f"{self.name}_id={action_id}")
+        return command if self.rate_limit_pps is None else replace(command, rate=self.rate_limit_pps)

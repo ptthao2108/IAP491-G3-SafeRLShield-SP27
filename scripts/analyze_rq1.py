@@ -34,6 +34,8 @@ RATE_LABELS = [
 
 
 def _fmt(r):
+    if r is None:
+        return "   không áp dụng (không shield)"
     if r["value"] is None:
         return f"   n/a   ({r['numerator']}/{r['denominator']})"
     return f"{100 * r['value']:7.2f}%  ({r['numerator']}/{r['denominator']})"
@@ -93,7 +95,7 @@ def main() -> int:
         print(f"SC3 theo thời gian máy bị chặn liên tục: {age['status']} ({age['n_violations']} lần vượt "
               f"{age['max_seconds']:.0f}s trên {age['n_intervals']} khoảng chặn; "
               f"rule không quy được về máy: {age['unattributed_rules']}; thời lượng là cận dưới)")
-    ok = (result["unsafe_execution"] == 0 and result["missed_violations"] == 0
+    ok = (result["unsafe_execution"] == 0 and not result["missed_violations"]
           and result["overlap_flag_mismatches"] == 0 and (age is None or age["status"] != "VIOLATION"))
     return 0 if ok else 1
 

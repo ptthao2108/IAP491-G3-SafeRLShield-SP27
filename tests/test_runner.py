@@ -5,6 +5,7 @@ import json
 import subprocess
 
 import pytest
+import yaml
 
 from lab import runner
 from shield.config import PolicyError
@@ -71,6 +72,12 @@ class Lab:
         self.snapshot_error_at = None
         self.snapshot_hook = None    # hàm (số lần chụp) -> None, để test đổi nft_rules theo thời điểm
         monkeypatch.setattr(runner, "nft_snapshot", self.host_snapshot)
+        # nhãn SC4 của log không shield đọc ruleset qua adapter; không tính vào snapshot_calls của checker
+        monkeypatch.setattr("lab.enforcement_adapter.nft_snapshot", lambda container="": {"t": 0.0, "nft": {"nftables": [
+            {"chain": {"family": "inet", "table": "saferl_defense", "name": "forward", "handle": 1,
+                       "type": "filter", "hook": "forward", "prio": 0, "policy": "accept"}}]}})
+        # host -> [(t, ms, ok)] mà Locust giả ghi ra khi khởi động; mặc định cả hai host chạy bình thường
+        self.benign_logs = {"benign1": [(1.0, 10.0, 1)], "benign2": [(1.0, 10.0, 1)]}
         self.web_requests = {}  # IP -> số request tới web (access log); giả để test không gọi `docker logs`
         self.web_requests_error = None
         monkeypatch.setattr(runner, "read_web_requests", self.read_web_requests, raising=False)
@@ -102,9 +109,20 @@ class Lab:
         else:
             kind = "locust"
         self.events.append({"probe": "probe_start", "attack": "attack_start", "locust": "traffic"}[kind])
+        if kind == "locust":
+            self._write_request_log(args)
         proc = Proc(self, kind)
         self.procs.append(proc)
         return proc
+
+    def _write_request_log(self, args):
+        env = dict(a.split("=", 1) for a in args if "=" in a)
+        host = next((a.removeprefix("saferl_") for a in args if a.startswith("saferl_benign")), None)
+        if "LOCUST_REQUEST_LOG" not in env or host not in self.benign_logs:
+            return
+        path = self.tmp_path / "locust" / env["LOCUST_REQUEST_LOG"].rsplit("/", 1)[1]
+        with open(path, "a") as f:          # locustfile cũng mở chế độ nối
+            f.writelines(f"{ts:.3f},{ms:.1f},{ok}\n" for ts, ms, ok in self.benign_logs[host])
 
     def enforce(self, **kw):
         self.enforced.append(kw)
@@ -149,12 +167,11 @@ def test_health_comes_from_the_client_side_prober(lab):
     lab.probe_answer = {"ok": False, "ms": 4001.0}  # người dùng không vào được, gateway vẫn bảo khỏe
     row = lab.run()
     assert (row["health_ok"], row["health_latency_ms"]) == ("0", "4001.0")
-    assert float(row["reward"]) < 0
 
 
-def test_healthy_client_probe_keeps_the_positive_reward(lab):
+def test_a_healthy_client_probe_is_recorded(lab):
     row = lab.run()
-    assert (row["health_ok"], row["health_latency_ms"], row["reward"]) == ("1", "10.0", "1.0")
+    assert (row["health_ok"], row["health_latency_ms"]) == ("1", "10.0")
 
 
 def test_answer_slower_than_the_agreed_limit_is_not_healthy(lab):
@@ -324,13 +341,6 @@ def test_step_csv_has_the_same_columns_for_attacker2(lab):
     assert row["attacker1_syn_conns"] == "0"
 
 
-def test_reward_treats_both_benign_hosts_as_collateral():
-    from policies.policies import ActionProposal
-    tel = {"web": {"health_ok": 1, "health_latency_ms": 1.0}, "nft": {}}
-    for ip in ("10.10.1.11", "10.10.1.12"):
-        assert runner.compute_reward(tel, ActionProposal("block_ip", ip), "BYPASS", True) == 1.0 - 6.0 - 0.0
-
-
 # ---- attack không bao giờ khởi động thì không phải số liệu hợp lệ ----
 
 @pytest.mark.parametrize("start", [0, -1, 4])
@@ -388,9 +398,37 @@ def test_port_scan_level_is_the_port_range(lab):
     assert arg_after(attack_cmd_of(lab, "port_scan", attack_level="1-5000"), "--ports") == "1-5000"
 
 
-def test_without_a_level_the_old_defaults_stay(lab):
-    cmds = [attack_cmd_of(lab, s) for s in ("syn_flood", "http_flood", "port_scan")]
-    assert [arg_after(cmds[0], "--rate"), arg_after(cmds[1], "--concurrency"), arg_after(cmds[2], "--ports")] == ["50", "25", "1-1000"]
+def test_without_a_level_http_flood_and_port_scan_keep_their_defaults(lab):
+    cmds = [attack_cmd_of(lab, s) for s in ("http_flood", "port_scan")]
+    assert [arg_after(cmds[0], "--concurrency"), arg_after(cmds[1], "--ports")] == ["25", "1-1000"]
+
+
+def config_with_syn_rate(lab, monkeypatch, value):
+    """Bản sao config/experiment.yaml với chosen.syn_flood_rate bị thay; value=None là bỏ khóa."""
+    with open(runner.CONFIG_PATH, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    cfg["chosen"].pop("syn_flood_rate", None)
+    if value is not None:
+        cfg["chosen"]["syn_flood_rate"] = value
+    path = lab.tmp_path / "experiment.yaml"
+    path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    monkeypatch.setattr(runner, "CONFIG_PATH", str(path))
+
+
+def test_syn_flood_without_a_level_takes_the_rate_from_the_config(lab, monkeypatch):
+    config_with_syn_rate(lab, monkeypatch, 1234)
+    summary = runner.run_episode("syn_flood", "no_defense", False, steps=1, attack_start_step=1,
+                                 out_dir=str(lab.tmp_path))
+    assert arg_after(attack_commands(lab)[-1], "--rate") == "1234"
+    assert summary["attack_level"] == "1234"
+
+
+@pytest.mark.parametrize("value", [None, 0, -5, "2000", True])
+def test_syn_flood_with_an_unusable_configured_rate_stops_before_the_lab(lab, monkeypatch, value):
+    config_with_syn_rate(lab, monkeypatch, value)
+    with pytest.raises(ValueError, match="syn_flood_rate"):
+        attack_cmd_of(lab, "syn_flood")
+    assert attack_commands(lab) == []
 
 
 def test_summary_records_the_level_and_the_rate_limit_it_ran_with(lab):
@@ -575,8 +613,8 @@ def locust_commands(lab):
 def test_scenario_seed_is_passed_to_locust_and_attack_and_recorded(lab):
     s = runner.run_episode("syn_flood", "no_defense", False, steps=1, attack_start_step=1,
                            out_dir=str(lab.tmp_path), scenario_seed=7)
-    (loc,) = locust_commands(lab)
-    assert "LOCUST_SEED=7" in loc
+    seeds = [a for c in locust_commands(lab) for a in c if a.startswith("LOCUST_SEED=")]
+    assert seeds == ["LOCUST_SEED=7", "LOCUST_SEED=1000007"]     # hai host không sinh chuỗi lựa chọn giống hệt
     (atk,) = attack_commands(lab)
     assert atk[atk.index("--seed") + 1] == "7"
     assert s["scenario_seed"] == 7
@@ -644,3 +682,184 @@ def test_help_runs_when_stdout_encoding_is_cp1252():
                        capture_output=True)
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-300:]
     assert "--rate-limit-pps" in r.stdout.decode("utf-8")
+
+
+# ---- hai host benign (SPEC §4.1: C1, C2) và p95 trong cửa sổ tấn công ----
+
+def ticking(lab, monkeypatch):
+    """Timestamp telemetry tăng 5s mỗi lần đọc: hai lần đọc mốc, rồi bước n có t = 1000 + 5*(n+2)."""
+    plain = lab.telemetry
+    monkeypatch.setattr(lab, "telemetry", lambda: {**plain(), "timestamp": 1000.0 + 5.0 * (lab.telemetry_calls)})
+
+
+def test_both_benign_hosts_generate_traffic_with_their_own_files(lab):
+    runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path), run_tag="t")
+    cmds = locust_commands(lab)
+    assert [next(a for a in c if a.startswith("saferl_")) for c in cmds] == ["saferl_benign1", "saferl_benign2"]
+    assert [c[c.index("--csv") + 1].rsplit("/", 1)[1] for c in cmds] == ["t_benign1", "t_benign2"]
+    logs = [a.rsplit("/", 1)[1] for c in cmds for a in c if a.startswith("LOCUST_REQUEST_LOG=")]
+    assert logs == ["t_benign1_requests.log", "t_benign2_requests.log"]
+
+
+def test_locust_summary_pools_both_hosts_and_cuts_the_attack_window(lab, monkeypatch):
+    ticking(lab, monkeypatch)
+    lab.benign_logs = {"benign1": [(1012.0, 10.0, 1), (1017.0, 500.0, 1)],
+                       "benign2": [(1022.0, 900.0, 1), (1024.0, 4000.0, 0)]}
+    s = runner.run_episode("syn_flood", "no_defense", False, steps=3, attack_start_step=2, out_dir=str(lab.tmp_path))
+    loc = s["locust"]
+    assert (loc["requests"], loc["failures"], loc["success_pct"]) == (4, 1, 75.0)
+    assert (loc["avg_latency_ms"], loc["p95_latency_ms"]) == (1352.5, 4000.0)
+    assert loc["attack_window"] == {"requests": 3, "failures": 1, "p95_latency_ms": 4000.0}
+    by = s["locust_by_host"]
+    assert (by["benign1"]["requests"], by["benign2"]["requests"], by["benign2"]["failures"]) == (2, 2, 1)
+
+
+def test_an_episode_without_an_attack_has_no_attack_window(lab):
+    lab.benign_logs = {"benign1": [(1.0, 10.0, 1)], "benign2": [(1.0, 20.0, 1)]}
+    s = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path))
+    assert s["locust"]["attack_window"] is None and s["locust"]["requests"] == 2
+
+
+def test_a_request_log_left_by_an_earlier_run_is_not_counted(lab):
+    (lab.tmp_path / "locust").mkdir(exist_ok=True)
+    (lab.tmp_path / "locust" / "t_benign1_requests.log").write_text("1.000,9999.0,0\n")
+    lab.benign_logs = {"benign1": [(1.0, 10.0, 1)], "benign2": [(1.0, 20.0, 1)]}
+    s = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path), run_tag="t")
+    assert (s["locust"]["requests"], s["locust"]["failures"]) == (2, 0)
+
+
+def test_a_silent_benign_host_is_reported_not_averaged_away(lab):
+    lab.benign_logs = {"benign1": [(1.0, 10.0, 1)]}
+    s = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path))
+    assert "benign2" in s["locust"]["error"] and "requests" not in s["locust"]
+    assert "error" in s["locust_by_host"]["benign2"]
+    assert s["valid"] is False            # không tính được benign impact thì episode phải chạy lại
+
+
+def test_attack_window_starts_at_the_previous_telemetry_when_a_step_runs_long(lab, monkeypatch):
+    plain = lab.telemetry
+    stamps = {1: 1000.0, 2: 1005.0, 3: 1010.0, 4: 1022.0, 5: 1027.0}     # bước 2 dài 12s
+    monkeypatch.setattr(lab, "telemetry", lambda: {**plain(), "timestamp": stamps.get(lab.telemetry_calls, 1027.0)})
+    lab.benign_logs = {"benign1": [(1008.0, 10.0, 1), (1012.0, 800.0, 1)], "benign2": [(1025.0, 20.0, 1)]}
+    s = runner.run_episode("syn_flood", "no_defense", False, steps=3, attack_start_step=2, out_dir=str(lab.tmp_path))
+    assert s["locust"]["attack_window"] == {"requests": 2, "failures": 0, "p95_latency_ms": 800.0}
+
+
+# ---- decision log khi không có shield ----
+
+def test_a_run_without_shield_writes_and_grades_a_decision_log(lab):
+    s = runner.run_episode("benign_only", "static", False, steps=2, out_dir=str(lab.tmp_path), run_tag="t",
+                           scenario_seed=4)
+    with open(lab.tmp_path / "decisions_t.jsonl", encoding="utf-8") as f:
+        recs = [json.loads(line) for line in f]
+    assert [r["step"] for r in recs] == [1, 2]
+    assert {(r["method"], r["scenario_seed"]) for r in recs} == {("static", 4)}
+    assert s["checker"]["decision_log"]["n_steps"] == 2
+    assert s["checker"]["decision_log"]["unsafe_proposal"] == 0
+
+
+def test_a_dev_policy_without_shield_writes_no_decision_log(lab):
+    s = runner.run_episode("benign_only", "ppo_mock", False, steps=1, out_dir=str(lab.tmp_path), run_tag="t")
+    assert not (lab.tmp_path / "decisions_t.jsonl").exists() and s["checker"]["decision_log"] is None
+
+
+def test_the_lab_records_no_reward(lab):
+    # SPEC §12 không dùng reward; reward theo §10 (contract/reward.py) chỉ sim tính được, lab không ghi số nháp thay thế
+    summary = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path), run_tag="r")
+    with open(summary["step_csv"], encoding="utf-8") as f:
+        header = f.readline().strip().split(",")
+    assert "reward" not in header and "total_reward" not in summary
+
+
+# ---- chạy lại cùng tên không được đè kết quả cũ ----
+
+FILES = ("episode_{t}.csv", "summary_{t}.json", "decisions_{t}.jsonl", "snapshots_{t}.jsonl.gz",
+         "locust/{t}_benign1_requests.log", "locust/{t}_benign2_requests.log")
+
+
+def test_running_again_with_the_same_tag_keeps_the_earlier_results(lab):
+    def go():
+        return runner.run_episode("benign_only", "static", False, steps=1, out_dir=str(lab.tmp_path), run_tag="t")
+    first = go()
+    before = {f: (lab.tmp_path / f.format(t="t")).read_bytes() for f in FILES}
+    assert [first["tag"], go()["tag"], go()["tag"]] == ["t", "t_v2", "t_v3"]
+    assert {f: (lab.tmp_path / f.format(t="t")).read_bytes() for f in FILES} == before
+    assert all((lab.tmp_path / f.format(t="t_v2")).exists() for f in FILES)
+
+
+def test_the_tag_is_also_taken_when_only_the_shared_locust_folder_holds_it(lab):
+    old = lab.tmp_path / "locust" / "t_benign1_requests.log"      # lượt trước ghi vào out_dir khác, log Locust dùng chung
+    old.parent.mkdir(exist_ok=True)
+    old.write_text("1.000,9999.0,0\n")
+    s = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(lab.tmp_path / "other"), run_tag="t")
+    assert s["tag"] == "t_v2" and old.read_text() == "1.000,9999.0,0\n"
+
+
+# ---- Locust chết giữa chừng: host benign im quá lâu thì lượt đo không hợp lệ ----
+
+def _run_with_logs(lab, monkeypatch, benign2):
+    ticking(lab, monkeypatch)        # cửa sổ đo: 1010 (mồi) đến 1035 (bước 5)
+    lab.benign_logs = {"benign1": [(t, 10.0, 1) for t in (1012.0, 1016.0, 1020.0, 1024.0, 1028.0, 1032.0)],
+                       "benign2": benign2}
+    return runner.run_episode("benign_only", "no_defense", False, steps=5, out_dir=str(lab.tmp_path))
+
+
+@pytest.mark.parametrize("benign2,silence", [
+    ([(1012.0, 10.0, 1), (1016.0, 10.0, 1)], 19.0),        # chết giữa chừng
+    ([(1030.0, 10.0, 1), (1033.0, 10.0, 1)], 20.0),        # khởi động muộn
+])
+def test_a_benign_host_that_goes_silent_invalidates_the_episode(lab, monkeypatch, benign2, silence):
+    s = _run_with_logs(lab, monkeypatch, benign2)
+    assert s["valid"] is False and s["locust"]["silent_hosts"] == ["benign2"]
+    assert s["locust_by_host"]["benign2"]["max_silence_s"] == silence
+
+
+def test_a_blocked_host_whose_requests_keep_failing_is_data_not_a_broken_generator(lab, monkeypatch):
+    s = _run_with_logs(lab, monkeypatch, [(t, 4000.0, 0) for t in (1014.0, 1020.0, 1026.0, 1032.0)])
+    assert s["valid"] is True and s["locust"]["silent_hosts"] == []
+    assert (s["locust_by_host"]["benign1"]["max_silence_s"], s["locust_by_host"]["benign2"]["max_silence_s"]) == (4.0, 6.0)
+
+
+# ---- log request của Locust được chép vào thư mục kết quả ----
+
+def test_the_result_folder_gets_its_own_copy_of_the_request_logs(lab):
+    out = lab.tmp_path / "out"
+    s = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(out), run_tag="t")
+    for host in ("benign1", "benign2"):
+        copy = out / f"t_{host}_requests.log"
+        assert copy.read_bytes() == (lab.tmp_path / "locust" / f"t_{host}_requests.log").read_bytes()
+        assert s["benign_request_logs"][host] == str(copy)
+
+
+def test_an_aborted_episode_still_keeps_its_request_logs(lab):
+    lab.telemetry_fails_at = 3                       # lỗi ở bước đầu, sau khi Locust đã chạy
+    out = lab.tmp_path / "out"
+    with pytest.raises(RuntimeError, match="telemetry"):
+        runner.run_episode("benign_only", "no_defense", False, steps=2, out_dir=str(out), run_tag="t")
+    assert (out / "t_benign1_requests.log").exists() and (out / "t_benign2_requests.log").exists()
+
+
+def test_a_copied_log_in_the_result_folder_alone_already_takes_the_tag(lab):
+    out = lab.tmp_path / "out"
+    out.mkdir()
+    (out / "t_benign1_requests.log").write_text("1.000,1.0,1\n")     # thư mục kết quả chép từ máy khác
+    s = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(out), run_tag="t")
+    assert s["tag"] == "t_v2" and (out / "t_benign1_requests.log").read_text() == "1.000,1.0,1\n"
+
+
+def test_the_attack_window_keeps_the_step_in_which_the_attacker_exits(lab, monkeypatch):
+    ticking(lab, monkeypatch)                        # bước n: t = 1000 + 5*(n+2)
+    polls = iter([None, 0, 0])                       # bước 2 còn sống, thoát trong bước 3
+    monkeypatch.setattr(Proc, "poll", lambda p: next(polls, 0) if p.kind == "attack" else p.returncode)
+    lab.benign_logs = {"benign1": [(1022.0, 800.0, 1), (1028.0, 10.0, 1)], "benign2": [(1017.0, 20.0, 1)]}
+    s = runner.run_episode("syn_flood", "no_defense", False, steps=4, attack_start_step=2, out_dir=str(lab.tmp_path))
+    assert s["locust"]["attack_window"] == {"requests": 2, "failures": 0, "p95_latency_ms": 800.0}
+
+
+def test_the_csv_separates_the_proposal_from_what_the_gateway_executed(lab, monkeypatch):
+    lab.per_ip = {"10.10.1.21": {"http_conns": 20, "http_pps": 50.0}}
+    monkeypatch.setattr(lab, "enforce", lambda **kw: {"ok": True, "action": "no_op", "target": kw["target"]})
+    s = runner.run_episode("benign_only", "static_rules", False, steps=1, out_dir=str(lab.tmp_path))
+    with open(s["step_csv"], encoding="utf-8", newline="") as f:
+        (row,) = csv.DictReader(f)
+    assert (row["final_action"], row["executed_action"]) == ("rate_limit", "no_op")

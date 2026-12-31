@@ -4,7 +4,7 @@ M mitigation, B benign impact, A mất availability và latency, R chi phí gi�
 P chạm protected host (giữ, #24), V vượt scope hoặc thời hạn (giữ, #24).
 Trọng số khởi đầu m=1, b=2, a=3, rule=0.1, prot=10, viol=1 (dấu nằm trong WEIGHTS); chỉnh ở pilot, đóng băng sau lần train cuối.
 Cách tính từng hạng (đã chuẩn hóa về [0, 1]) do bên gọi quyết định; hiện chỉ `sim/env.py` gọi `compute`.
-Lab chưa dùng: `lab/runner.compute_reward` không theo công thức này và chỉ ghi vào CSV (D4). M phải so với No-op cùng kịch bản
+Lab không tính reward: hàm nháp trong `lab/runner.py` đã gỡ (#51). M phải so với No-op cùng kịch bản
 nên không tính online được trong lab; chỉ sim tính được từng bước.
 """
 

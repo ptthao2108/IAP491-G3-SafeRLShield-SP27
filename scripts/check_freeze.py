@@ -1,4 +1,4 @@
-"""Kiểm điều kiện trước khi tạo tag `freeze-v1` (docs/Task.md mục 2, docs/newtask.md D3 và mục 4). CHỈ ĐỌC.
+"""Kiểm điều kiện trước khi tạo tag `freeze-v1` (docs/newtask.md D3 và mục 4). CHỈ ĐỌC.
 
 Không sửa file, không tạo tag, không push. Chỉ gọi `git` qua subprocess; không gọi docker hay nft.
 

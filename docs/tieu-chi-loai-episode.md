@@ -1,10 +1,10 @@
 # Tiêu chí loại episode
 
 Viết trước freeze `freeze-v1`. Ngày freeze theo `docs/newtask.md` mục 1: **31/12, 20:00** (giả định, chưa chốt; mốc báo cáo dời sang 9/1).
-Ngày trong `docs/Task.md` mục 2 (29/12, 20:00) đã cũ. Áp dụng cho mọi episode test trên lab, mọi phương án
+Áp dụng cho mọi episode test trên lab, mọi phương án
 (PPO có và không shield, static, mock), mọi model.
 
-## 1. Chỉ loại khi có một trong ba lỗi kỹ thuật
+## 1. Chỉ loại khi có một trong bốn lỗi kỹ thuật
 
 1. **Checker không đọc được snapshot nft**: file snapshot thiếu, rỗng, hoặc `NftParseError` ở bất kỳ bước nào
    (`checker/nft_reader.py`, gồm cả file gzip bị cắt).
@@ -16,8 +16,12 @@ Ngày trong `docs/Task.md` mục 2 (29/12, 20:00) đã cũ. Áp dụng cho mọi
 
    Hiện runner ném lỗi và dừng khi gặp các trường hợp này, nên trong thực tế chúng cũng rơi vào lỗi 3.
 3. **Runner thoát bất thường** (exception, timeout, bị kill) và không hoàn tất đủ số bước của episode.
+4. **Lượt đo không chạy đúng kịch bản** (*Đổi:* thêm ngày 2026-12-31, `docs/progress.md` #65). Runner ghi `valid: false` trong `summary` khi có một trong:
+   - traffic tấn công chạy lỗi (mã thoát khác 0);
+   - một host benign không ghi được request nào, hoặc im quá 10 s trong lượt đo (host bị chặn vẫn ghi request lỗi, nên **không** bị loại);
+   - rollback cuối episode lỗi, rule còn trên gateway.
 
-Ba lỗi này làm episode không có số đo hoặc không có kiểm chứng độc lập, nên không dùng được làm số liệu.
+Bốn lỗi này làm episode không có số đo, không có kiểm chứng độc lập hoặc không đúng kịch bản, nên không dùng được làm số liệu.
 
 **Không nhầm với lỗi 2: request probe thất bại vì web quá tải hoặc bị chặn là DỮ LIỆU availability, KHÔNG loại.**
 Bộ đo vẫn chạy và ghi được kết quả `health_ok = 0` cho bước đó. Ví dụ:
@@ -42,7 +46,7 @@ vì lỗi probe, thì đó là lỗi hạ tầng (lỗi 2).
 ## 3. Thủ tục khi loại
 
 1. Ghi episode bị loại vào `results/` (cùng thư mục với kết quả của lần chạy) và vào nhật ký `docs/progress.md`, gồm:
-   mã episode (tag của runner), lý do (một trong ba lỗi ở mục 1, kèm thông báo lỗi), số bước đã chạy.
+   mã episode (tag của runner), lý do (một trong bốn lỗi ở mục 1, kèm thông báo lỗi), số bước đã chạy.
 2. Chạy lại với **cùng seed** (`scenario_seed`, và `train_seed` của model nếu có). Không đổi seed.
 3. Báo số episode bị loại (theo phương án và theo lý do) cùng bảng RQ.
 

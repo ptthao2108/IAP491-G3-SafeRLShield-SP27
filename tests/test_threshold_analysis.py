@@ -120,3 +120,11 @@ def test_mitigation_has_no_number_without_a_no_op_denominator():
 
 def test_mitigation_can_be_negative_when_the_defense_let_more_through():
     assert ta.mitigation(defended=[1100.0], noop=[1000.0]) == -0.1
+
+
+def test_an_ignored_command_is_not_the_first_real_action():
+    ignored = row(action="rate_limit", target="10.10.1.21", pre=1000, post=1000, executed_action="no_op")
+    applied = row(action="block_ip", target="10.10.1.21", pre=1000, post=1000, executed_action="block_ip")
+    rows = [ignored, applied, row(pre=1000, post=100, executed_action="no_op")]
+    assert ta.first_action_step(rows) == 1 and ta.reduction(rows) == 0.9
+    assert ta.false_positive_steps(rows, attack=False) == 2      # K1 vẫn đếm theo đề xuất

@@ -401,3 +401,10 @@ def test_measure_phase_keeps_single_attacker_default_behavior(lab):
     attacks = [c for c in lab.commands if "/app/attack_runner.py" in c]
     assert {c[2] for c in attacks} == {"saferl_attacker1"}
     assert result["valid"] is True
+
+
+def test_a_phase_listed_twice_keeps_both_runs_and_both_count_as_the_base(monkeypatch, tmp_path):
+    summary = run_main(monkeypatch, tmp_path, ["--phases", "benign,syn_flood,benign"],
+                       [phase_result(200), phase_result(75), phase_result(100)])
+    assert (summary["benign"]["benign_good"], summary["benign_v2"]["benign_good"]) == (200, 100)
+    assert summary["syn_flood"]["benign_lost_share"] == 0.5          # nền = trung bình của cả hai lượt benign

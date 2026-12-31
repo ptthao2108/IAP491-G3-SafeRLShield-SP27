@@ -54,6 +54,7 @@ class RemoteController:
             raise
         self.policy_version: Optional[str] = resp.get("policy_version")
         self.model_info: Optional[Dict[str, Any]] = resp.get("model")
+        self.logs_decisions: bool = bool(resp["decision_log"])
         self.action_names: Dict[int, str] = {int(k): v for k, v in resp.get("action_names", {}).items()}
 
     def _pump_stdout(self) -> None:

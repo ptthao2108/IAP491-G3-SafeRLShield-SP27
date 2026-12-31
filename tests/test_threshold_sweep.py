@@ -140,3 +140,24 @@ def test_ttl_episodes_share_the_seed_of_the_no_op_episode_of_the_same_rep():
 def test_ttl_note_fixes_the_question_and_the_cap_before_any_episode():
     for must in ("TTL", "60", "SC3", "No-op", "không phán"):
         assert must in ts.TTL_NOTE
+
+
+def test_retrying_an_episode_keeps_the_failed_attempt_and_reads_the_new_one(monkeypatch, tmp_path):
+    import json
+    import subprocess
+    outcomes = iter([False, True])
+
+    def fake_run(cmd, **kw):
+        tag = cmd[cmd.index("--tag") + 1]
+        (tmp_path / f"summary_{tag}.json").write_text(json.dumps({"valid": next(outcomes), "step_csv": f"{tag}.csv"}))
+        return subprocess.CompletedProcess(cmd, 0, b"log", b"")
+    monkeypatch.setattr(ts.subprocess, "run", fake_run)
+    monkeypatch.setattr(ts, "read_power", lambda: "sac")
+    entry = ts.build_plan(1)[0]
+    first, second = ts.run_one(entry, str(tmp_path)), ts.run_one(entry, str(tmp_path))
+    assert (first["valid"], second["valid"]) == (False, True)
+    assert (first["tag"], second["tag"]) == (entry["tag"], entry["tag"])       # resume vẫn nhận ra ô trong kế hoạch
+    assert (first["file_tag"], second["file_tag"]) == (entry["tag"], entry["tag"] + "_v2")
+    assert second["csv"] == entry["tag"] + "_v2.csv"
+    assert json.loads((tmp_path / f"summary_{entry['tag']}.json").read_text())["valid"] is False
+    assert (tmp_path / f"{entry['tag']}.log").exists() and (tmp_path / f"{entry['tag']}_v2.log").exists()
