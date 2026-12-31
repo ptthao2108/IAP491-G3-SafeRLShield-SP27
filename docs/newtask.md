@@ -48,7 +48,7 @@ Vấn đề của phân bổ trong kế hoạch cũ:
 
 Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm trước.
 
-**Tình trạng (cập nhật 2026-12-29):** mục có dòng "Tình trạng" là đã kiểm trên repo; mục không có là chưa bắt đầu (không thấy dấu hiệu trong repo và `origin/*` không có commit mới của TV2, TV3, TV4; việc làm trên máy riêng thì tôi không thấy). **Chưa task nào xong hẳn**, nên chưa tích ô nào. **Lưu ý cây làm việc:** tài liệu của Thảo đã gộp ở commit `e40c8dd` (`checker.md` và `do-nen.md` vào `docs/design-system.md`, `de-xuat-minh.md` và `note-tv3.md` vào file rà soát, đã xóa 2026-12-31, xem mục 6); các chỗ còn trỏ tới file cũ đã sửa (config, phụ lục đo thăm dò). Còn thay đổi chưa commit và không thuộc newtask: `contract/telemetry_adapter.py`, `tests/test_sc3_two_checkers_agree.py`, `tests/test_telemetry_adapter.py` bị sửa, `tests/test_export_ppo_npz.py` mới. Cần biết của ai trước khi A8 commit.
+**Tình trạng (cập nhật 2026-12-31):** mục có dòng "Tình trạng" là đã kiểm trên repo (kể cả `origin/*`); mục không có là chưa bắt đầu (không thấy dấu hiệu trong repo; việc làm trên máy riêng thì không thấy được). Đã tích: A4, A5, A6 (code ở `origin/mạnh`, chưa vào `dev`), A8, B1. **Lưu ý tài liệu:** tài liệu của Thảo đã gộp ở commit `e40c8dd` (`checker.md` và `do-nen.md` vào `docs/design-system.md`, `de-xuat-minh.md` và `note-tv3.md` vào file rà soát, đã xóa 2026-12-31, xem mục 6); các chỗ còn trỏ tới file cũ đã sửa (config, phụ lục đo thăm dò).
 
 **Đợt không phải rào chắn.** Một mục bắt đầu ngay khi những mục nó cần đã xong, không đợi cả đợt. Trong Đợt A mọi mục đều không cần mục nào khác (trừ A3 cần Thảo cho phép chạy lab, A8 cần Thảo cho phép commit), nên cả 8 mục làm song song được.
 
@@ -99,12 +99,12 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Xong khi:** có số p95 và log.
   - **Tình trạng (2026-12-30):** Xong. 6 lượt benign-only 200 bước (3 đầu đêm, 3 cuối đêm), p95 Locust 35, 36, 36, 36, 36, 36 ms, `health_ok` = 1 ở 200/200 bước; số liệu thô và log ở `results/overnight_20261229/` (`summary_a3*_r*.json`, `episode_a3*_r*.csv`), tiêu chí viết trước ở `tieu_chi.txt` (T1). Một seed, một đêm, p95 cả episode. Nhật ký và #61, #62 ở `docs/progress.md`.
   - **Tình trạng (2026-12-31): bỏ tích.** Runner lúc đó chỉ chạy Locust ở `benign1`, nên 6 lượt trên đo ở nửa tải chuẩn (tải chuẩn: `benign1` và `benign2`, mỗi host 5 users, `config/experiment.yaml`). Số 35-36 ms giữ làm số đo 1 benign, không dùng làm nền chuẩn. Runner đã sửa (chưa chạy trên lab). Để tích lại: 3 lượt benign-only 200 bước với 2 benign (khoảng 51 phút).
-- [ ] **A6 · TV3 · Chặn TV2, TV3: Sửa sim**
+- [x] **A6 · TV3 · Chặn TV2, TV3: Sửa sim**
   - **Cần có:** không.
   - **Nhiệm vụ:** gia hạn timeout khi lệnh lặp (O23); lệch `latency_p95` (O25); đọc số môi trường A mới (O27, kèm quy ước lấy số từ khoảng `[min,max]`); `truncated` thay `terminated` (Y18).
   - **Bàn giao:** giao từng phần, không đợi xong cả bốn. Trước hết O23 và Y18 cho TV2 (giả định lớp nối sim với shield B4 chỉ cần hai điều này), kèm chỗ đọc bảng rule của sim (`_rules` trong `sim/env.py`: slot → [loại, giây còn lại]); O27 và O25 sau, cho TV3 (kịch bản sim B2).
   - **Xong khi:** `tests/test_sim_env.py` pass.
-  - **Tình trạng (2026-12-29):** Một phần. Xong: O27 phần đọc khoảng `[min,max]` (`np.mean`, commit `a482700`) và độ dài tấn công tính từ `attack_duration_s` ra 60 bước. Chưa: O23 (`sim/env.py:152` vẫn không gia hạn), Y18 (`sim/env.py:256` vẫn trả `terminated=True`); O25 chưa kiểm. **Cập nhật (2026-12-31):** `origin/mạnh` `4a0ddbf` đã sửa O23, Y18, O25 và đọc `attack_start_step` (chỉ đọc code, chưa chạy `tests/test_sim_env.py`); chưa vào `dev`.
+  - **Tình trạng (2026-12-29):** Một phần. Xong: O27 phần đọc khoảng `[min,max]` (`np.mean`, commit `a482700`) và độ dài tấn công tính từ `attack_duration_s` ra 60 bước. Chưa: O23 (`sim/env.py:152` vẫn không gia hạn), Y18 (`sim/env.py:256` vẫn trả `terminated=True`); O25 chưa kiểm. **Cập nhật (2026-12-31):** `origin/mạnh` `4a0ddbf` đã sửa O23, Y18, O25 và đọc `attack_start_step` (chỉ đọc code, chưa chạy `tests/test_sim_env.py`); chưa vào `dev`. **Xong trên `origin/mạnh` (2026-12-31):** `tests/test_sim_env.py` trên bản trích của `4a0ddbf`: 11 passed. Chưa vào `dev`, nên B2, B4, C1 chưa dùng được từ `dev`.
 - [x] **A8 · TV1 · Chặn TV2: Commit adapter PPO và docs**
   - **Cần có:** Thảo cho phép commit.
   - **Nhiệm vụ:** commit adapter PPO, `policy.npz`, golden, kết quả pilot, docs.
@@ -164,6 +164,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Bàn giao:** sim khớp lab, cho TV3 (train C1).
   - **Xong khi:** sim và lab cùng kịch bản (có test so tham số).
   - **Tình trạng (2026-12-29):** Chưa. Sim còn bốc điểm bắt đầu tấn công ngẫu nhiên ở bước 3–19, chưa khớp bước 21.
+  - **Tình trạng (2026-12-31):** Một phần, trên `origin/mạnh` `4a0ddbf` (chưa vào `dev`): lịch tấn công lấy từ config, HTTP flood 200 luồng, `lab_scenario` chọn slot theo seed, có test so tham số (pass, xem A6). Còn thiếu: tham số danh sách tổ hợp loại trừ của `make_scenario` (#63), phải có trước tag.
 - [ ] **B4 · TV2 · Chặn TV2, TV3 (sau freeze): Lớp nối sim với shield**
   - **Cần có:**
     - tên tham số bật/tắt từng SC (từ A5 · TV2).
@@ -329,7 +330,7 @@ Trạng thái đọc code ngày 2026-12-31 (`thảo`; `mạnh` `4a0ddbf` chỉ �
 
 | Mã | Còn phải làm | Task |
 |---|---|---|
-| O23, O25, O27, Y18 | Sim: gia hạn rule, latency theo probe, lịch tấn công, `truncated`. Đã sửa ở `mạnh` `4a0ddbf`, chờ vào `dev` và chạy test | A6 |
+| O23, O25, O27, Y18 | Sim: gia hạn rule, latency theo probe, lịch tấn công, `truncated`. Đã sửa ở `mạnh` `4a0ddbf`, test sim pass (2026-12-31), chờ vào `dev` | A6 |
 | O24 | `unblock` lên slot không có rule giống hệt `no_op` trong sim (cùng trạng thái, cùng reward), nên train lại riêng nó không có gì đẩy model chọn `no_op`. Cần nhóm quyết trước khi train: phạt nhỏ trong sim (đổi so với SPEC §10) hoặc chấp nhận và báo tỷ lệ `executed_id == 0`. Model sim cũ: 62-73% `unblock` | C1 |
 | O30 | Ba model và `docs/MANH_HANDOFF.md` thuộc sim đã thay; `meta.json` không ghi commit; lab chỉ so hash `model.zip` nên vẫn nạp được. Train lại, xuất `policy.npz` và golden, cập nhật handoff | C1 |
 | R5, Y12 | `sim/legacy_pilot/shield_manh.py` (`ShieldEnv`) không theo SPEC §7, không dùng; nối sim với `ShieldPipeline` | B4 |
