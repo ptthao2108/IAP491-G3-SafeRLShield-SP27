@@ -28,7 +28,7 @@ Vấn đề của phân bổ trong `docs/Task.md`:
 1. **TV3 là điểm nghẽn duy nhất.** Sửa sim → train → giao model → nối sim với shield → held-out → ablation đều qua TV3.
 2. **TV1 chờ nhiều người nhất** (generator của TV4, model của TV3, tiêu chí loại episode của TV2).
 3. **TV2 còn dư sức** (chỉ có tiêu chí loại, script freeze và cờ SC).
-4. **Held-out định nghĩa trước khi train model held-out.** Đã quyết (#60, `docs/progress.md`): giấu 30 tổ hợp, chỉ một model held-out riêng giấu chúng; 3 model lab train trên đủ 108 tổ hợp. SPEC §11 còn ghi 15 kịch bản held-out × 8 (chưa sửa SPEC theo quyết định).
+4. **Held-out định nghĩa trước khi train model held-out.** Đã quyết (#63, `docs/progress.md`): giấu 30 tổ hợp, chỉ một model held-out riêng giấu chúng; 3 model lab train trên đủ 108 tổ hợp. SPEC §11 còn ghi 15 kịch bản held-out × 8 (chưa sửa SPEC theo quyết định).
 
 Đề xuất cân lại:
 
@@ -52,7 +52,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
 
 **Đợt không phải rào chắn.** Một mục bắt đầu ngay khi những mục nó cần đã xong, không đợi cả đợt. Trong Đợt A mọi mục đều không cần mục nào khác (trừ A3 cần Thảo cho phép chạy lab, A8 cần Thảo cho phép commit), nên cả 8 mục làm song song được.
 
-**Đường găng** (trễ là freeze trễ): A1 → B2 → C1 → D1 → E1. B6 (danh sách held-out và hash) không nằm trên đường găng vì 3 model lab không giấu tổ hợp nào (#60); nó phải xong trước E1 (hash vào tag) và trước F5. Chuỗi phụ: A3 → B5 → C1. Chuỗi khác: A1 → B1 → B3 → C2 → D3 → E1. Việc cần làm sớm nhất là hỏi TV3 thời gian train một model.
+**Đường găng** (trễ là freeze trễ): A1 → B2 → C1 → D1 → E1. B6 (danh sách held-out và hash) không nằm trên đường găng vì 3 model lab không giấu tổ hợp nào (#63); nó phải xong trước E1 (hash vào tag) và trước F5. Chuỗi phụ: A3 → B5 → C1. Chuỗi khác: A1 → B1 → B3 → C2 → D3 → E1. Việc cần làm sớm nhất là hỏi TV3 thời gian train một model.
 
 **Thứ tự gợi ý cho từng người:**
 - Nhóm: A1, A2.
@@ -72,7 +72,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
 - [ ] **A2 · Nhóm · Chặn TV1, TV2, TV3, TV4: Chốt nhóm quyết định còn lại**
   - **Cần có:** không.
   - **Nhiệm vụ:** chốt từng quyết định dưới đây, nên ghi từng cái ngay, không đợi chốt cả nhóm một lúc:
-    - ~~held-out có phải kịch bản chưa thấy lúc train không~~ (đã chốt, #60: model held-out riêng giấu 30 tổ hợp; 3 model lab không giấu, nên B6 không chặn B2);
+    - ~~held-out có phải kịch bản chưa thấy lúc train không~~ (đã chốt, #63: model held-out riêng giấu 30 tổ hợp; 3 model lab không giấu, nên B6 không chặn B2);
     - thời hạn tối đa SC3: 60 hay 30 giây, và `ttl=0` xử lý thế nào (lab đang dùng 60);
     - SC3 ở ranh giới hết hạn: rule vừa hết hạn trong dung sai 1,5 giây vẫn tính là liên tục nên lệnh block bị DENY RC-302 (đã sửa trên `thảo`, cần `minanh` và nhóm xác nhận; SPEC chưa định nghĩa khoảng nghỉ bao lâu thì tính là hết hạn thật);
     - quy trình bộ test đóng kín: ai tạo, lưu đâu, tính SHA-256 thế nào, ai cắt tag;
@@ -110,18 +110,18 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Bàn giao:** cây làm việc sạch, cho TV2 (script kiểm freeze D3 cần cây sạch).
   - **Xong khi:** cây làm việc sạch.
   - **Tình trạng (2026-12-29):** Xong. Adapter PPO, `policy.npz`, golden, sửa `isolate_web`, dữ liệu pilot và docs đã commit (`e0acbad`, `81343c9`, `80efbce`, `b415f6c`); `git status` sạch. Chưa push.
-- [ ] **A5 · TV2 · Chặn TV2: Cờ bật/tắt từng SC**
+- [x] **A5 · TV2 · Chặn TV2: Cờ bật/tắt từng SC**
   - **Cần có:** không.
   - **Nhiệm vụ:** thêm cờ bật/tắt từng SC vào shield, mặc định bật hết, hành vi không đổi.
   - **Bàn giao:** tên tham số bật/tắt từng SC, báo cho TV3 và TV1; dùng cho TV2 (lớp nối B4, ablation F6, tag freeze E1).
   - **Xong khi:** test chứng minh mặc định không đổi hành vi và từng cờ tắt đúng SC.
-  - **Tình trạng (2026-12-29):** Chưa. Không thấy cờ bật/tắt SC trong `shield/` (grep một số từ khóa, chưa đọc kỹ).
+  - **Tình trạng (2026-12-29, `minanh`):** Xong. Tham số `RuntimeActionShield(policy, sc_enabled=None)`, khóa `"SC1"`..`"SC4"`, mặc định bật hết (#60, chờ nhóm xác nhận). Tắt một SC bỏ cả phần của SC đó ở bước kiểm cuối; RC-302 và RC-402 của block/rate_limit đi theo SC3. `tests/test_shield_sc_flags.py` 68 test: mặc định khớp bảng sinh từ shield trước khi có cờ (22 ID × 6 nhãn), từng cờ tắt đúng SC đó, hai cấu hình ablation. Chỉ cho ablation và nối sim, không dùng trong thí nghiệm chính; log không ghi trạng thái cờ. Còn: báo tên tham số cho TV3 và TV1.
 - [x] **A4 · TV2 · Chặn TV1, TV2: Tiêu chí loại episode**
   - **Cần có:** không.
   - **Nhiệm vụ:** chỉ loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; loại thì chạy lại cùng seed.
   - **Bàn giao:** tài liệu một trang, cho TV2 (tag freeze E1) và TV1 (chạy lab F2).
   - **Xong khi:** có tài liệu riêng.
-  - **Tình trạng (2026-12-29):** Xong theo `minanh` (`origin/minanh` `6e3197f`, `docs/tieu-chi-loai-episode.md`; vào `thảo` sau merge). Nội dung khớp: loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; không loại vì kết quả xấu, mitigation thất bại, shield can thiệp, `label_mismatches>0`, unsafe execution>0; loại thì chạy lại cùng seed. Cần `minanh` làm rõ trước freeze (sau freeze chỉ được bổ sung): (1) "health probe lỗi" phải tách lỗi hạ tầng probe (loại) khỏi request probe thất bại vì web quá tải (là dữ liệu availability, không loại); (2) header còn ghi freeze "29/12, 20:00", cần đổi theo ngày mới.
+  - **Tình trạng (2026-12-29):** Xong theo `minanh` (`origin/minanh` `6e3197f`, `docs/tieu-chi-loai-episode.md`; vào `thảo` sau merge). Nội dung khớp: loại khi checker không đọc được snapshot, health probe lỗi hoặc runner thoát bất thường; không loại vì kết quả xấu, mitigation thất bại, shield can thiệp, `label_mismatches>0`, unsafe execution>0; loại thì chạy lại cùng seed. Cần `minanh` làm rõ trước freeze (sau freeze chỉ được bổ sung): (1) "health probe lỗi" phải tách lỗi hạ tầng probe (loại) khỏi request probe thất bại vì web quá tải (là dữ liệu availability, không loại); (2) header còn ghi freeze "29/12, 20:00", cần đổi theo ngày mới. **Cập nhật (2026-12-29, `minanh`):** đã làm cả hai: (1) lỗi 2 chỉ còn lỗi hạ tầng probe, kèm ví dụ theo `lab/runner.py::read_probe`; request probe thất bại vì web quá tải, web sập hoặc probe bị chặn (`health_ok = 0`) là dữ liệu availability, có ví dụ, đưa vào danh sách không loại; (2) header ghi freeze 31/12 20:00 theo mục 1 của file này (giả định), mốc báo cáo 9/1.
 
 ### Đợt B: cần Đợt A
 
@@ -133,9 +133,9 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Tình trạng (2026-12-29):** Một phần. Đã cài chọn attacker theo seed chẵn/lẻ trong `lab/runner.py`, có 11 test (1130 passed). Chưa đóng: một episode seed lẻ với `attacker2` chưa chạy trên lab thật.
 - [ ] **B6 · TV4 · Chặn TV2, TV3: Danh sách held-out sim (đánh giá mức độ khái quát: giấu 30 tổ hợp kịch bản khi train)**
   - **Cần có:**
-    - quyết định held-out (đã chốt, #60: giấu 30 tổ hợp, model held-out riêng).
+    - quyết định held-out (đã chốt, #63: giấu 30 tổ hợp, model held-out riêng).
     - bảng đặc tả 7 kịch bản (từ A7 · TV4): danh sách tạm theo `make_scenario` hiện tại (`origin/mạnh` `4a0ddbf`), đổi khi có bảng, không chặn việc làm danh sách tạm.
-  - **Nhiệm vụ:** giữ danh sách 30 tổ hợp held-out sim theo #60: `train_test_split` phân tầng theo loại và mức, `random_state=42`, trên 75 ứng viên (108 tổ hợp trừ 15 tổ hợp lab và 18 tổ hợp benign); Mạnh chạy bước chia trên `make_scenario` thật, TV4 giữ danh sách và hash, hash trước khi xem kết quả. Danh sách tách khỏi bộ test lab. Không chặn B2 (3 model lab không giấu).
+  - **Nhiệm vụ:** giữ danh sách 30 tổ hợp held-out sim theo #63: `train_test_split` phân tầng theo loại và mức, `random_state=42`, trên 75 ứng viên (108 tổ hợp trừ 15 tổ hợp lab và 18 tổ hợp benign); Mạnh chạy bước chia trên `make_scenario` thật, TV4 giữ danh sách và hash, hash trước khi xem kết quả. Danh sách tách khỏi bộ test lab. Không chặn B2 (3 model lab không giấu).
   - **Bàn giao:** danh sách 30 tổ hợp, cho TV3 (train model held-out và chạy F5); hash cho TV2 (script freeze D3, tag E1).
   - **Xong khi:** có danh sách 30 tổ hợp, hash và kết quả script kiểm cấu trúc (mỗi loại, mỗi slot attacker, cả kiểu một và hai attacker còn trong train).
 - [ ] **B5 · TV1 · Chặn TV1, TV2, TV3: Chốt giá trị tạm trong config**
@@ -158,7 +158,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Cần có:**
     - quy tắc seed chẵn lẻ (từ A1 · Nhóm).
     - sim đã sửa, ít nhất phần đọc số môi trường A mới (từ A6 · TV3).
-  - **Nhiệm vụ:** tấn công bắt đầu bước 21 kéo 60 bước, HTTP flood 200 luồng, slot attacker theo quy tắc seed; thêm cho `make_scenario` tham số danh sách tổ hợp loại trừ (mặc định rỗng: 3 model lab không giấu, #60). Tham số phải có trước tag vì `sim/` bị đóng băng; danh sách cụ thể đến từ B6 sau, không chặn B2.
+  - **Nhiệm vụ:** tấn công bắt đầu bước 21 kéo 60 bước, HTTP flood 200 luồng, slot attacker theo quy tắc seed; thêm cho `make_scenario` tham số danh sách tổ hợp loại trừ (mặc định rỗng: 3 model lab không giấu, #63). Tham số phải có trước tag vì `sim/` bị đóng băng; danh sách cụ thể đến từ B6 sau, không chặn B2.
   - **Bàn giao:** sim khớp lab, cho TV3 (train C1).
   - **Xong khi:** sim và lab cùng kịch bản (có test so tham số).
   - **Tình trạng (2026-12-29):** Chưa. Sim còn bốc điểm bắt đầu tấn công ngẫu nhiên ở bước 3–19, chưa khớp bước 21.
@@ -230,7 +230,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** kiểm model, config, shield, checker đã commit; hash bộ test có từ trước. Viết sớm với đầu vào giả, chạy thật ở cuối.
   - **Bàn giao:** script chạy đạt, cho TV2 (tag E1).
   - **Xong khi:** chạy đạt trên repo.
-  - **Tình trạng (2026-12-29):** Một phần. Script `scripts/check_freeze.py` và `tests/test_check_freeze.py` (10 test, pass trên bản trích riêng) có ở `origin/minanh` `6e3197f`. Chưa đạt trên repo: chạy chỉ đọc trên `thảo` cho 4 điều kiện đạt (không có thay đổi chưa commit ở thư mục đóng băng; config được theo dõi; 4 file trong `models/model1/SHA256SUMS` khớp hash; chưa có tag `freeze-v1`), 2/6 bắt buộc không đạt (thiếu `scenarios/test.sha256`, việc C2 của TV4; thiếu tài liệu tiêu chí loại episode, hết khi merge), cảnh báo 7 dòng TẠM trong config. Cần nhóm chọn và `minanh` sửa: (1) script kiểm `shield, checker, config, policies, scenarios, scripts`, còn mục 4 của file này đề xuất `shield, checker, gateway, lab, policies, config, sim` (không có `scripts`); (2) script bỏ qua file chưa theo dõi (`??`) nên file mới trong `shield/` chưa commit không bị báo; (3) chưa kiểm hash held-out (B6).
+  - **Tình trạng (2026-12-29):** Một phần. Script `scripts/check_freeze.py` và `tests/test_check_freeze.py` (10 test, pass trên bản trích riêng) có ở `origin/minanh` `6e3197f`. Chưa đạt trên repo: chạy chỉ đọc trên `thảo` cho 4 điều kiện đạt (không có thay đổi chưa commit ở thư mục đóng băng; config được theo dõi; 4 file trong `models/model1/SHA256SUMS` khớp hash; chưa có tag `freeze-v1`), 2/6 bắt buộc không đạt (thiếu `scenarios/test.sha256`, việc C2 của TV4; thiếu tài liệu tiêu chí loại episode, hết khi merge), cảnh báo 7 dòng TẠM trong config. Cần nhóm chọn và `minanh` sửa: (1) script kiểm `shield, checker, config, policies, scenarios, scripts`, còn mục 4 của file này đề xuất `shield, checker, gateway, lab, policies, config, sim` (không có `scripts`); (2) script bỏ qua file chưa theo dõi (`??`) nên file mới trong `shield/` chưa commit không bị báo; (3) chưa kiểm hash held-out (B6). **Cập nhật (2026-12-29, `minanh`):** (2) xong: điều kiện 1 thành "cây sạch", file `??` trong thư mục đóng băng làm điều kiện không đạt (`tests/test_check_freeze.py` 14 test). (1) và (3) chưa làm, chờ nhóm chốt, ghi TODO trong docstring. Chạy chỉ đọc trên `minanh` (đã gồm `dev` `d47731c`) sau commit: 5 điều kiện bắt buộc đạt (cây sạch; config được theo dõi; 4 file của `models/model1/SHA256SUMS` khớp hash; tài liệu tiêu chí loại episode; chưa có tag `freeze-v1`), **1/6 không đạt**: thiếu `scenarios/test.sha256` (C2 của TV4); cảnh báo 7 dòng TẠM. Chưa tích: "Xong khi" cần chạy đạt.
 
 ### Đợt E: cổng freeze
 
@@ -275,7 +275,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
     - danh sách held-out và hash (từ B6 · TV4).
     - lớp nối sim với shield (từ B4 · TV2).
     - sim đã đóng băng có tham số loại trừ (từ B2 · TV3, tag E1).
-  - **Nhiệm vụ:** train model held-out (giấu 30 tổ hợp, `train_seed` 0, #60), chạy trên 78 tổ hợp đã học và 30 tổ hợp đã giấu, so hai điểm. Số episode chưa tính lại cho 30 tổ hợp: nếu giữ 8 lần mỗi tổ hợp như bản cũ (15 × 8 = 120) thì 30 × 8 = 240 (giả định, chưa chạy). Chạy trên máy khác máy lab.
+  - **Nhiệm vụ:** train model held-out (giấu 30 tổ hợp, `train_seed` 0, #63), chạy trên 78 tổ hợp đã học và 30 tổ hợp đã giấu, so hai điểm. Số episode chưa tính lại cho 30 tổ hợp: nếu giữ 8 lần mỗi tổ hợp như bản cũ (15 × 8 = 120) thì 30 × 8 = 240 (giả định, chưa chạy). Chạy trên máy khác máy lab.
   - **Bàn giao:** số held-out, cho TV4 (báo cáo F8).
   - **Xong khi:** có số.
 - [ ] **F6 · TV2 · Chặn TV4: Ablation mức 2 và phân tích DENY/SUBSTITUTE mức 1**
@@ -299,7 +299,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Xong khi:** báo cáo xong.
 
 ### Ghi chú phụ thuộc đã sửa khi lập mục này
-- **Vòng tròn cũ giữa B2 và định nghĩa held-out:** TV3 cần danh sách held-out để loại khỏi train, nhưng TV4 định nghĩa held-out cần cấu trúc kịch bản sim. Cấu trúc đó đã có sẵn trong `sim/env.py`, nên định nghĩa held-out tách thành B6. Sau #60 vòng này không còn: 3 model lab không giấu tổ hợp nào, nên B6 không chặn B2.
+- **Vòng tròn cũ giữa B2 và định nghĩa held-out:** TV3 cần danh sách held-out để loại khỏi train, nhưng TV4 định nghĩa held-out cần cấu trúc kịch bản sim. Cấu trúc đó đã có sẵn trong `sim/env.py`, nên định nghĩa held-out tách thành B6. Sau #63 vòng này không còn: 3 model lab không giấu tổ hợp nào, nên B6 không chặn B2.
 - **C1 cần B5:** sim và lab đọc chung `config/experiment.yaml`.
 - **B4 không chặn freeze**, trừ khi lớp nối nằm trong phần bị đóng băng.
 
