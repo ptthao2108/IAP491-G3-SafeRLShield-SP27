@@ -202,6 +202,7 @@ Trong một đợt, mục đứng trên chặn nhiều người hơn nên làm t
   - **Nhiệm vụ:** TV2 viết cách cài rule unmanaged và stress policy; TV1 chạy 6 episode (khoảng 1,7 giờ). Báo riêng, không tính là PPO.
   - **Bàn giao:** mẫu SC4 cho RQ1.
   - **Xong khi:** có mẫu SC4.
+  - **Tình trạng (2026-12-31, `minanh`):** Phần TV2 xong, chưa kiểm trên lab thật. `docs/stress-sc4-lab.md` (cách cài ở `inet saferl_defense`/`forward`, lệnh đề xuất chưa chạy, thời điểm cài sau `reset_lab` và trước snapshot bước 0, kỳ vọng DENY RC-401 mọi bước); `--policy stress_sc4 --shield` chạy được qua controller (slot mặc định S0, `tests/test_controller_stress_sc4.py` 15 test, gateway giả); #64 chờ nhóm. Chưa: bước tự động cài rule trong runner (chờ Q4(a), #53), TV1 chạy 6 episode. Không shield thì enforcer tự không gỡ rule unmanaged, nên chưa có mẫu "tắt shield thì vi phạm".
 
 ### Đợt D: cần Đợt C
 
