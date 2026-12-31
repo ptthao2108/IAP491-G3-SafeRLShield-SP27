@@ -1,0 +1,15 @@
+2026-12-29 23:21:25 START hash_ok commit=a0b9636+dirty
+23:38:32 a3s_r1 exit=0
+23:55:30 a3s_r2 exit=0
+00:12:28 a3s_r3 exit=0
+00:29:25 n20000_r1 exit=0
+00:46:23 s20000_r1 exit=0
+01:03:21 n20000_r2 exit=0
+01:20:18 s20000_r2 exit=0
+01:37:18 n20000_r3 exit=0
+01:54:15 s20000_r3 exit=0
+02:11:12 n20001_r1 exit=0
+02:28:09 a3e_r1 exit=0
+02:45:06 a3e_r2 exit=0
+03:02:03 a3e_r3 exit=0
+03:02:03 XONG hàng đợi
