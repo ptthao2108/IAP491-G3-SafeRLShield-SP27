@@ -25,6 +25,7 @@ import zlib
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+from lab.run_names import episode_taken, next_free
 from scripts import threshold_analysis as ta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -135,24 +136,28 @@ def read_power() -> str:
 
 
 def run_one(entry: Dict[str, Any], out_dir: str) -> Dict[str, Any]:
+    from lab.runner import BENIGN_HOSTS, LOCUST_OUT_HOST_DIR
+    # chọn tên trước khi gọi runner: chạy lại (thử lại, --resume) giữ lượt cũ và đọc đúng file của lượt mới
+    file_tag = next_free(entry["tag"], lambda t: os.path.exists(os.path.join(out_dir, f"{t}.log"))
+                         or episode_taken(t, out_dir, LOCUST_OUT_HOST_DIR, BENIGN_HOSTS))
     power_before, t0 = read_power(), time.monotonic()
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     try:
-        proc = subprocess.run(build_command(entry, out_dir), cwd=ROOT, env=env, capture_output=True,
+        proc = subprocess.run(build_command({**entry, "tag": file_tag}, out_dir), cwd=ROOT, env=env, capture_output=True,
                               timeout=EPISODE_TIMEOUT_S)
         rc, log = proc.returncode, (proc.stdout + proc.stderr).decode("utf-8", "replace")
     except subprocess.TimeoutExpired:
         rc, log = -1, f"quá {EPISODE_TIMEOUT_S}s"
-    with open(os.path.join(out_dir, f"{entry['tag']}.log"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, f"{file_tag}.log"), "w", encoding="utf-8") as f:
         f.write(log)
     power_after = read_power()
-    summary_path = os.path.join(out_dir, f"summary_{entry['tag']}.json")
+    summary_path = os.path.join(out_dir, f"summary_{file_tag}.json")
     summary: Optional[Dict[str, Any]] = None
     if rc == 0 and os.path.exists(summary_path):
         with open(summary_path, encoding="utf-8") as f:
             summary = json.load(f)
     valid = bool(summary and summary.get("valid")) and power_before == "sac" and power_after == "sac"
-    return {**entry, "returncode": rc, "wall_s": round(time.monotonic() - t0, 1), "power_before": power_before,
+    return {**entry, "file_tag": file_tag, "returncode": rc, "wall_s": round(time.monotonic() - t0, 1), "power_before": power_before,
             "power_after": power_after, "valid": valid, "summary": summary_path if summary else None,
             "csv": summary["step_csv"] if summary else None}
 
