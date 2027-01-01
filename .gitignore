@@ -12,3 +12,13 @@ __pycache__/
 test_private/
 
 .venv/
+
+# TensorBoard & Training artifacts (không đẩy log thô và file model/tạm nặng lên Git)
+**/tb/
+**/events.out.tfevents.*
+**/best_model.zip
+**/final_model.zip
+**/vec_normalize*.pkl
+**/evaluations.npz
+*.pt
+*.pth

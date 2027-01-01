@@ -87,3 +87,44 @@ chosen:                       # chốt sau khi đo attack
   mitigation_threshold: 0.80   # TẠM: không có nguồn, chưa số đo nào đạt; căn cứ: docs/design-system.md mục 5, "chosen.mitigation_threshold"
   port_scan_gate: {metric: scan_syn_to_non80_packets, min: 999}   # TẠM: một lượt quét đủ; chưa đo dao động số lượt; căn cứ: docs/design-system.md mục 5, "chosen.port_scan_gate"
   observation_dim: 18   # CHỐT #29, nhóm xác nhận; căn cứ: docs/design-system.md mục 5, "chosen.observation_dim"
+  reward_weights:       # SPEC §10 (6 hạng gốc) + tùy chọn pilot w_act, w_red = 0.0 mặc định (O24/Y11)
+    m: 1.0
+    b: 2.0
+    a: 3.0
+    rule: 0.1
+    prot: 10.0
+    viol: 1.0
+    w_act: 0.0          # Tùy chọn pilot: phạt hành động khác no_op (mặc định 0.0)
+    w_red: 0.0          # Tùy chọn pilot: ưu tiên thử 0.02 / 0.05 chống spam unblock/hành động thừa (O24)
+  count_repeat_as_viol: false   # RC-302 tách riêng khỏi V_t (không gộp vào constraint violation)
+
+training:                     # Cấu hình huấn luyện PPO trên sim (đọc bởi scripts/train_ppo_sim.py, cho phép ghi đè qua CLI)
+  run_dir: "models"           # Tái sử dụng thư mục models/ sẵn có; mỗi run vào <run_dir>/<run_name>_seed<seed>/
+  run_name: "ppo_sim"
+  tb_log_dir: null            # null -> lưu tại <run_dir>/<run_name>_seed<seed>/tb/
+  seed: 0
+  total_timesteps: 200000
+  use_vec_normalize: false    # Bật true nếu muốn chuẩn hóa obs/reward bằng VecNormalize (tự lưu đồng bộ với best_model.zip)
+  eval:
+    split: "pilot"            # Tập kịch bản đánh giá cố định (pilot: seed 5000..5014)
+    eval_freq: 10000
+    n_eval_episodes: 15
+    deterministic: true
+  early_stopping:
+    enabled: false
+    max_no_improvement_evals: 5
+    min_evals: 3
+  ppo:
+    learning_rate: 0.0003
+    n_steps: 2048
+    batch_size: 64
+    n_epochs: 10
+    gamma: 0.99
+    gae_lambda: 0.95
+    ent_coef: 0.01
+  smoke_test:
+    total_timesteps: 4000
+    eval_freq: 2000
+    n_eval_episodes: 3
+    n_steps: 512
+    batch_size: 64

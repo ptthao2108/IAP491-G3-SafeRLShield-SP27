@@ -1,0 +1,11 @@
+# Dependencies cho Simulation, PPO training & TensorBoard (CPU-only ổn định, tách khỏi requirements.txt runtime lab)
+# Nếu muốn cài PyTorch bản CPU gọn nhẹ trước:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+numpy>=1.26.0
+pyyaml>=6.0
+gymnasium>=1.0.0
+torch>=2.1.0
+stable-baselines3>=2.3.0
+tensorboard>=2.14.0
+pandas>=2.0.0
