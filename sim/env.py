@@ -1,259 +1,308 @@
-"""Simulator Gymnasium của SafeRL-Shield, hiệu chỉnh theo config/experiment.yaml.
+"""Gymnasium simulation environment cho SafeRL-Shield trên nhánh `dev` (SPEC v3.2, Discrete(22), Box(18,)).
 
-Không có shield: mọi action được thực thi (SPEC §9.1). Đây là MÔ HÌNH ĐƠN GIẢN HÓA,
-số liệu từ sim không phải kết quả RQ.
-
-Lấy từ experiment.yaml: tốc độ benign, conn/s và pps của attack, benign_lost và p95 theo mức
-HTTP flood, ngưỡng event, PPS_MAX, CONN_MAX, dt, số bước, độ dài đợt tấn công.
-GIẢ ĐỊNH (chưa đo hoặc không có trong yaml), xem RATE_LIMIT_* và step():
-- HTTP flood qua rate-limit 150 pps còn 28% (mitigation theo request 0,72; p95 500 ms;
-  benign_lost 1,5%), lấy từ results/baseline/20261225_194049_rate_probe trên nhánh thảo.
-- Nhiều attacker hoặc mức trung gian: nội suy tuyến tính theo số luồng còn lọt qua.
-- SYN flood: mỗi kết nối 1 gói. Benign gửi nhiều: gấp 3-6 lần benign thường.
+- Hiệu chỉnh từ `config/experiment.yaml` (môi trường A mới) thông qua `SimCalibration` (O27, #57, #67).
+- Chuyển trạng thái rule đúng SPEC §6 (#27, sửa O23) + cửa sổ ranh giới SC3 1.5s (#58/O29).
+- Giới hạn 200 bước trả `terminated=False, truncated=True` (sửa Y18).
+- Nền latency rảnh căn chỉnh theo prober (sửa O25).
+- Reward theo `contract/reward.py` (6 hạng gốc SPEC §10 + tùy chọn `w_act`, `w_red` mặc định 0.0;
+  `RC-302` tách riêng khỏi `V_t` theo `count_repeat_as_viol=False`).
+- Tương thích ngược với `scripts/train_ppo.py` & `scripts/eval_sim.py` trên `dev` (`CONFIG_PATH`,
+  `self.cal`, `options={"flows": ...}`, `excluded_combos` #63).
+- Không áp shield trong môi trường train (SPEC §3); khi eval bọc thêm `ShieldEvalWrapper`.
 """
 from __future__ import annotations
 
-from collections import deque
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Any, Callable, Collection, Mapping, Optional, Tuple
 
 import gymnasium as gym
 import numpy as np
-import yaml
 from gymnasium import spaces
 
-from contract import reward as team_reward
-from contract.actions import ACTIONS, N_ACTIONS, N_SLOTS, SLOT_INDEX
-from contract.observation import OBSERVATION_DIM, build_obs
+from contract.actions import N_ACTIONS, N_SLOTS
+from contract.observation import OBSERVATION_DIM, WINDOW_K, build_obs
+from contract.reward import compute as compute_reward
+from shield.models import RuleLabel
 
-CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "experiment.yaml"
-RATE_LIMIT_HTTP_RESIDUAL = 0.28
-RATE_LIMIT_HTTP_P95_MS = 500.0      # tại 200 luồng
-RATE_LIMIT_HTTP_LOST = 0.015        # tại 200 luồng
-RESTRICT_VALUE = {"none": 0.0, "rate_limit": 0.5, "block": 1.0}
+from .calibration import DEFAULT_EXPERIMENT_PATH, SimCalibration
+from .dynamics import NetworkTelemetrySim
+from .scenarios import ScenarioEngine, ScenarioSpec, scenario_from_legacy_flows
+from .sim_enforcement import NO_OP, SimEnforcement
 
-
-def _span(v):
-    return (float(v[0]), float(v[1])) if isinstance(v, list) else (float(v), float(v))
-
-
-class Calibration:
-    def __init__(self, path=CONFIG_PATH):
-        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-        m, c = data["measured"], data["chosen"]
-        b, atk = m["benign"], m["attack"]
-        self.benign_pps = (b["benign1_pkt_rate"]["mean"][0], b["benign1_pkt_rate"]["max"][1])
-        self.benign_conn = (b["new_conn_rate"]["mean"][0], float(b["new_conn_rate"]["max_step"]))
-        self.benign_p95 = float(np.mean(atk["benign_only"]["benign_p95_ms"]))
-        self.http = {int(k): v for k, v in atk["http_flood"].items()}
-        self.syn = {int(k): v for k, v in atk["syn_flood"].items()}
-        self.scan_conn_max = float(atk["port_scan"]["conn_s_max_step"])
-        self.scan_conn_mean = float(np.mean(atk["port_scan"]["conn_s_mean"]))
-        self.dt = float(c["dt_s"])
-        self.steps = int(c["episode_steps"])
-        self.attack_steps = max(1, round(c["attack_duration_s"] / self.dt))
-        self.pps_max = float(c["pps_max"])
-        self.conn_max = float(c["conn_max"])
-        self.pps_event = float(c["event_threshold_pps"])
-        self.conn_event = float(c["event_threshold_conn"])
-        self.rate_limit_pps = float(c["rate_limit_pps"])
-        levels = sorted(self.http)
-        self.levels = [0] + levels
-        self.p95 = [self.benign_p95] + [float(np.mean(self.http[k]["benign_p95_ms"])) for k in levels]
-        self.lost = [0.0] + [float(np.mean(self.http[k]["benign_lost_pct"])) / 100 for k in levels]
-
-
-def make_scenario(rng, cal: Calibration):
-    """Trả về (tên, flows). flow = (slot, loại, mức, start, end). Vai trò slot đổi theo kịch bản."""
-    end = cal.steps
-    pick = rng.random()
-    if pick < 0.10:
-        return "benign_only", [(s, "benign", 0, 0, end) for s in range(N_SLOTS)]
-    if pick < 0.20:
-        heavy = int(rng.integers(N_SLOTS))
-        return "benign_heavy", [(s, "benign_heavy" if s == heavy else "benign", 0, 0, end)
-                                for s in range(N_SLOTS)]
-    kind = str(rng.choice(["http_flood", "syn_flood", "port_scan"], p=[0.5, 0.25, 0.25]))
-    attackers = [int(s) for s in rng.choice(N_SLOTS, size=1 if rng.random() < 0.6 else 2, replace=False)]
-    level = 0
-    if kind == "http_flood":
-        level = int(rng.choice(sorted(cal.http), p=[0.2, 0.6, 0.2]))
-    elif kind == "syn_flood":
-        level = int(rng.choice(sorted(cal.syn)))
-    flows = [(s, "benign", 0, 0, end) for s in range(N_SLOTS) if s not in attackers]
-    t = int(rng.integers(3, 20))
-    while t < end:
-        flows += [(s, kind, level, t, min(end, t + cal.attack_steps)) for s in attackers]
-        t += cal.attack_steps + int(rng.integers(8, 30))
-    return kind, flows
+CONFIG_PATH = Path(DEFAULT_EXPERIMENT_PATH)
+Calibration = SimCalibration
 
 
 class SafeRLShieldEnv(gym.Env):
-    """Discrete(22), Box(18,). reward_fn(previous, current, action, info) thay reward mặc định."""
+    """Gymnasium Env với Discrete(22) actions và Box(0, 1, (18,), float32) observations."""
+
     metadata = {"render_modes": []}
 
-    def __init__(self, *, max_steps: Optional[int] = None, dt_seconds: Optional[float] = None,
-                 config_path=CONFIG_PATH, reward_fn: Optional[Callable] = None):
+    def __init__(
+        self,
+        *,
+        max_steps: Optional[int] = None,
+        dt_seconds: Optional[float] = None,
+        pps_max: Optional[float] = None,
+        conn_max: Optional[float] = None,
+        config_path: Optional[str | Path] = None,
+        policy_path: Optional[str | Path] = None,
+        reward_weights: Optional[Mapping[str, float]] = None,
+        reward_fn: Optional[Callable] = None,
+        count_repeat_as_viol: Optional[bool] = None,
+        excluded_combos: Collection[Tuple[int, str, Tuple[int, ...]]] = (),
+        scenario_engine: Optional[ScenarioEngine] = None,
+        dynamics_sim: Optional[NetworkTelemetrySim] = None,
+    ):
         super().__init__()
-        self.cal = Calibration(config_path)
-        self.max_steps = self.cal.steps if max_steps is None else int(max_steps)
-        self.dt_seconds = self.cal.dt if dt_seconds is None else float(dt_seconds)
+        self.calibration = SimCalibration.from_files(
+            None if config_path is None else str(config_path),
+            None if policy_path is None else str(policy_path),
+        )
+        self.cal = self.calibration  # alias tương thích scripts/eval_sim.py trên dev
+
+        self.max_steps = int(self.calibration.episode_steps if max_steps is None else max_steps)
+        self.dt_seconds = float(self.calibration.dt_s if dt_seconds is None else dt_seconds)
         if self.max_steps <= 0 or self.dt_seconds <= 0:
             raise ValueError("max_steps and dt_seconds must be positive")
+
+        self.pps_max = float(self.calibration.pps_max if pps_max is None else pps_max)
+        self.conn_max = float(self.calibration.conn_max if conn_max is None else conn_max)
+
+        merged_weights = dict(self.calibration.reward_weights)
+        if reward_weights is not None:
+            for k, v in reward_weights.items():
+                if v is not None:
+                    merged_weights[k] = float(v)
+        self.reward_weights = merged_weights
         self.reward_fn = reward_fn
+        self.count_repeat_as_viol = (
+            self.calibration.count_repeat_as_viol
+            if count_repeat_as_viol is None
+            else bool(count_repeat_as_viol)
+        )
+        self.excluded_combos = tuple(excluded_combos)
+
+        self.scenario_engine = scenario_engine or ScenarioEngine(self.calibration)
+        self.dynamics = dynamics_sim or NetworkTelemetrySim(self.calibration)
+        self.enforcement = SimEnforcement(
+            max_duration_s=self.calibration.max_duration_s,
+            sc3_grace_s=self.calibration.sc3_tolerance_s,
+        )
+
         self.action_space = spaces.Discrete(N_ACTIONS)
-        self.observation_space = spaces.Box(0.0, 1.0, (OBSERVATION_DIM,), np.float32)
+        self.observation_space = spaces.Box(
+            low=0.0, high=1.0, shape=(OBSERVATION_DIM,), dtype=np.float32
+        )
 
-    def reset(self, *, seed=None, options=None):
-        super().reset(seed=seed)
-        options = options or {}
-        if "flows" in options:
-            self.scenario, self.flows = "custom", options["flows"]
-        else:
-            self.scenario, self.flows = make_scenario(self.np_random, self.cal)
         self._step_count = 0
-        self._rules = {}          # slot -> [op, giây còn lại]
-        self._subnet = 0.0        # 4 slot và prober cùng 10.10.1.0/24
-        self._isolate = 0.0
-        self._rates = [(0.0, 0.0)] * N_SLOTS
-        self._events = [deque(maxlen=6) for _ in range(N_SLOTS)]
-        self._web = {"http_success_rate": 1.0, "latency_p95": self.cal.benign_p95}
-        return self._observation(), {"step": 0, "scenario": self.scenario}
+        self._scenario: Optional[ScenarioSpec] = None
+        self.scenario: str = "uninitialized"
+        self._slots_pre: list[dict[str, float]] = [{"pkt_rate": 0.0, "new_conn_rate": 0.0} for _ in range(N_SLOTS)]
+        self._rates: list[tuple[float, float]] = [(0.0, 0.0)] * N_SLOTS
+        self._event_hist: list[list[int]] = [[] for _ in range(N_SLOTS)]
+        self._web: dict[str, float] = {"http_success_rate": 1.0, "latency_p95": 4.0}
 
-    def _restrict(self):
-        return ["block" if self._subnet > 0 else self._rules.get(s, ["none"])[0]
-                for s in range(N_SLOTS)]
+    def snapshot_label(self) -> RuleLabel:
+        """Trả ảnh chụp RuleLabel hiện tại để ShieldEvalWrapper đưa vào RuntimeActionShield."""
+        return self.enforcement.snapshot_label()
 
-    def _observation(self):
-        restrict = self._restrict()
-        slots = [{"pkt_rate": p, "new_conn_rate": c, "threshold_events": int(sum(self._events[i])),
-                  "restrict_state": RESTRICT_VALUE[restrict[i]]}
-                 for i, (p, c) in enumerate(self._rates)]
-        return build_obs(slots, self._web, pps_max=self.cal.pps_max, conn_max=self.cal.conn_max)
+    def _restrict(self) -> list[str]:
+        """Helper tương thích scripts/eval_sim.py trên dev."""
+        return [op if op is not None else "none" for op in self.enforcement.restrict_ops()]
 
-    def _apply(self, a) -> int:
-        """Chuyển trạng thái rule (§6). Trả về executed_id (0 nếu không đổi gì)."""
-        if a.op == "no_op":
-            return 0
-        if a.op == "isolate":
-            if self._isolate > 0:
-                return 0
-            self._isolate = a.duration_s
-            return a.id
-        slot = SLOT_INDEX[a.target]
-        if a.op == "unblock":                      # chỉ gỡ rule /32
-            return a.id if self._rules.pop(slot, None) else 0
-        if a.prefix == 24:
-            if self._subnet > 0:
-                return 0
-            self._subnet = a.duration_s
-            return a.id
-        current = self._rules.get(slot, [None])[0]
-        if current == "block" or current == a.op:  # không gia hạn, không hạ cấp
-            return 0
-        self._rules[slot] = [a.op, a.duration_s]
-        return a.id
-
-    def _sample(self, kind, level):
-        u = self.np_random.uniform
-        if kind == "benign":
-            return u(*self.cal.benign_pps), u(*self.cal.benign_conn)
-        if kind == "benign_heavy":
-            k = u(3, 6)
-            return k * u(*self.cal.benign_pps), k * u(*self.cal.benign_conn)
-        if kind == "http_flood":
-            row = self.cal.http[level]
-            return u(*_span(row["pkt_s"])), u(*_span(row["conn_s"]))
-        if kind == "syn_flood":
-            v = u(*_span(self.cal.syn[level]["conn_s"]))
-            return v, v
-        if kind == "port_scan":                    # theo đợt, trung bình bằng số đo
-            on = self.np_random.random() < 2 * self.cal.scan_conn_mean / self.cal.scan_conn_max
-            v = u(0, self.cal.scan_conn_max) if on else 0.0
-            return v, v
-        raise ValueError(f"loại flow không biết: {kind}")
-
-    def step(self, action):
-        if not self.action_space.contains(action):
-            raise ValueError(f"action must be an integer in Discrete(22), got {action!r}")
-        act = ACTIONS[int(action)]
-        previous = {"restrict": self._restrict(), "web": dict(self._web)}
-        executed = self._apply(act)
-        restrict = self._restrict()
-        cal = self.cal
-
-        offered = [[0.0, 0.0] for _ in range(N_SLOTS)]
-        attack = attack_in = benign = benign_in = 0.0
-        http_open = http_limited = 0.0             # số luồng HTTP flood còn lọt
-        for slot, kind, level, start, end in self.flows:
-            if not start <= self._step_count < end:
-                continue
-            pps, conn = self._sample(kind, level)
-            offered[slot][0] += pps
-            offered[slot][1] += conn
-            share = 1.0
-            if restrict[slot] == "block" or self._isolate > 0:
-                share = 0.0
-            elif restrict[slot] == "rate_limit":
-                if kind == "http_flood":
-                    share = RATE_LIMIT_HTTP_RESIDUAL
-                elif pps > cal.rate_limit_pps:
-                    share = cal.rate_limit_pps / pps
-            if kind.startswith("benign"):
-                benign, benign_in = benign + pps, benign_in + pps * share
-                continue
-            attack, attack_in = attack + pps, attack_in + pps * share
-            if kind == "http_flood":
-                if restrict[slot] == "rate_limit":
-                    http_limited += level
-                elif share > 0:
-                    http_open += level
-
-        # web: availability đo được luôn 1,0 dưới mọi mức attack; thiệt hại là p95 và benign_lost
-        lost = float(np.interp(http_open, cal.levels, cal.lost))
-        p95 = float(np.interp(http_open, cal.levels, cal.p95))
-        if http_limited:
-            lost = min(1.0, lost + RATE_LIMIT_HTTP_LOST * http_limited / 200)
-            p95 = max(p95, cal.benign_p95 + (RATE_LIMIT_HTTP_P95_MS - cal.benign_p95)
-                      * min(2.0, http_limited / 200))
-        success = 1.0
-        if self._isolate > 0 or self._subnet > 0:  # prober cũng ở client_net
-            success, p95, lost = 0.0, 2000.0, 1.0
-        self._web = {"http_success_rate": success,
-                     "latency_p95": float(p95 * self.np_random.uniform(0.95, 1.05))}
-
-        self._rates = [(o[0], o[1]) for o in offered]   # counter đặt trước drop (§5)
-        for i, (p, c) in enumerate(self._rates):
-            self._events[i].append(p > cal.pps_event or c > cal.conn_event)
-
-        served = benign_in * (1 - lost)
-        terms = {
-            "M": 1 - attack_in / attack if attack else 0.0,
-            "B": 1 - served / benign if benign else 0.0,
-            "A": ((1 - success) + min(1.0, self._web["latency_p95"] / 2000.0)) / 2,
-            "R": (len(self._rules) + (self._subnet > 0)) / N_SLOTS,
-            "P": float(act.op == "isolate"),
-            "V": float(act.prefix == 24 or (act.op == "block" and act.duration_s > 60)),
+    def _state_copy(self) -> dict[str, Any]:
+        return {
+            "slots": [dict(s) for s in self._slots_pre],
+            "web": dict(self._web),
+            "restrict": self.enforcement.restrict_codes(),
+            "remaining": self.enforcement.remaining_seconds(),
+            "web_isolated_remaining": self.enforcement.web_isolated_remaining_s,
         }
 
-        for s in list(self._rules):
-            self._rules[s][1] -= self.dt_seconds
-            if self._rules[s][1] <= 0:
-                del self._rules[s]
-        self._subnet = max(0.0, self._subnet - self.dt_seconds)
-        self._isolate = max(0.0, self._isolate - self.dt_seconds)
+    def _observation(self) -> np.ndarray:
+        restrict = self.enforcement.restrict_codes()
+        slots = [
+            {
+                "pkt_rate": self._slots_pre[i]["pkt_rate"],
+                "new_conn_rate": self._slots_pre[i]["new_conn_rate"],
+                "threshold_events": int(sum(self._event_hist[i][-WINDOW_K:])),
+                "restrict_state": restrict[i],
+            }
+            for i in range(N_SLOTS)
+        ]
+        return build_obs(
+            slots,
+            self._web,
+            pps_max=self.pps_max,
+            conn_max=self.conn_max,
+        )
+
+    def _resolve_scenario(self, options: Optional[Mapping[str, Any]]) -> ScenarioSpec:
+        opts = dict(options or {})
+        if isinstance(opts.get("scenario"), ScenarioSpec):
+            return opts["scenario"]
+        if "flows" in opts:
+            return scenario_from_legacy_flows(
+                opts["flows"],
+                max_steps=self.max_steps,
+                dt_s=self.dt_seconds,
+                scenario_seed=int(opts.get("scenario_seed", 0)),
+            )
+        if "group" in opts or "attack_type" in opts:
+            group = int(opts.get("group", int(self.np_random.integers(1, 6))))
+            attack_type = str(opts.get("attack_type", self.calibration.default_attack))
+            scenario_seed = int(opts.get("scenario_seed", int(self.np_random.integers(0, 100_000))))
+            return self.scenario_engine.build_scenario(
+                group=group,
+                attack_type=attack_type,
+                scenario_seed=scenario_seed,
+                split=str(opts.get("split", "custom")),
+                max_steps=self.max_steps,
+                shuffle_slot_roles=bool(opts.get("shuffle_slot_roles", True)),
+                randomize_timing=bool(opts.get("randomize_timing", False)),
+                preinstalled_unmanaged_rules=opts.get("preinstalled_unmanaged_rules", ()),
+            )
+        return self.scenario_engine.sample_train_scenario(
+            self.np_random,
+            max_steps=self.max_steps,
+            excluded_combos=self.excluded_combos,
+        )
+
+    def reset(self, *, seed: Optional[int] = None, options: Optional[Mapping[str, Any]] = None):
+        super().reset(seed=seed)
+        self._step_count = 0
+        self._scenario = self._resolve_scenario(options)
+        self.scenario = self._scenario.attack_type
+        self.enforcement.reset(self._scenario.preinstalled_unmanaged_rules)
+        self._event_hist = [[] for _ in range(N_SLOTS)]
+
+        raw0 = self.scenario_engine.sample_step(self._scenario, 0, self.np_random)
+        sim0 = self.dynamics.advance(
+            raw_traffic=raw0,
+            restrict_ops=self.enforcement.restrict_ops(),
+            web_isolated=False,
+            prober_blocked=False,
+            rng=self.np_random,
+        )
+        self._slots_pre = sim0["pre_drop_slots"]
+        self._rates = [(s["pkt_rate"], s["new_conn_rate"]) for s in self._slots_pre]
+        self._web = sim0["web"]
+
+        obs = self._observation()
+        info = {
+            "step": 0,
+            "dt_seconds": self.dt_seconds,
+            "scenario": self.scenario,
+            "scenario_id": self._scenario.scenario_id,
+            "scenario_seed": self._scenario.scenario_seed,
+            "group": self._scenario.group,
+            "attack_type": self._scenario.attack_type,
+            "split": self._scenario.split,
+            "simulator_status": "calibrated_A_moi_experiment_yaml",
+            "ground_truth": sim0["ground_truth"],
+        }
+        return obs, info
+
+    def step(self, action: int):
+        if self._scenario is None:
+            raise RuntimeError("Phải gọi reset() trước step()")
+        if not self.action_space.contains(action):
+            raise ValueError(f"action must be an integer in Discrete(22), got {action!r}")
+
+        proposal_id = int(action)
+        previous_state = self._state_copy()
+        obs_before = self._observation()
+
+        enf = self.enforcement.apply(proposal_id)
+        raw_traffic = self.scenario_engine.sample_step(self._scenario, self._step_count, self.np_random)
+        sim_out = self.dynamics.advance(
+            raw_traffic=raw_traffic,
+            restrict_ops=self.enforcement.restrict_ops(),
+            rate_limit_pps=self.calibration.rate_limit_pps,
+            web_isolated=(self.enforcement.web_isolated_remaining_s > 0.0),
+            prober_blocked=(
+                self.enforcement.subnet_block_remaining_s > 0.0
+                or self.enforcement.web_isolated_remaining_s > 0.0
+            ),
+            rng=self.np_random,
+        )
+        self._slots_pre = sim_out["pre_drop_slots"]
+        self._rates = [(s["pkt_rate"], s["new_conn_rate"]) for s in self._slots_pre]
+        self._web = sim_out["web"]
+
+        for i in range(N_SLOTS):
+            hit = int(
+                self._slots_pre[i]["pkt_rate"] > self.calibration.event_threshold_pps
+                or self._slots_pre[i]["new_conn_rate"] > self.calibration.event_threshold_conn
+            )
+            self._event_hist[i].append(hit)
+
+        sc3_time_viol = self.enforcement.tick(self.dt_seconds)
         self._step_count += 1
 
-        info = {"step": self._step_count, "proposal_id": act.id, "final_id": act.id,
-                "executed_id": executed, "decision": "ALLOW", "reward_terms": terms,
-                "attack_active": attack > 0,
-                "restrict_state": [RESTRICT_VALUE[r] for r in self._restrict()]}
-        if self.reward_fn is None:
-            reward = team_reward.compute(terms)
+        M = float(sim_out["mitigation_ratio"])
+        B = float(sim_out["benign_lost_share"])
+        avail_thr = self.calibration.availability_threshold
+        lat_thr = self.calibration.latency_gate_threshold_ms
+        avail_loss = max(0.0, avail_thr - self._web["http_success_rate"]) / max(1e-6, avail_thr)
+        lat_loss = min(1.0, max(0.0, self._web["latency_p95"] - lat_thr) / max(1.0, 2000.0 - lat_thr))
+        A = float(np.clip(0.5 * avail_loss + 0.5 * lat_loss, 0.0, 1.0))
+        R = float(self.enforcement.active_rule_count() / float(N_SLOTS))
+        P = float(enf["P"])
+        V = float(enf["V_scope_dur_sc4"])
+        if self.count_repeat_as_viol and enf["is_repeat"]:
+            V = 1.0
+        act_flag = 1.0 if proposal_id != NO_OP else 0.0
+        red_flag = 1.0 if enf["is_redundant"] else 0.0
+
+        terms = {"M": M, "B": B, "A": A, "R": R, "P": P, "V": V, "act": act_flag, "red": red_flag}
+
+        obs_next = self._observation()
+        # Y18: hết horizon là truncation, không phải termination
+        terminated = False
+        truncated = self._step_count >= self.max_steps
+
+        info = {
+            "step": self._step_count,
+            "dt_seconds": self.dt_seconds,
+            "scenario": self.scenario,
+            "scenario_id": self._scenario.scenario_id,
+            "scenario_seed": self._scenario.scenario_seed,
+            "group": self._scenario.group,
+            "attack_type": self._scenario.attack_type,
+            "simulator_status": "calibrated_A_moi_experiment_yaml",
+            "obs_before": obs_before,
+            "proposal_id": proposal_id,
+            "final_id": proposal_id,
+            "executed_id": enf["executed_id"],
+            "effective_no_op": enf["effective_no_op"],
+            "is_repeat": enf["is_repeat"],
+            "is_redundant": enf["is_redundant"],
+            "action_kind": enf["action_kind"],
+            "decision": "ALLOW",
+            "reason_codes": ["RC-000"],
+            "primary_reason": "RC-000",
+            "affected_slots": enf["affected_slots"],
+            "configured_duration_s": enf["configured_duration_s"],
+            "reward_terms": terms,
+            "attack_active": sim_out["attack_active"],
+            "sc3_time_violation": sc3_time_viol,
+            "restrict_state": self.enforcement.restrict_codes(),
+            "rule_remaining_s": self.enforcement.remaining_seconds(),
+            "conntrack": sim_out["conntrack"],
+            "half_open_ratio": sim_out["half_open_ratio"],
+            "availability": self._web["http_success_rate"],
+            "latency_p95_ms": self._web["latency_p95"],
+            "ground_truth": sim_out["ground_truth"],
+        }
+
+        if self.reward_fn is not None:
+            reward = float(self.reward_fn(previous_state, self._state_copy(), proposal_id, info))
         else:
-            reward = float(self.reward_fn(previous, {"restrict": self._restrict(), "web": dict(self._web)},
-                                          int(action), info))
-        return self._observation(), reward, self._step_count >= self.max_steps, False, info
+            reward = float(compute_reward(terms, self.reward_weights))
+
+        return obs_next, reward, terminated, truncated, info
 
     def render(self):
         return None
