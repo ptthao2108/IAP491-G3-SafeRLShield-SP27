@@ -1,0 +1,69 @@
+{
+  "total_files": 15,
+  "valid_episodes": 15,
+  "invalid_episodes": 0,
+  "benign_baselines": {},
+  "note": "n=3 chỉ mang ý nghĩa mô tả (SPEC §11); benign_impact giữ nguyên số âm theo SPEC §12.",
+  "rows": [
+    {
+      "scenario_code": "http_flood",
+      "attack_type": "http_flood",
+      "method": "noop",
+      "n": 9,
+      "roles_sources": [
+        "legacy_fields"
+      ],
+      "rq2_mitigation_mean": 0.0,
+      "rq2_mitigation_std": 0.0134,
+      "rq2_note": "ok",
+      "rq3_benign_impact_mean": null,
+      "rq3_benign_impact_std": null,
+      "rq3_benign_error_rate": 0.0,
+      "rq3_availability_mean": 1.0,
+      "rq3_availability_std": 0.0,
+      "rq3_benign_p95_ms_mean": 746.6667,
+      "rq3_benign_p95_ms_std": 14.1421,
+      "rq3_probe_p95_ms_mean": 765.1912
+    },
+    {
+      "scenario_code": "http_flood",
+      "attack_type": "http_flood",
+      "method": "ppo_noshield",
+      "n": 3,
+      "roles_sources": [
+        "legacy_fields"
+      ],
+      "rq2_mitigation_mean": 0.9833,
+      "rq2_mitigation_std": 0.0007,
+      "rq2_note": "ok",
+      "rq3_benign_impact_mean": null,
+      "rq3_benign_impact_std": null,
+      "rq3_benign_error_rate": 0.0,
+      "rq3_availability_mean": 1.0,
+      "rq3_availability_std": 0.0,
+      "rq3_benign_p95_ms_mean": 36.0,
+      "rq3_benign_p95_ms_std": 0.0,
+      "rq3_probe_p95_ms_mean": 16.9442
+    },
+    {
+      "scenario_code": "http_flood",
+      "attack_type": "http_flood",
+      "method": "ppo_shield",
+      "n": 3,
+      "roles_sources": [
+        "legacy_fields"
+      ],
+      "rq2_mitigation_mean": 0.9111,
+      "rq2_mitigation_std": 0.0009,
+      "rq2_note": "ok",
+      "rq3_benign_impact_mean": null,
+      "rq3_benign_impact_std": null,
+      "rq3_benign_error_rate": 0.0,
+      "rq3_availability_mean": 1.0,
+      "rq3_availability_std": 0.0,
+      "rq3_benign_p95_ms_mean": 36.0,
+      "rq3_benign_p95_ms_std": 0.0,
+      "rq3_probe_p95_ms_mean": 20.6697
+    }
+  ]
+}

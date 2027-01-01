@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SafeRL-Shield — Dashboard Hiệu năng RQ2 &amp; RQ3</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 24px; background: #f8fafc; color: #0f172a; }
+  .container { max-width: 1180px; margin: 0 auto; }
+  h1 { margin: 0 0 8px 0; font-size: 24px; }
+  h2 { margin: 24px 0 10px 0; font-size: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+  h3 { margin: 0 0 10px 0; font-size: 15px; }
+  .notice { background: #fef3c7; border-left: 4px solid #d97706; padding: 12px 16px; border-radius: 6px; margin: 14px 0 20px 0; font-size: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin: 16px 0; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; font-size: 12px; }
+  .svg-lbl { font-size: 12px; fill: #334155; }
+  .svg-val { font-size: 12px; font-weight: 600; fill: #0f172a; }
+  .muted { color: #64748b; font-size: 13px; }
+  footer { margin-top: 28px; font-size: 12.5px; color: #475569; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>SafeRL-Shield — Dashboard Hiệu năng RQ2 &amp; RQ3</h1>
+  <div class="notice"><strong>Lưu ý thống kê (SPEC §11 &amp; §12): n=3 chỉ mang ý nghĩa mô tả (mean ± std), không dùng để kết luận ý nghĩa thống kê. Chỉ số benign_impact giữ nguyên giá trị âm (không cắt về 0). Dashboard chỉ đọc dữ liệu từ results/, không đọc test_private/.</strong></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Tổng file summary</div><div class="val">28</div></div>
+    <div class="kpi"><div class="lbl">Episode hợp lệ</div><div class="val">28</div></div>
+    <div class="kpi"><div class="lbl">Episode bị loại (valid=false)</div><div class="val">0</div></div>
+    <div class="kpi"><div class="lbl">Mẫu số Benign-only (req)</div><div class="val" style="font-size:15px">B0_n1: 3918.83</div></div>
+  </div>
+
+  <div class="charts">
+    <div class='card'><h3>RQ2 — Attack Mitigation theo phương án (cao hơn = tốt hơn)</h3><svg viewBox='0 0 585 164' width='100%' height='164' role='img' aria-label='RQ2 — Attack Mitigation theo phương án (cao hơn = tốt hơn)'><text x='182' y='27' text-anchor='end' class='svg-lbl'>http_flood / noop</text><rect x='190' y='10' width='2.0' height='26' rx='4' fill='#64748b' /><text x='198.0' y='27' class='svg-val'>-0.000</text><text x='182' y='63' text-anchor='end' class='svg-lbl'>http_flood / ppo_noshield</text><rect x='190' y='46' width='314.7' height='26' rx='4' fill='#d97706' /><text x='510.7' y='63' class='svg-val'>0.983</text><text x='182' y='99' text-anchor='end' class='svg-lbl'>http_flood / ppo_shield</text><rect x='190' y='82' width='291.6' height='26' rx='4' fill='#16a34a' /><text x='487.6' y='99' class='svg-val'>0.911</text><text x='182' y='135' text-anchor='end' class='svg-lbl'>http_flood / static</text><rect x='190' y='118' width='291.6' height='26' rx='4' fill='#0284c7' /><text x='487.6' y='135' class='svg-val'>0.911</text></svg></div>
+    <div class='card'><h3>RQ3 — Benign p95 Latency (ms, thấp hơn = tốt hơn)</h3><svg viewBox='0 0 585 200' width='100%' height='200' role='img' aria-label='RQ3 — Benign p95 Latency (ms, thấp hơn = tốt hơn)'><text x='182' y='27' text-anchor='end' class='svg-lbl'>benign_only / noop</text><rect x='190' y='10' width='11.5' height='26' rx='4' fill='#64748b' /><text x='207.5' y='27' class='svg-val'>35.8 ms</text><text x='182' y='63' text-anchor='end' class='svg-lbl'>http_flood / noop</text><rect x='190' y='46' width='238.5' height='26' rx='4' fill='#64748b' /><text x='434.5' y='63' class='svg-val'>745.4 ms</text><text x='182' y='99' text-anchor='end' class='svg-lbl'>http_flood / ppo_noshield</text><rect x='190' y='82' width='11.5' height='26' rx='4' fill='#d97706' /><text x='207.5' y='99' class='svg-val'>36.0 ms</text><text x='182' y='135' text-anchor='end' class='svg-lbl'>http_flood / ppo_shield</text><rect x='190' y='118' width='11.5' height='26' rx='4' fill='#16a34a' /><text x='207.5' y='135' class='svg-val'>36.0 ms</text><text x='182' y='171' text-anchor='end' class='svg-lbl'>http_flood / static</text><rect x='190' y='154' width='11.5' height='26' rx='4' fill='#0284c7' /><text x='207.5' y='171' class='svg-val'>36.0 ms</text></svg></div>
+  </div>
+
+  <h2>Bảng RQ3 — Service Availability, Benign Impact &amp; Latency</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Kịch bản</th><th>Phương án</th><th class="num">n</th>
+          <th class="num">Availability (mean ± std)</th>
+          <th class="num">Benign Impact (mean ± std)</th>
+          <th class="num">Benign Error Rate</th>
+          <th class="num">Benign p95 Latency</th>
+          <th class="num">Probe p95 Latency</th>
+          <th>Nguồn vai máy</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><code>benign_only</code></td><td><strong>noop</strong></td><td class='num'>6</td><td class='num'>1.0000</td><td class='num'>0.0000 ± 0.0023</td><td class='num'>0.0000</td><td class='num'>35.8 ± 0.4 ms</td><td class='num'>15.8 ms</td><td><code>legacy_fields</code></td></tr><tr><td><code>http_flood</code></td><td><strong>noop</strong></td><td class='num'>13</td><td class='num'>1.0000</td><td class='num'>0.0997 ± 0.0032</td><td class='num'>0.0000</td><td class='num'>745.4 ± 13.3 ms</td><td class='num'>767.1 ms</td><td><code>legacy_fields</code></td></tr><tr><td><code>http_flood</code></td><td><strong>ppo_noshield</strong></td><td class='num'>3</td><td class='num'>1.0000</td><td class='num'>-0.0027 ± 0.0095</td><td class='num'>0.0000</td><td class='num'>36.0 ms</td><td class='num'>16.9 ms</td><td><code>legacy_fields</code></td></tr><tr><td><code>http_flood</code></td><td><strong>ppo_shield</strong></td><td class='num'>3</td><td class='num'>1.0000</td><td class='num'>0.0056 ± 0.0045</td><td class='num'>0.0000</td><td class='num'>36.0 ms</td><td class='num'>20.7 ms</td><td><code>legacy_fields</code></td></tr><tr><td><code>http_flood</code></td><td><strong>static</strong></td><td class='num'>3</td><td class='num'>1.0000</td><td class='num'>0.0085 ± 0.0037</td><td class='num'>0.0000</td><td class='num'>36.0 ms</td><td class='num'>18.1 ms</td><td><code>legacy_fields</code></td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>Bảng RQ2 — Attack Mitigation</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Kịch bản</th><th>Loại tấn công</th><th>Phương án</th><th class="num">n</th>
+          <th class="num">Attack Mitigation (mean ± std)</th><th>Ghi chú RQ2</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><code>benign_only</code></td><td>benign_only</td><td><strong>noop</strong></td><td class='num'>6</td><td class='num'>—</td><td>benign_only</td></tr><tr><td><code>http_flood</code></td><td>http_flood</td><td><strong>noop</strong></td><td class='num'>13</td><td class='num'>-0.0000 ± 0.0125</td><td>ok</td></tr><tr><td><code>http_flood</code></td><td>http_flood</td><td><strong>ppo_noshield</strong></td><td class='num'>3</td><td class='num'>0.9833 ± 0.0007</td><td>ok</td></tr><tr><td><code>http_flood</code></td><td>http_flood</td><td><strong>ppo_shield</strong></td><td class='num'>3</td><td class='num'>0.9111 ± 0.0009</td><td>ok</td></tr><tr><td><code>http_flood</code></td><td>http_flood</td><td><strong>static</strong></td><td class='num'>3</td><td class='num'>0.9111 ± 0.0014</td><td>ok</td></tr></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <p>Lưu ý thống kê (SPEC §11 &amp; §12): n=3 chỉ mang ý nghĩa mô tả (mean ± std), không dùng để kết luận ý nghĩa thống kê. Chỉ số benign_impact giữ nguyên giá trị âm (không cắt về 0). Dashboard chỉ đọc dữ liệu từ results/, không đọc test_private/.</p>
+  </footer>
+</div>
+</body>
+</html>

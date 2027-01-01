@@ -1,0 +1,4 @@
+scenario_code,attack_type,method,n,roles_sources,rq2_mitigation_mean,rq2_mitigation_std,rq2_note,rq3_benign_impact_mean,rq3_benign_impact_std,rq3_benign_error_rate,rq3_availability_mean,rq3_availability_std,rq3_benign_p95_ms_mean,rq3_benign_p95_ms_std,rq3_probe_p95_ms_mean
+http_flood,http_flood,noop,9,legacy_fields,0.0,0.0134,ok,,,0.0,1.0,0.0,746.6667,14.1421,765.1912
+http_flood,http_flood,ppo_noshield,3,legacy_fields,0.9833,0.0007,ok,,,0.0,1.0,0.0,36.0,0.0,16.9442
+http_flood,http_flood,ppo_shield,3,legacy_fields,0.9111,0.0009,ok,,,0.0,1.0,0.0,36.0,0.0,20.6697
