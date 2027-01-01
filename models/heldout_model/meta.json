@@ -1,0 +1,31 @@
+{
+  "train_seed": 0,
+  "timesteps": 200000,
+  "scenario_seed_range": [
+    0,
+    9999
+  ],
+  "hyperparameters": {
+    "learning_rate": 0.0003,
+    "n_steps": 2000,
+    "batch_size": 100,
+    "n_epochs": 10,
+    "gamma": 0.6,
+    "gae_lambda": 0.95,
+    "ent_coef": 0.005
+  },
+  "shield": false,
+  "excluded_combos": 30,
+  "excluded_sha256": "3ff0430f4238baeabc22aaeb2cdaaad3342533d0e03b72330fcf8cec29a513ee",
+  "wall_seconds": 151,
+  "versions": {
+    "python": "3.12.3",
+    "torch": "2.16.0+cu132",
+    "stable_baselines3": "2.9.2",
+    "gymnasium": "1.4.0"
+  },
+  "sha256": {
+    "config/experiment.yaml": "8ae2b850f60e8329e985ee659beba103f2fc3d822996513cf7df693a6ede135c",
+    "sim/env.py": "f15c0a4a9cd193e937b106392cc2044891d4967759083ade20259ffc0565f216"
+  }
+}

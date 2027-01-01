@@ -44,13 +44,15 @@ def main():
     ap.add_argument("--out", default="models/model1")
     ap.add_argument("--gamma", type=float, default=HYPER["gamma"])
     ap.add_argument("--ent-coef", type=float, default=HYPER["ent_coef"])
+    ap.add_argument("--exclude", help="file JSON tổ hợp cần giấu (chỉ cho model held-out)")
     args = ap.parse_args()
     HYPER.update(gamma=args.gamma, ent_coef=args.ent_coef)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
+    excluded = json.loads(Path(args.exclude).read_text(encoding="utf-8"))["combos"] if args.exclude else []
 
-    env = Monitor(TrainScenarios(SafeRLShieldEnv(), args.train_seed), str(out / "train"))
+    env = Monitor(TrainScenarios(SafeRLShieldEnv(exclude=excluded), args.train_seed), str(out / "train"))
     model = PPO("MlpPolicy", env, seed=args.train_seed, device="cpu", verbose=0, **HYPER)
     model.set_logger(configure(str(out), ["csv", "log"]))
     start = time.time()
@@ -61,7 +63,8 @@ def main():
 
     meta = {"train_seed": args.train_seed, "timesteps": int(model.num_timesteps),
             "scenario_seed_range": [SEED_LO, SEED_HI - 1], "hyperparameters": HYPER,
-            "shield": False, "wall_seconds": round(time.time() - start),
+            "shield": False, "excluded_combos": len(excluded),
+            "excluded_sha256": sha256(args.exclude) if args.exclude else None, "wall_seconds": round(time.time() - start),
             "versions": {"python": platform.python_version(), "torch": torch.__version__,
                          "stable_baselines3": sb3.__version__, "gymnasium": gym.__version__},
             "sha256": {"config/experiment.yaml": sha256(CONFIG_PATH), "sim/env.py": sha256("sim/env.py")}}

@@ -15,7 +15,9 @@
     "ent_coef": 0.005
   },
   "shield": false,
-  "wall_seconds": 294,
+  "excluded_combos": 0,
+  "excluded_sha256": null,
+  "wall_seconds": 142,
   "versions": {
     "python": "3.12.3",
     "torch": "2.16.0+cu132",
@@ -23,7 +25,7 @@
     "gymnasium": "1.4.0"
   },
   "sha256": {
-    "config/experiment.yaml": "6bbbff099b157c53c3f80b31a289bb5f540261db4ea5af89fd4edb7b8f94f9a1",
-    "sim/env.py": "c807f32e88e70c52eaff067bd0c495b21f7a3eea77dc9822878f215d68596a03"
+    "config/experiment.yaml": "8ae2b850f60e8329e985ee659beba103f2fc3d822996513cf7df693a6ede135c",
+    "sim/env.py": "f15c0a4a9cd193e937b106392cc2044891d4967759083ade20259ffc0565f216"
   }
 }

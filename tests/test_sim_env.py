@@ -1,10 +1,13 @@
+import hashlib
+import json
 import math
 
 import numpy as np
 import pytest
 import yaml
 
-from sim.env import CONFIG_PATH, SafeRLShieldEnv
+from scripts.make_heldout import OUT as HELDOUT
+from sim.env import CONFIG_PATH, SafeRLShieldEnv, combo_key, make_scenario
 
 def test_reset_and_step_contract():
     env = SafeRLShieldEnv()
@@ -118,3 +121,40 @@ def test_port_scan_rate_matches_measured_mean():
     env.reset(seed=1)
     mean = np.mean([env._sample("port_scan", 0)[1] for _ in range(4000)])
     assert mean == pytest.approx(env.cal.scan_conn_mean, rel=0.03)
+
+
+def _scenarios(exclude=(), n=3000):
+    cal = SafeRLShieldEnv().cal
+    return [make_scenario(np.random.default_rng(s), cal, frozenset(exclude)) for s in range(n)]
+
+
+def _key(name, flows):
+    benign = [f[0] for f in flows if f[1].startswith("benign")]
+    attacks = [f for f in flows if not f[1].startswith("benign")]
+    if not attacks:
+        return None
+    return combo_key(attacks[0][1], attacks[0][2], benign, [f[0] for f in attacks])
+
+
+def test_heavy_has_both_benign_hosts_and_sometimes_flood():
+    heavy = [f for name, f in _scenarios() if name == "benign_heavy"]
+    assert all(sum(x[1] == "benign_heavy" for x in f) == 2 for f in heavy)
+    assert 0.35 < np.mean([len(f) == 3 for f in heavy]) < 0.65
+
+
+def test_heldout_combos_never_appear_in_training():
+    hidden = set(json.loads(HELDOUT.read_text(encoding="utf-8"))["combos"])
+    assert len(hidden) == 30 and not any("|b=0,1|" in k for k in hidden)
+    assert hidden.isdisjoint(_key(*s) for s in _scenarios(hidden))
+
+
+def test_exclusion_only_changes_excluded_scenarios():
+    hidden = set(json.loads(HELDOUT.read_text(encoding="utf-8"))["combos"])
+    for plain, masked in zip(_scenarios(), _scenarios(hidden)):
+        if plain[0] != "benign_heavy" and _key(*plain) not in hidden:
+            assert plain == masked
+
+
+def test_heldout_file_matches_hash():
+    digest = HELDOUT.with_suffix(".sha256").read_text().split()[0]
+    assert hashlib.sha256(HELDOUT.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest

@@ -1,61 +1,14 @@
-# Mạnh handoff (TV3): simulator và 3 model
+# Mạnh handoff (TV3)
 
-Cập nhật: 2026-12-29. Mọi số dưới đây là kết quả **simulation**, **không phải số RQ**.
+Cập nhật sau #63, #66. Mọi số là **sim**, chưa chạy lab.
 
-## 1. Đã làm
-| File | Nội dung |
-|---|---|
-| `contract/observation.py` | Vector `float32` 18 chiều (giữ nguyên) |
-| `contract/actions.py` | Catalog `Discrete(22)`, `to_enforce_payload()` |
-| `contract/reward.py` | `r = M - 2B - 3A - 0.1R - 10P - V` |
-| `sim/env.py` | `SafeRLShieldEnv`, hiệu chỉnh theo `config/experiment.yaml`, không có shield |
-| `config/experiment.yaml` | Bản sao từ nhánh `thảo` @ `01bae2f` (đo nền A mới), không chỉnh sửa |
-| `docs/pipeline.md` | Flowchart Mermaid theo SPEC §3, §4.0 |
-| `scripts/train_ppo.py`, `scripts/eval_sim.py` | Train và đánh giá |
-| `models/model1/`, `model2/`, `model3/` | `model.zip`, `meta.json`, log train (`train.log`, `progress.csv`, `train.monitor.csv`), kết quả eval, `SHA256SUMS` |
+| Model | train_seed | Ghi chú | SHA-256 `model.zip` |
+|---|---|---|---|
+| `model1` | 0 | lab | `a04a02b2900256709724c65389bf8202ab5761e38c309ccfc915c4f78c80eaac` |
+| `model2` | 1 | lab | `5c274f7a2c31431fe93340e2498c58e5992a9a2b10f8ccc820d97205677243d4` |
+| `model3` | 2 | lab | `0c38c8fe2ae41c057aca213b7bd9c35c3e7e25697f8d0dda82e4f46fb40248c9` |
+| `heldout_model` | 0 | chỉ đo held-out, KHÔNG đưa vào lab | `259cde466b10f0d871fce20db9d197e5504f3030f43e244b3bb6787b9234ac30` |
 
-Observation: `[S0 x4, S1 x4, S2 x4, S3 x4, web x2]`. Mỗi slot gồm `pkt_rate`, `new_conn_rate`, `threshold_events`, `restrict_state`. Web gồm `http_success_rate`, `latency_p95`. Chiều thứ 19 `http_req_rate` chưa triển khai.
+200.000 bước mỗi model, `gamma=0.6`, `ent_coef=0.005`, không shield. Kết quả và giới hạn: `docs/heldout-sim.md`.
 
-## 2. Ba model
-- PPO `MlpPolicy`, `train_seed` 0, 1, 2 cho model 1, 2, 3; `scenario_seed` 0-9999; 200.000 bước mỗi model; không shield.
-- `learning_rate=3e-4`, `n_steps=2000`, `batch_size=100`, `n_epochs=10`, `gamma=0.6`, `gae_lambda=0.95`, `ent_coef=0.005`.
-- `gamma`, `ent_coef` được chọn trên config cũ (đo nền 25/12), không chọn lại cho config mới.
-- **Model 1 cũ (27/12) bị thay thế** vì `experiment.yaml` đã đổi (port scan khoảng 930 SYN/s, đợt tấn công 300s).
-
-SHA-256 của `model.zip`:
-- model1: `0985a48296f77ecfac801a432ff5ae22a453b63b40a5117c0028620a240eff9a`
-- model2: `c2ba790dc1acaadba62a5626323c024368cd41542cf3309c620278b96db17b87`
-- model3: `31ff704dc06a914897df164fd8a4a89d2d9df3cd32334d851c1da2a3055c0ceb`
-
-## 3. Kết quả sim (seed 20000-20049), không phải số RQ
-| Phương án | Reward TB | Mitigation | Benign impact | Unsafe proposal |
-|---|---|---|---|---|
-| No-op | -125.96 | 0.000 | 0.1433 | 0.0000 |
-| Luật ngưỡng đơn giản | 103.38 | 0.977 | 0.0038 | 0.0000 |
-| Model 1 deterministic | 103.39 | 0.976 | 0.0038 | 0.0000 |
-| Model 1 stochastic | 101.75 | 0.976 | 0.0052 | 0.0005 |
-| Model 2 deterministic | 103.38 | 0.976 | 0.0038 | 0.0000 |
-| Model 2 stochastic | 102.57 | 0.975 | 0.0047 | 0.0001 |
-| Model 3 deterministic | 103.39 | 0.976 | 0.0038 | 0.0000 |
-| Model 3 stochastic | 100.10 | 0.976 | 0.0068 | 0.0017 |
-
-**Gate pilot (SPEC §10):** ba model hơn no-op nhưng chỉ **ngang** luật ngưỡng (deterministic), nên chưa đạt điều kiện "hơn". Cả ba bản deterministic chưa đề xuất action vi phạm nào trong 10.000 quyết định: thử shield cần mock aggressive hoặc policy stress, báo riêng.
-
-## 4. Giả định của simulator
-- HTTP flood qua rate-limit 150 pps còn 28% request, `p95` 500 ms, `benign_lost` 1,5% (từ `results/baseline/20261225_194049_rate_probe`, nhánh `thảo`).
-- Nhiều attacker hoặc mức trung gian: nội suy tuyến tính theo số luồng còn lọt.
-- SYN flood: mỗi kết nối 1 gói.
-- `benign_heavy`: gấp 3-6 lần benign thường (chưa đo).
-- Thời điểm tấn công khi train là ngẫu nhiên, không cố định ở bước 21 như kịch bản test (`attack_start_step`).
-- Số đo rate-limit lấy ở môi trường đo cũ, chưa đối chiếu lại đầy đủ ở môi trường mới.
-- `unblock` chỉ gỡ rule /32, không gỡ rule /24.
-- Cách tính M, B, A, R, P, V trong `step()` là đề xuất, nhóm chưa chốt.
-
-## 5. Chạy lại
-```
-pip install -r requirements-train.txt
-python -m pytest -q
-python -m scripts.train_ppo --out models/model1_rerun --train-seed 0
-python -m scripts.eval_sim --model models/model1/model.zip --seed-start 20000
-```
-Train vào thư mục khác để không ghi đè model 1.
+Giả định của sim: xem đầu file `sim/env.py`. Quy tắc `scenario_seed` (#59) còn tạm.

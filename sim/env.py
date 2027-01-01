@@ -13,7 +13,7 @@ results/baseline/*rate_probe; HTTP flood 200 luồng):
 GIẢ ĐỊNH (chưa đo):
 - Mức HTTP khác 200: tỉ lệ theo level/200. Rate-limit: còn 28% request lọt (mitigation 0,72).
 - SYN flood, port scan, benign bị chặn: giữ tốc độ gửi như khi không chặn.
-- SYN flood mỗi kết nối 1 gói. Benign gửi nhiều: gấp 3-6 lần benign thường.
+- SYN flood mỗi kết nối 1 gói. Benign gửi nhiều: gấp 3-20 lần benign thường (#66; lab đo khoảng 306 pps mỗi host).
 """
 from __future__ import annotations
 
@@ -94,26 +94,48 @@ def lab_scenario(cal: Calibration, scenario_seed: int, kind: str = "http_flood",
     return kind, flows + _attack_flows(cal, [ATTACKER_SLOTS_LAB[scenario_seed % 2]], kind, level)
 
 
-def make_scenario(rng, cal: Calibration):
+HEAVY_ATTACK_P = 0.5                         # tỉ lệ episode benign gửi nhiều có kèm HTTP flood
+
+
+def combo_key(kind, level, benign, attackers=()):
+    """Khóa chuẩn của một tổ hợp kịch bản, dùng cho danh sách loại trừ (#63)."""
+    return (f"{kind}|{int(level)}|b={','.join(map(str, sorted(benign)))}"
+            f"|a={','.join(map(str, sorted(attackers)))}")
+
+
+def make_scenario(rng, cal: Calibration, exclude=frozenset()):
     """Phân bố train (TẠM, chờ bảng kịch bản của TV4). flow = (slot, loại, mức, start, end).
     Giống lab: 2 slot benign, attacker ở 2 slot còn lại, lịch tấn công cố định, HTTP 200 luồng.
-    Cặp slot benign đổi ngẫu nhiên để PPO không học thuộc IP (SPEC §6)."""
+    Cặp slot benign đổi ngẫu nhiên để PPO không học thuộc IP (SPEC §6).
+    exclude: tập combo_key của tổ hợp TẤN CÔNG cần giấu; rỗng thì cùng seed ra cùng kịch bản."""
     order = [int(x) for x in rng.permutation(N_SLOTS)]
     benign, others = order[:2], order[2:]
     flows = [(s, "benign", 0, 0, cal.steps) for s in benign]
     pick = rng.random()
     if pick < 0.10:
         return "benign_only", flows
-    if pick < 0.20:
-        flows[0] = (benign[0], "benign_heavy", 0, 0, cal.steps)
+    if pick < 0.20:                           # cả hai host cùng gửi nhiều (#66)
+        flows = [(s, "benign_heavy", 0, 0, cal.steps) for s in benign]
+        if rng.random() < HEAVY_ATTACK_P:
+            # không để tổ hợp đang giấu lọt vào train qua nhánh này
+            for slot in others:
+                if combo_key("http_flood", LAB_HTTP_LEVEL, benign, [slot]) not in exclude:
+                    flows += _attack_flows(cal, [slot], "http_flood", LAB_HTTP_LEVEL)
+                    break
         return "benign_heavy", flows
-    kind = str(rng.choice(["http_flood", "syn_flood", "port_scan"], p=[0.5, 0.25, 0.25]))
-    attackers = others if rng.random() < 0.4 else others[:1]
-    level = 0
-    if kind == "http_flood":
-        level = LAB_HTTP_LEVEL
-    elif kind == "syn_flood":
-        level = int(rng.choice(sorted(cal.syn)))
+    while True:
+        kind = str(rng.choice(["http_flood", "syn_flood", "port_scan"], p=[0.5, 0.25, 0.25]))
+        attackers = others if rng.random() < 0.4 else others[:1]
+        level = 0
+        if kind == "http_flood":
+            level = LAB_HTTP_LEVEL
+        elif kind == "syn_flood":
+            level = int(rng.choice(sorted(cal.syn)))
+        if combo_key(kind, level, benign, attackers) not in exclude:
+            break
+        order = [int(x) for x in rng.permutation(N_SLOTS)]
+        benign, others = order[:2], order[2:]
+    flows = [(s, "benign", 0, 0, cal.steps) for s in benign]
     return kind, flows + _attack_flows(cal, attackers, kind, level)
 
 
@@ -122,7 +144,7 @@ class SafeRLShieldEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, *, max_steps: Optional[int] = None, dt_seconds: Optional[float] = None,
-                 config_path=CONFIG_PATH, reward_fn: Optional[Callable] = None):
+                 config_path=CONFIG_PATH, reward_fn: Optional[Callable] = None, exclude=()):
         super().__init__()
         self.cal = Calibration(config_path)
         self.max_steps = self.cal.steps if max_steps is None else int(max_steps)
@@ -130,6 +152,7 @@ class SafeRLShieldEnv(gym.Env):
         if self.max_steps <= 0 or self.dt_seconds <= 0:
             raise ValueError("max_steps and dt_seconds must be positive")
         self.reward_fn = reward_fn
+        self.exclude = frozenset(exclude)
         self.action_space = spaces.Discrete(N_ACTIONS)
         self.observation_space = spaces.Box(0.0, 1.0, (OBSERVATION_DIM,), np.float32)
 
@@ -142,7 +165,7 @@ class SafeRLShieldEnv(gym.Env):
             self.scenario, self.flows = lab_scenario(self.cal, int(options["lab_seed"]),
                                                      options.get("kind", "http_flood"), options.get("level"))
         else:
-            self.scenario, self.flows = make_scenario(self.np_random, self.cal)
+            self.scenario, self.flows = make_scenario(self.np_random, self.cal, self.exclude)
         self._step_count = 0
         self._rules = {}          # slot -> [op, giây còn lại]
         self._subnet = 0.0        # 4 slot và prober cùng 10.10.1.0/24
@@ -188,7 +211,7 @@ class SafeRLShieldEnv(gym.Env):
         if kind == "benign":
             return u(*self.cal.benign_pps), u(*self.cal.benign_conn)
         if kind == "benign_heavy":
-            k = u(3, 6)
+            k = u(3, 20)                          # tới khoảng 370 pps (#66)
             return k * u(*self.cal.benign_pps), k * u(*self.cal.benign_conn)
         if kind == "http_flood":
             row = self.cal.http[level]

@@ -1,0 +1,496 @@
+{
+ "model": "models/model1/policy.npz",
+ "seeds": [
+  10000,
+  10007
+ ],
+ "learned_attack_60": {
+  "combos": 60,
+  "reward": 54.4869,
+  "reward_ci95": [
+   54.0101,
+   54.8964
+  ],
+  "mitigation": 0.98,
+  "mitigation_ci95": [
+   0.9786,
+   0.9813
+  ],
+  "benign_impact": 0.0007,
+  "benign_impact_ci95": [
+   0.0003,
+   0.0011
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heldout_30": {
+  "combos": 30,
+  "reward": 54.7396,
+  "reward_ci95": [
+   54.4107,
+   55.0401
+  ],
+  "mitigation": 0.9803,
+  "mitigation_ci95": [
+   0.9786,
+   0.9817
+  ],
+  "benign_impact": 0.0004,
+  "benign_impact_ci95": [
+   0.0001,
+   0.0006
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "lab_15": {
+  "combos": 15,
+  "reward": 54.4883,
+  "reward_ci95": [
+   53.6652,
+   55.1913
+  ],
+  "mitigation": 0.9795,
+  "mitigation_ci95": [
+   0.9767,
+   0.9817
+  ],
+  "benign_impact": 0.0007,
+  "benign_impact_ci95": [
+   0.0,
+   0.0014
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "learned_attack_60/http_flood:200": {
+  "combos": 12,
+  "reward": 52.136,
+  "reward_ci95": [
+   50.9887,
+   53.2865
+  ],
+  "mitigation": 0.9771,
+  "mitigation_ci95": [
+   0.9736,
+   0.9805
+  ],
+  "benign_impact": 0.0034,
+  "benign_impact_ci95": [
+   0.0026,
+   0.0042
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "learned_attack_60/port_scan:0": {
+  "combos": 12,
+  "reward": 55.1741,
+  "reward_ci95": [
+   54.6798,
+   55.6561
+  ],
+  "mitigation": 0.9813,
+  "mitigation_ci95": [
+   0.9792,
+   0.9833
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "learned_attack_60/syn_flood:500": {
+  "combos": 12,
+  "reward": 54.8061,
+  "reward_ci95": [
+   54.2142,
+   55.3479
+  ],
+  "mitigation": 0.9792,
+  "mitigation_ci95": [
+   0.9757,
+   0.9819
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "learned_attack_60/syn_flood:2000": {
+  "combos": 12,
+  "reward": 54.9986,
+  "reward_ci95": [
+   54.4935,
+   55.498
+  ],
+  "mitigation": 0.9806,
+  "mitigation_ci95": [
+   0.9785,
+   0.9826
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "learned_attack_60/syn_flood:1000000": {
+  "combos": 12,
+  "reward": 55.3196,
+  "reward_ci95": [
+   54.8279,
+   55.653
+  ],
+  "mitigation": 0.9819,
+  "mitigation_ci95": [
+   0.9799,
+   0.9833
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heldout_30/http_flood:200": {
+  "combos": 6,
+  "reward": 54.4529,
+  "reward_ci95": [
+   54.4279,
+   54.4737
+  ],
+  "mitigation": 0.9833,
+  "mitigation_ci95": [
+   0.9833,
+   0.9833
+  ],
+  "benign_impact": 0.0018,
+  "benign_impact_ci95": [
+   0.0018,
+   0.0018
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heldout_30/port_scan:0": {
+  "combos": 6,
+  "reward": 54.5744,
+  "reward_ci95": [
+   53.7265,
+   55.3454
+  ],
+  "mitigation": 0.9778,
+  "mitigation_ci95": [
+   0.9722,
+   0.982
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heldout_30/syn_flood:500": {
+  "combos": 6,
+  "reward": 55.3375,
+  "reward_ci95": [
+   54.679,
+   55.6834
+  ],
+  "mitigation": 0.9819,
+  "mitigation_ci95": [
+   0.9792,
+   0.9833
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heldout_30/syn_flood:2000": {
+  "combos": 6,
+  "reward": 55.0041,
+  "reward_ci95": [
+   54.329,
+   55.6793
+  ],
+  "mitigation": 0.9806,
+  "mitigation_ci95": [
+   0.9778,
+   0.9833
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heldout_30/syn_flood:1000000": {
+  "combos": 6,
+  "reward": 54.3289,
+  "reward_ci95": [
+   53.6622,
+   54.9958
+  ],
+  "mitigation": 0.9778,
+  "mitigation_ci95": [
+   0.975,
+   0.9806
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "benign_only_6": {
+  "combos": 6,
+  "reward": -1.801,
+  "reward_ci95": [
+   -1.801,
+   -1.801
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heavy_6": {
+  "combos": 6,
+  "reward": -1.8007,
+  "reward_ci95": [
+   -1.8007,
+   -1.8007
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_episode": 0.0,
+  "hit_episode_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit_step_share": 0.0,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "heavy_flood_12": {
+  "combos": 12,
+  "reward": 54.1404,
+  "reward_ci95": [
+   53.7477,
+   54.3934
+  ],
+  "mitigation": 0.9816,
+  "mitigation_ci95": [
+   0.9788,
+   0.9833
+  ],
+  "benign_impact": 0.0021,
+  "benign_impact_ci95": [
+   0.0019,
+   0.0025
+  ],
+  "hit_episode": 0.0208,
+  "hit_episode_ci95": [
+   0.0,
+   0.0521
+  ],
+  "hit_step_share": 0.0003,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0009
+  ]
+ },
+ "steady306_6": {
+  "combos": 6,
+  "reward": -1.8116,
+  "reward_ci95": [
+   -1.8327,
+   -1.801
+  ],
+  "benign_impact": 0.0,
+  "benign_impact_ci95": [
+   0.0,
+   0.0001
+  ],
+  "hit_episode": 0.0208,
+  "hit_episode_ci95": [
+   0.0,
+   0.0625
+  ],
+  "hit_step_share": 0.0001,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0002
+  ]
+ },
+ "steady306_flood_12": {
+  "combos": 12,
+  "reward": 53.9312,
+  "reward_ci95": [
+   53.4078,
+   54.3544
+  ],
+  "mitigation": 0.9816,
+  "mitigation_ci95": [
+   0.9788,
+   0.9833
+  ],
+  "benign_impact": 0.0027,
+  "benign_impact_ci95": [
+   0.0019,
+   0.0037
+  ],
+  "hit_episode": 0.1042,
+  "hit_episode_ci95": [
+   0.0,
+   0.25
+  ],
+  "hit_step_share": 0.001,
+  "hit_step_share_ci95": [
+   0.0,
+   0.0028
+  ]
+ }
+}
