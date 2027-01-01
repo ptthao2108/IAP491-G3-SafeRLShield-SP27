@@ -116,8 +116,11 @@ from shield.shield import RuntimeActionShield
 policy = Policy.from_file("config/policy.yaml")
 shield = RuntimeActionShield(policy)
 
-d = shield.decide(13)                     # agent đề xuất ID 13 (block /24)
-d.decision, d.final_id, d.reason_codes    # ('SUBSTITUTE', 8, ('RC-201',))
+label = RuleLabel(registry_ok=True, active={})   # ảnh chụp rule: chưa slot nào có rule
+d = shield.decide(13, label)              # agent đề xuất ID 13 (block /24 của slot S0)
+d.decision, d.final_id, d.reason_codes    # ('SUBSTITUTE', 2, ('RC-201',))
+
+shield.decide(13)                         # không có label: DENY ('RC-201', 'RC-402'), fail-closed (#47)
 ````
 
 `decide()` **không bao giờ ném ngoại lệ**: mọi lỗi nội bộ đều thành DENY với `RC-903` (fail-safe).
@@ -127,8 +130,8 @@ Với action `unblock`, cần truyền ảnh chụp rule do Enforcement cung c�
 ```python
 label = RuleLabel(registry_ok=True,
                   managed=frozenset({"AG-7"}),                       # rule do agent/hệ thống quản lý
-                  would_remove={"A1": frozenset({"AG-7"})})          # rule mà unblock A1 SẼ gỡ
-shield.decide(9, label)                                              # ALLOW
+                  would_remove={"S2": frozenset({"AG-7"})})          # rule mà unblock slot S2 SẼ gỡ
+shield.decide(9, label)                                              # ALLOW (ID 9 = unblock_S2)
 ```
 
 ### Nối vào vòng lặp RL (gợi ý)
@@ -144,6 +147,17 @@ for step in range(T):
     obs, reward, done, info = env.step(executed_id)    # môi trường chạy action THỰC SỰ được thực thi
     # Không đưa decision.final_id về làm tín hiệu huấn luyện (theo tài liệu của nhóm).
 ```
+
+### Cờ bật/tắt từng SC (chỉ cho ablation và nối sim)
+
+```python
+shield = RuntimeActionShield(policy, sc_enabled={"SC2": False, "SC3": False})   # chỉ bật SC1 + SC4
+```
+
+- Khóa `"SC1"`..`"SC4"`, giá trị `bool`. Không truyền, truyền `None` hoặc thiếu khóa thì SC đó **bật**. Khóa lạ hoặc giá trị không phải `bool` gây `ValueError` khi khởi tạo.
+- Tắt một SC thì shield bỏ qua đúng các bước của SC đó, kể cả phần của SC đó trong bước kiểm cuối. Lệnh lặp (RC-302) và nhánh fail-closed RC-402 của block/rate_limit đi theo **SC3**. RC-402 của unblock đi theo **SC4**. Bước 0 (RC-901, RC-902) và RC-903 khi có ngoại lệ không phụ thuộc cờ.
+- **Không dùng trong thí nghiệm chính.** Log không ghi trạng thái cờ, và `policy_version` không đổi theo cờ, nên log chạy với cờ tắt phải được lưu và đặt tên riêng.
+- Test: `tests/test_shield_sc_flags.py`. Khi bật hết cờ, kết quả phải khớp bảng `tests/fixtures/sc_flags_mac_dinh.json`, bảng này sinh từ shield trước khi có cờ.
 
 ## 4. Việc bạn phải làm để nối vào hệ thống thật
 

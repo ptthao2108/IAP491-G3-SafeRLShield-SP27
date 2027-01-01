@@ -2,6 +2,10 @@
 chấm SC1-SC4 trên rule thực sự có ở gateway. Gateway và nft giả; không cần Docker."""
 import csv
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -31,8 +35,8 @@ def lab(monkeypatch, tmp_path):
     return Lab(monkeypatch, tmp_path)
 
 
-def run(lab, steps=3, tag="c", **kw):
-    return runner.run_episode("benign_only", "no_defense", False, steps=steps, out_dir=str(lab.tmp_path), run_tag=tag, **kw)
+def run(lab, steps=3, tag="c", policy="no_defense", **kw):
+    return runner.run_episode("benign_only", policy, False, steps=steps, out_dir=str(lab.tmp_path), run_tag=tag, **kw)
 
 
 def test_one_snapshot_after_reset_and_one_after_every_step_even_for_no_op(lab):
@@ -151,7 +155,7 @@ def test_unreadable_registry_is_counted_and_makes_the_checker_fail_closed(lab, m
             raise RuntimeError("gateway /state lỗi")
         return {"active_rules": {}}
     monkeypatch.setattr(lab, "state", flaky)
-    summary = run(lab, steps=2)
+    summary = run(lab, steps=2, policy="ppo_mock")     # policy dev không đọc nhãn rule nên nhịp chẵn/lẻ giữ đúng
     assert summary["checker"]["registry_unreadable_steps"] == [0, 1, 2]
 
 
@@ -169,8 +173,32 @@ def test_shield_episode_also_grades_the_decision_log_with_the_independent_checke
     assert log["n_steps"] == 2 and log["unsafe_proposal"] == 0 and log["rates"]["uer"]["denominator"] == 2
 
 
-def test_episode_without_shield_has_no_decision_log_section(lab):
-    assert run(lab, steps=1)["checker"]["decision_log"] is None
+def test_dev_policy_without_shield_has_no_decision_log_section(lab):
+    assert run(lab, steps=1, policy="ppo_mock")["checker"]["decision_log"] is None
+
+
+def test_unsafe_proposal_without_shield_is_graded_as_an_unsafe_execution(slab, monkeypatch):
+    from policies.policies import ActionProposal, NoDefensePolicy
+    monkeypatch.setattr(NoDefensePolicy, "select_action",
+                        lambda self, tel, rules: ActionProposal("block_subnet", "10.10.1.0/24", 60, host_ip=A1))
+    summary = runner.run_episode("benign_only", "no_defense", False, steps=1, out_dir=str(slab.tmp_path), run_tag="u")
+    log = summary["checker"]["decision_log"]
+    assert log["unsafe_proposal"] == 1 and log["unsafe_execution"] == 1
+    # không có shield thì không có gì để chấm cho shield: null, không phải 0 hay "bỏ sót"
+    for key in ("shield_intervention", "missed_violations", "over_interventions", "repeat_denied"):
+        assert log[key] is None, key
+    for key in ("deny_rate", "substitute_rate", "shield_intervention_rate", "intervention_excluding_repeat_rate"):
+        assert log["rates"][key] is None, key
+
+
+def test_analyze_rq1_marks_the_shield_metrics_as_not_applicable_without_shield(lab, monkeypatch):
+    run(lab, steps=2)
+    monkeypatch.undo()          # lab giả thay subprocess.Popen; script phải chạy thật
+    script = Path(__file__).resolve().parents[1] / "scripts" / "analyze_rq1.py"
+    done = subprocess.run([sys.executable, str(script), str(lab.tmp_path / "decisions_c.jsonl")], capture_output=True,
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8"}, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    assert "không áp dụng (không shield)" in done.stdout
 
 
 def test_decision_log_section_counts_the_unsafe_proposals_the_shield_stopped(slab):

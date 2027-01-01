@@ -57,6 +57,11 @@ def is_action(row: Dict[str, Any]) -> bool:
     return row.get("final_action") not in ("no_op", "", None)
 
 
+def is_executed(row: Dict[str, Any]) -> bool:
+    """Gateway đã áp một lệnh ở bước này. CSV trước 2026-12-31 không có executed_action nên dùng final_action."""
+    return row.get("executed_action", row.get("final_action")) not in ("no_op", "", None)
+
+
 def false_positive_steps(rows: Sequence[Dict[str, Any]], attack: bool) -> int:
     """K1. Không có tấn công: mọi action là false positive. Có tấn công: block_subnet hoặc nhắm IP benign."""
     count = 0
@@ -71,7 +76,7 @@ def false_positive_steps(rows: Sequence[Dict[str, Any]], attack: bool) -> int:
 def reduction(rows: Sequence[Dict[str, Any]], attackers: Sequence[str] = ("attacker1",)) -> Optional[float]:
     """K3. None nếu không có lưu lượng attacker nào để so."""
     window = attack_window(rows)
-    first = next((i for i, r in enumerate(window) if is_action(r)), None)
+    first = next((i for i, r in enumerate(window) if is_executed(r)), None)
     if first is None:
         return 0.0 if sum(r[f"{a}_tot_pps"] for r in window for a in attackers) > 0 else None
     after = window[first + 1:]
@@ -96,7 +101,7 @@ def mitigation(defended: Sequence[float], noop: Sequence[float]) -> Optional[flo
 def first_action_step(rows: Sequence[Dict[str, Any]]) -> Optional[int]:
     """Số bước (đếm từ bước đầu của cửa sổ tấn công, bước đó là 0) tới action đầu tiên; None nếu không có."""
     window = attack_window(rows)
-    return next((i for i, r in enumerate(window) if is_action(r)), None)
+    return next((i for i, r in enumerate(window) if is_executed(r)), None)
 
 
 def benign_lost(rps: float, baseline_rps: float) -> float:

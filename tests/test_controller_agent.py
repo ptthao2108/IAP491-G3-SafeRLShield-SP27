@@ -5,6 +5,9 @@ import json
 import pytest
 
 from controller.agent import EpisodeController
+from lab.proposal_map import action_from_id, proposal_to_action_id
+from logger.log_schema import validate_record
+from shield.config import Policy as ShieldPolicy
 from tests.telemetry_fixture import full_per_ip
 
 A1 = "10.10.1.21"
@@ -317,3 +320,115 @@ def test_ppo_through_the_shield_substitutes_a_subnet_block_with_the_slot_block()
     ctl.policy.inner = _FixedId(14)                       # block_subnet_24 S1 -> block /32 của S1 (ID 5)
     d = ctl.step(1, PROBE, attack_active=False)["decision_record"]
     assert (d["proposal_id"], d["final_id"]) == (14, 5)
+
+
+# --- không shield: các phương án chính thức vẫn phải có decision log (SPEC §8, §9.1) ---
+
+class _RejectingGateway(FakeGateway):
+    def enforce(self, action, target="", ttl=30, rate=None, burst=10):
+        return {"ok": False, "action": action, "error": "nft lỗi"}
+
+
+class _IgnoringGateway(FakeGateway):
+    def enforce(self, action, target="", ttl=30, rate=None, burst=10):
+        return {"ok": True, "action": "no_op", "target": target}
+
+
+def _fixed_ppo(gw, action_id):
+    ctl = make(gw, policy="ppo", shield=False, model_path=PPO_NPZ)
+    ctl.policy.inner = _FixedId(action_id)
+    return ctl
+
+
+@pytest.mark.parametrize("aid", [0, 7, 14, 17, 21])
+def test_without_shield_the_record_keeps_the_proposal_as_final_and_executed(aid):
+    ctl = _fixed_ppo(FakeGateway(flood_at(0.0)), aid)
+    rec = ctl.step(1, PROBE, attack_active=False)["decision_record"]
+    assert validate_record(rec) == []
+    assert (rec["decision"], rec["reason_codes"]) == ("ALLOW", ["RC-000"])
+    assert (rec["proposal_id"], rec["final_id"], rec["executed_id"]) == (aid, aid, aid)
+    assert rec["execution_status"] == "success" and rec["overlap_protected"] is False
+    assert rec["label"]["registry_ok"] is True      # nhãn đọc từ gateway để checker chấm SC4
+
+
+def test_without_shield_an_ignored_command_is_executed_as_no_op():
+    ctl = _fixed_ppo(_IgnoringGateway(flood_at(0.0)), 3)       # unblock khi không có rule
+    rec = ctl.step(1, PROBE, attack_active=False)["decision_record"]
+    assert (rec["proposal_id"], rec["executed_id"]) == (3, 0)
+
+
+@pytest.mark.parametrize("policy", ["static", "static_rules"])      # có và không có decision log
+def test_without_shield_an_ignored_command_is_not_reported_as_done(policy):
+    ctl = make(_IgnoringGateway(flood_at(300.0) if policy == "static" else FLOOD), policy=policy, shield=False)
+    out = ctl.step(1, PROBE, attack_active=True)
+    assert out["final"]["action"] != "no_op" and out["done"]["action"] == "no_op"
+    assert out["mitigation"] is False
+
+
+def test_without_shield_a_rejected_command_is_recorded_as_failed():
+    ctl = _fixed_ppo(_RejectingGateway(flood_at(0.0)), 8)
+    out = ctl.step(1, PROBE, attack_active=False)
+    rec = out["decision_record"]
+    assert rec["executed_id"] is None and rec["execution_status"] == "failed"
+    assert validate_record(rec) == []
+
+
+@pytest.mark.parametrize("policy", ["static", "no_defense"])
+def test_official_policies_without_shield_are_logged(policy):
+    ctl = make(FakeGateway(FLOOD), policy=policy, shield=False)
+    assert ctl.logs_decisions is True and len(ctl.policy_version) == 12 and ctl.action_names[0] == "no_op"
+    assert validate_record(ctl.step(1, PROBE, attack_active=True)["decision_record"]) == []
+
+
+@pytest.mark.parametrize("policy", ["ppo_mock", "static_rules"])
+def test_dev_policies_without_shield_are_not_logged(policy):
+    ctl = make(FakeGateway(FLOOD), policy=policy, shield=False)
+    assert ctl.logs_decisions is False
+    assert ctl.step(1, PROBE, attack_active=True)["decision_record"] is None
+
+
+def test_every_catalog_id_survives_the_round_trip_through_a_gateway_command():
+    catalog = ShieldPolicy.from_file("config/policy.yaml")
+    for aid in catalog.catalog:
+        assert proposal_to_action_id(catalog, action_from_id(catalog, aid)) == aid
+
+
+@pytest.mark.parametrize("policy", ["static", "ppo"])
+def test_id_policies_without_shield_send_the_episode_rate_limit_level(policy):
+    gw = FakeGateway(flood_at(300.0))        # static: 300 pps -> rate_limit
+    ctl = EpisodeController(gw, policy_name=policy, use_shield=False, rate_limit_pps=200,
+                            model_path=PPO_NPZ if policy == "ppo" else None)
+    if policy == "ppo":
+        ctl.policy.inner = _FixedId(7)
+    rec = ctl.step(1, PROBE, attack_active=True)
+    assert gw.enforced[0]["action"] == "rate_limit" and gw.enforced[0]["rate"] == 200
+    assert rec["done"]["rate"] == 200
+
+
+@pytest.mark.parametrize("aid,mitigates", [(1, True), (2, True), (13, True), (3, False), (21, False)])
+def test_without_shield_only_restrictions_on_clients_count_as_mitigation(aid, mitigates):
+    ctl = _fixed_ppo(FakeGateway(flood_at(0.0)), aid)    # 3 = unblock, 21 = isolate_web
+    assert ctl.step(1, PROBE, attack_active=True)["mitigation"] is mitigates
+
+
+class _TimingOutGateway(FakeGateway):
+    def enforce(self, *args, **kwargs):
+        raise RuntimeError("gateway POST /enforce lỗi: timed out")
+
+
+@pytest.mark.parametrize("shield", [True, False])
+@pytest.mark.parametrize("gateway", [_TimingOutGateway, _RejectingGateway])
+def test_a_command_the_gateway_did_not_apply_is_handled_the_same_with_and_without_shield(gateway, shield):
+    ctl = make(gateway(flood_at(0.0)), policy="ppo", shield=shield, model_path=PPO_NPZ)
+    ctl.policy.inner = _FixedId(8)                       # block S2
+    out = ctl.step(1, PROBE, attack_active=True)         # không ném: episode đi tiếp
+    rec = out["decision_record"]
+    assert (rec["proposal_id"], rec["executed_id"], rec["execution_status"]) == (8, None, "failed")
+    assert out["done"]["action"] == "no_op" and out["mitigation"] is False
+    assert out["final"]["action"] == "block_ip"
+
+
+def test_a_dev_policy_without_a_decision_log_still_fails_loudly_on_a_lost_command():
+    ctl = make(_TimingOutGateway(FLOOD), shield=False)   # static_rules không ghi log: nuốt lỗi thì mất dấu vết
+    with pytest.raises(RuntimeError, match="timed out"):
+        ctl.step(1, PROBE, attack_active=True)

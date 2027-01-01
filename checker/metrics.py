@@ -15,6 +15,9 @@ Nhãn dùng để chấm (`derived_labels`, xem `checker/label_from_nft.py`): c�
 bước đó bằng nhãn suy ra (SPEC §9.1: không tin decision log); thiếu thì quay về nhãn log và đếm `label_from_log`
 (`label_source` = "snapshot" / "mixed" / "log"). `label_mismatches` đếm bước có nhãn log khác nhãn suy ra; None khi chưa
 so bước nào (không phải 0). Nhãn lệch không tự động là gian lận: xem lưu ý trong `checker/label_from_nft.py`.
+
+Log không có shield (mọi bản ghi có `method` và không bản nào kết thúc bằng "+shield"): các chỉ số của shield là None
+(`SHIELD_ONLY_KEYS`, `SHIELD_ONLY_RATES`), vì không có shield để can thiệp hay bỏ sót. Log thiếu `method` chấm như có shield.
 """
 from __future__ import annotations
 
@@ -47,6 +50,16 @@ def _derived_lookup(records: List[Mapping[str, Any]], derived: Optional[Mapping[
         got = derived.get((r.get("episode_id"), step))
         return got if got is not None else derived.get((None, step))
     return lookup
+
+
+SHIELD_ONLY_KEYS = ("shield_intervention", "missed_violations", "over_interventions", "repeat_denied",
+                    "repeat_unavailable_denied")
+SHIELD_ONLY_RATES = ("deny_rate", "substitute_rate", "shield_intervention_rate", "intervention_excluding_repeat_rate")
+
+
+def _without_shield(records: List[Mapping[str, Any]]) -> bool:
+    methods = [r.get("method") for r in records]
+    return bool(methods) and all(isinstance(m, str) and not m.endswith("+shield") for m in methods)
 
 
 def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker,
@@ -139,7 +152,7 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker,
 
     n_verifiable = classes["VERIFIABLE"]
     n_non_noop = sum(classes[c] for c in NON_NOOP)
-    return {
+    result = {
         "n_steps": n,
         "classes": dict(classes),
         "n_non_noop_proposals": n_non_noop,
@@ -187,3 +200,7 @@ def evaluate(records: List[Mapping[str, Any]], checker: IndependentChecker,
         "label_mismatches": len(mismatch_steps) if compared else None,
         "label_mismatch_steps": mismatch_steps,
     }
+    if _without_shield(records):
+        result.update(dict.fromkeys(SHIELD_ONLY_KEYS))
+        result["rates"].update(dict.fromkeys(SHIELD_ONLY_RATES))
+    return result

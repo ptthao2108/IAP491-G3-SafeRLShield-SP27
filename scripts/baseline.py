@@ -20,6 +20,7 @@ import json
 import math
 import os
 import platform
+import re
 import subprocess
 import sys
 import threading
@@ -29,6 +30,8 @@ from datetime import datetime
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)  # chạy trực tiếp `python scripts/baseline.py`
+from lab.run_names import next_free  # noqa: E402
 CONFIG_PATH = os.path.join(ROOT, "config", "experiment.yaml")
 ATTACKS = ("syn_flood", "http_flood", "port_scan")
 PROBE_TIMEOUT_S = 5.0  # chỉ là giới hạn chờ; ngưỡng tính availability áp sau trên ms đã ghi
@@ -666,6 +669,7 @@ def main():
         for phase, level, rep in plan:
             a.http_concurrency = level or levels[0]
             key = phase + (f"_c{level}" if level and len(levels) > 1 else "") + (f"_r{rep}" if a.repeats > 1 else "")
+            key = next_free(key, lambda k: k in summary)   # phase khai hai lần: _v2, không đè file của lượt trước
             log(f"== {datetime.now():%H:%M:%S} {key} (window={a.window}s syn_rate={a.syn_rate} http_concurrency={a.http_concurrency})")
             if phase == "check":
                 summary[key] = check_env()
@@ -677,9 +681,10 @@ def main():
             with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
                 json.dump(summary, f, indent=2, ensure_ascii=False)
             log(json.dumps(summary[key], ensure_ascii=False))
-        base = [v["benign_done"] for k, v in summary.items() if k.split("_r")[0] == "benign" and v["valid"]]
+        name = lambda k: re.sub(r"_v\d+$", "", k)      # hậu tố phiên bản không đổi loại phase
+        base = [v["benign_done"] for k, v in summary.items() if name(k).split("_r")[0] == "benign" and v["valid"]]
         for k, v in summary.items():
-            if k.split("_c")[0].split("_r")[0] in ATTACKS:
+            if name(k).split("_c")[0].split("_r")[0] in ATTACKS:
                 v["benign_lost_share"] = lost_share(v["benign_good"], base) if v["valid"] else None
                 log(f"{k}: benign bị mất {v['benign_lost_share']}")
         with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:

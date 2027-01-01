@@ -11,15 +11,15 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── README.md                 # có sẵn, sẽ viết lại sau merge
 ├── requirements.txt  pytest.ini  conftest.py   # [từ minanh] chưa tạo, xem "File ở root"
 ├── .gitignore                # __pycache__/ *.pyc /logs/ test_private/ .claude/
+├── .gitattributes            # * text=auto eol=lf (hết nhiễu CRLF/LF giữa các máy)
 ├── .github/CODEOWNERS
 ├── docs/
 │   ├── SPEC.md               # chuẩn đối chiếu
 │   ├── structure.md          # file này
 │   ├── quickstart.md         # chạy lab từng bước (dựng, kiểm, chạy episode, chạy test)
 │   ├── progress.md           # tiến độ, cập nhật trước mỗi commit
-│   ├── review.md             # rà soát (mã R, O, Y) và đề xuất cho Minh, TV3
 │   ├── design-system.md      # thiết kế tổng thể, bảng thông số đã chốt và căn cứ, checker, đo nền
-│   └── merge-guide.md        # hướng dẫn minanh, minh, mạnh đưa nhánh vào dev không conflict
+│   └── merge-guide.md        # quy trình chung: lấy dev về nhánh mình, sửa, đưa vào dev; xung đột tự quyết hay hỏi nhóm
 ├── config/
 │   ├── topology.json         # NGUỒN DUY NHẤT: IP, subnet, protected_hosts, SLOT_ORDER
 │   ├── policy.yaml           # catalog 22 action (theo tên WEB/C1/...), SC limits, SUB_MAP
@@ -31,8 +31,8 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── controller/               # [mới] agent.py (`EpisodeController`: telemetry -> observation -> policy -> shield -> gateway), loop.py (`python -m controller.loop`, chạy trong container `controller`)
 ├── policies/                 # từ controller/policies.py, trả action ID; thêm mock aggressive và stress policy (chỉ để thử shield và SC4, không phải RL)
 ├── models/                   # [chưa có thư mục] tạo khi có model đóng băng đầu tiên: 3 model PPO (train_seed 1..3), manifest và SHA-256
-├── sim/                      # [chưa có code] env.py: Gymnasium, Box(0,1,(18,)), Discrete(22); nhánh `mạnh` có `ShieldEnv` và model pilot (17 action) nhưng chưa đẩy mã sim, xem `docs/review.md` (O17)
-├── lab/                      # gateway_client.py, gateway_http.py, controller_client.py (host gọi controller trong container), enforcement_adapter.py (`GatewayEnforcement`), proposal_map.py, runner.py
+├── sim/                      # [chưa có code] env.py: Gymnasium, Box(0,1,(18,)), Discrete(22); nhánh `mạnh` có `ShieldEnv` và model pilot (17 action) nhưng chưa đẩy mã sim, xem `docs/newtask.md` mục 6 (O17)
+├── lab/                      # gateway_client.py, gateway_http.py, controller_client.py (host gọi controller trong container), enforcement_adapter.py (`GatewayEnforcement`), proposal_map.py, run_names.py, runner.py
 ├── gateway/                  # server.py, telemetry.py, enforcer.py (stdlib, chạy trong container); `/state` đọc cả rule unmanaged; cài rule unmanaged làm fixture cho stress test
 ├── traffic/                  # attack_runner.py, locustfile.py
 ├── scenarios/
@@ -41,6 +41,9 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 ├── scripts/                  # run_cases.py, analyze_rq1.py, run_minipilot.py, verify_gateway.py, baseline.py [mới, đo nền]
 ├── tests/                    # từ minanh; thêm Mock enforcement và test đối chiếu topology, fixture SC4 có rule không tag
 ├── results/pilot_day1/       # outputs/pilot_day1 + locust CSV
+├── results/latency_Amoi/, latency_Amoi_cols/, latency_vm/   # pilot độ trễ 10 bước, http_flood mức 200, static_rules, có và không shield, 1-4 seed (không phải số RQ); `_cols` đo lúc cắm sạc, `latency_Amoi` chưa rõ nguồn điện, `latency_vm` là VM Linux và thiếu dữ liệu Locust; nguồn mô tả: commit `00c098e`, `docs/progress.md` 2026-12-27
+├── results/overnight_20261229/   # 13 episode lab đêm 2026-12-29 (benign-only, No-op, Static, HTTP flood 200 luồng); tiêu chí ở `tieu_chi.txt`; tổng hợp bằng `scripts/summarize_overnight.py`
+├── results/lab_runs/         # thư mục ghi của `lab/runner.py` (`LOCUST_OUT_HOST_DIR` = `results/lab_runs/locust/pilot_day1/`, mỗi host benign một bộ `<tag>_<host>_stats*.csv` (gồm `stats_history` mỗi giây) và `<tag>_<host>_requests.log` mỗi episode; lượt trước 2026-12-31 chỉ có `<tag>_stats*.csv` của `benign1`); `.gitignore` bên trong bỏ qua mọi thứ khác nên chỉ file đó nằm trong git, dữ liệu chỉ có trên máy chạy lab. Từ 2026-12-31 runner chép log request sang thư mục kết quả (`--out-dir`), nên lượt đo có `--out-dir` ngoài `results/lab_runs/` mang log đi cùng khi commit (tệp từ 2026-12-24 đến 2026-12-30, gồm Locust của đêm 2026-12-29)
 ├── docker-compose.yml  Dockerfile.*   # [từ minh] giữ ở root để khỏi sửa build context; Dockerfile.client dùng chung cho benign và attacker và host prober [mới, health probe phía client]
 ├── web_app/  run_baseline.sh # [từ minh] giữ vị trí
 └── test_private/             # gitignored, không commit; không tồn tại trong repo
@@ -55,7 +58,7 @@ Chú thích: mục không đánh dấu đã có trong nhánh nền (thư mục r
 | `pytest.ini` | pytest tìm cấu hình từ root (`testpaths = tests`) | Từ `minanh` |
 | `conftest.py` | Thêm root vào `sys.path` để import `shield/`, `logger/`, `checker/`, `contract/` | Từ `minanh` |
 
-Cả ba file cuối (`requirements.txt`, `pytest.ini`, `conftest.py`) phải ở root vì các package (`shield/`, `logger/`...) nằm ngay ở root. Chúng đến từ merge nhánh `minanh`, nên **không nằm trong commit nền**; chỉ `README.md` có sẵn. Mọi tài liệu khác (`progress.md`, `review.md`) không được liệt kê chúng như một phần của nền.
+Cả ba file cuối (`requirements.txt`, `pytest.ini`, `conftest.py`) phải ở root vì các package (`shield/`, `logger/`...) nằm ngay ở root. Chúng đến từ merge nhánh `minanh`, nên **không nằm trong commit nền**; chỉ `README.md` có sẵn. Mọi tài liệu khác (`progress.md`) không được liệt kê chúng như một phần của nền.
 
 ## Trạng thái nhánh nền
 
@@ -63,7 +66,7 @@ Nhánh nền chỉ có skeleton và tài liệu, **chưa có code, chưa chạy 
 
 | Có trong nhánh nền | Chưa có (đến từ đâu) |
 |---|---|
-| `docs/` (`SPEC.md`, `structure.md`, `progress.md`, `review.md`), `README.md`, `.gitignore`, `.github/CODEOWNERS` | `requirements.txt`, `pytest.ini`, `conftest.py` (từ `minanh`) |
+| `docs/` (`SPEC.md`, `structure.md`, `progress.md`), `README.md`, `.gitignore`, `.github/CODEOWNERS` | `requirements.txt`, `pytest.ini`, `conftest.py` (từ `minanh`) |
 | Thư mục rỗng có `.gitkeep`: `checker/`, `config/`, `contract/`, `gateway/`, `lab/`, `logger/`, `policies/`, `results/pilot_day1/`, `scenarios/dev/`, `scripts/`, `shield/`, `sim/`, `tests/`, `traffic/` | Code `shield/`, `logger/`, `checker/`, `tests/` (từ `minanh`) |
 | | Code `gateway/`, `lab/`, `traffic/`, `docker-compose.yml`, `Dockerfile.*`, `web_app/` (từ `minh`) |
 | | Code `sim/` và script train, eval (từ `mạnh`, chưa đẩy lên; `shield.py` root của `mạnh` không merge) |
@@ -89,7 +92,7 @@ Khi lấy nhánh nền về, đọc code cũ bằng `git show origin/<nhánh>:<�
 | `minh`: `Dockerfile.benign`, `Dockerfile.node` | gộp thành `Dockerfile.client` (cùng image cho benign và attacker; hiện hai image khác nhau) |
 | `minh`: `gateway/`, `web_app/`, `docker-compose.yml`, `Dockerfile.*` còn lại, `run_baseline.sh` | giữ vị trí |
 | `minh`: `nginx.conf` | xóa (không dùng) |
-| `mạnh`: `shield.py` (root) | **không merge**. Trùng tên package `shield/`, shield không theo SPEC (`docs/review.md` R5). Chỉ lấy phần `ShieldEnv` (wrapper Gymnasium) vào `sim/`, gọi `ShieldPipeline` |
+| `mạnh`: `shield.py` (root) | **không merge**. Trùng tên package `shield/`, shield không theo SPEC (mã R5, `docs/newtask.md` mục 6). Chỉ lấy phần `ShieldEnv` (wrapper Gymnasium) vào `sim/`, gọi `ShieldPipeline` |
 | `mạnh`: mã sim `saferl_sim/`, `saferl_runs/scripts/` | **chưa có trên nhánh** (O17). Khi đẩy lên: sim vào `sim/`, script train và eval vào `scripts/` |
 | `mạnh`: `README.md` | `docs/sim.md`, không ghi đè README gốc (Y13) |
 | `mạnh`: `REPORT.md`, `comparison.md`, `variants_pilot_set.csv` | `results/pilot_sim/`, ghi rõ là pilot 1 seed, catalog 17, chưa phải số RQ |
@@ -101,7 +104,7 @@ Khi lấy nhánh nền về, đọc code cũ bằng `git show origin/<nhánh>:<�
 |---|---|
 | `contract/actions.py` | `ACTIONS: dict[int, ActionSpec]` (22 ID, `docs/SPEC.md` §6); `to_enforce_payload(final_id) -> dict` |
 | `contract/observation.py` | `SLOT_ORDER`; `build_obs(per_slot, web, state) -> ndarray(18,)`; chiều 19 `http_req_rate` đặt cuối, chỉ thêm nếu đo nền cho thấy cần |
-| `contract/reward.py` | `compute(m: dict) -> float` theo `docs/SPEC.md` §10 | Hiện chỉ là comment, chưa dùng; `lab/runner.compute_reward` giữ nguyên chờ ghép nhánh `mạnh` (#51).
+| `contract/reward.py` | `compute(m: dict) -> float` theo `docs/SPEC.md` §10 | Đã cài (từ nhánh `mạnh`), chỉ `sim/env.py` gọi; lab không tính reward (#51).
 | `checker/nft_reader.py` | `snapshot() -> dict` (đọc `nft -j list ruleset` từ gateway, lưu JSON thô mỗi bước; snapshot cuối bước t-1 là trạng thái trước action; theo dõi thời gian bị hạn chế theo địa chỉ cho SC3); không import `shield/` |
 | `config/experiment.yaml` | hằng số dùng chung sim và lab (xem `docs/SPEC.md` §4.0, §5, §6) |
 | `sim/env.py` | `SafeRLEnv.step(a)`, `reset(seed)` |
@@ -133,7 +136,7 @@ Khi lấy nhánh nền về, đọc code cũ bằng `git show origin/<nhánh>:<�
 | Thêm mock aggressive, stress policy, fixture rule unmanaged | SC4 không có điều kiện xảy ra với PPO ở kịch bản chính | Phải có để thử shield và SC4; báo riêng, không phải PPO |
 | Thêm `scripts/baseline.py` và host prober | Đo nền cần script; probe phải đi qua gateway | *Đổi:* đã có `scripts/baseline.py` và `saferl_prober` 10.10.1.30 (SPEC §4.1) |
 | Checker theo dõi thời gian bị hạn chế, snapshot trước action | SC3 và SC4 cần trạng thái rule | `nft_reader.py` nặng hơn bản chỉ chụp ruleset |
-| Thêm bảng chuyển file cho nhánh `mạnh` | Rà `mạnh` (`docs/review.md` R5, R6, O17, Y13): `shield.py` root trùng tên package, README xung đột lần ba, model 17 action | `shield.py` root và `ppo_pilot_v4/` không merge; không tạo thư mục mới (`sim/`, `scripts/`, `results/`, `models/` đã có chỗ) |
+| Thêm bảng chuyển file cho nhánh `mạnh` | Rà `mạnh` (mã R5, R6, O17, Y13, `docs/newtask.md` mục 6): `shield.py` root trùng tên package, README xung đột lần ba, model 17 action | `shield.py` root và `ppo_pilot_v4/` không merge; không tạo thư mục mới (`sim/`, `scripts/`, `results/`, `models/` đã có chỗ) |
 
 ## Ghi chú về thư mục rỗng
 

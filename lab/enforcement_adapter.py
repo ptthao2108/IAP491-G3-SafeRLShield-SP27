@@ -132,6 +132,11 @@ class GatewayEnforcement:
             raise GatewayError(f"gateway từ chối {spec.name}: {err}")
         return self._executed_id(spec, req, resp)
 
+    def executed_id_of(self, action_id: int, resp: Dict[str, Any]) -> Optional[int]:
+        """executed_id từ phản hồi `/enforce` cho một action ID; dùng cho đường không shield gửi lệnh trực tiếp."""
+        spec = self.policy.catalog[action_id]
+        return spec.id if spec.op == "no_op" else self._executed_id(spec, self._request(spec), resp)
+
     def _executed_id(self, spec: ActionSpec, req: Dict[str, Any], resp: Dict[str, Any]) -> Optional[int]:
         action = resp.get("action")
         if action == "no_op":                       # rate_limit lên slot đang block, unblock không có rule

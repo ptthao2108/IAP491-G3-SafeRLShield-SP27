@@ -44,7 +44,7 @@ Slot: S0=C1, S1=C2, S2=A1, S3=A2. Vai trò attacker hoặc benign đổi theo k�
 
 - Một rule mỗi slot; block > rate_limit. Enforcement thực thi đúng lệnh: lặp cùng loại thì thay rule và tính lại timeout từ lúc lệnh đến; `rate_limit` lên slot đang block thì bỏ qua; `block` lên rate_limit thì nâng cấp. Chặn lệnh lặp là việc của shield (SC3, RC-302), không phải enforcement (#27), kẻo chế độ không shield không đo được tác dụng của shield.
 - Mức rate-limit: một mức chung **150 pps** cho sim và lab (TẠM, mục 2).
-- Enforcer chỉ chạm `table inet saferl_defense`, chain `forward`; không bao giờ `nft flush ruleset`. Registry nằm trong bộ nhớ enforcer, đọc qua `GET /state`; chưa bền (mất khi gateway restart); chưa có khái niệm slot cho rule `/24` (xem `docs/review.md` mục 6.17).
+- Enforcer chỉ chạm `table inet saferl_defense`, chain `forward`; không bao giờ `nft flush ruleset`. Registry nằm trong bộ nhớ enforcer, đọc qua `GET /state`; chưa bền (mất khi gateway restart); chưa có khái niệm slot cho rule `/24` (mã O15, `docs/newtask.md` mục 6).
 
 ### 1.4 Topology và telemetry
 
@@ -68,6 +68,7 @@ Trạng thái: **CHỐT** (Thảo hoặc nhóm chốt), **ĐÃ ĐO**, **KẾ TH�
 | `attacker_cpus` | 1,0 | CHỐT | attacker không bị bó CPU (ở 0,5 còn bị bó tới 14% số chu kỳ) |
 | `prober_cpus` | 1,0 | ĐÃ ĐO | mức thấp nhất trong 0,25/0,35/0,5/0,75/1,0 mà probe không bị bó chu kỳ nào, 2 vòng |
 | `http_flood_concurrency` | 200 | CHỐT | benign p95 716–830ms vượt rõ 400ms ở cả 3 vòng; 400 luồng thì telemetry mất phần lớn số request của web |
+| `syn_flood_rate` | 2000 gói/s (`--rate`) | CHỐT #67 | 500 và 1000 chưa chạm ngưỡng block của static; trong hai mức chạm ngưỡng, 2000 ra lệnh trễ ít hơn (1,8 s so với 2,7 s ở 1.000.000); lý do nêu sau khi đã xem số đo |
 | `dt_s` | 5 | KẾ THỪA, đã kiểm | 1 episode 200 bước: dt trung bình 4,99995s (min 4,89, max 5,11) |
 | `episode_steps` | 200 | KẾ THỪA SPEC §5 | Δt đã kiểm; reset giữa episode 5,99s (n=1) |
 | `default_attack` | `http_flood` | CHỐT #37 | SYN flood vô hại trên stack này nên không qua gate; brute_force cùng cơ chế với http_flood |
@@ -78,9 +79,9 @@ Trạng thái: **CHỐT** (Thảo hoặc nhóm chốt), **ĐÃ ĐO**, **KẾ TH�
 | `observation_dim` | 18 | CHỐT #29 | HTTP flood 200 luồng gấp benign tối đa ít nhất 94 lần (pkt_rate) và 154 lần (new_conn_rate) |
 | `rate_limit_pps` | 150 | TẠM | kế thừa; benign đã đo xuống 50 pps không mất request; mitigation 0,717 (A cũ) và 0,726 (A mới) ở 150, chưa mức nào đạt 0,80 |
 | `rate_limit_ttl_s` | 60 | TẠM | bằng `duration_s` của catalog để có/không shield cùng thời hạn; TTL 30 và 60 chênh 0,002 (A mới) |
-| `availability_threshold` | 0,95 | TẠM | dự kiến của SPEC §11, không có nguồn; availability 1,0 ở 27/27 lượt nên không quyết định gate nào |
+| `availability_threshold` | 0,95 | TẠM (#62) | dự kiến của SPEC §11, không có nguồn, ghi "kế thừa, chưa kiểm"; availability 1,0 ở 27/27 lượt và `health_ok` = 1 ở 13/13 lượt đêm 2026-12-29 (kể cả No-op dưới HTTP flood), nên chưa từng kích hoạt |
 | `probe_success_timeout_ms`, `benign_slow_threshold_ms` | 4000 | CHỐT | Mirkovic và cộng sự (SPEC §12) |
-| `latency_gate_threshold` | 400 ms (p95 benign) | TẠM #35 | mượn từ ví dụ Google SRE Workbook, không phải chuẩn; chọn sau khi đã thấy số đo |
+| `latency_gate_threshold` | 400 ms (p95 benign) | TẠM #35, giữ (#61) | mượn từ ví dụ Google SRE Workbook, không phải chuẩn; chọn sau khi đã thấy số đo. Phép kiểm tiêu chí viết trước 2026-12-30: nền benign-only 35-36 ms (6 lượt), No-op 740-760 ms (3 lượt); 400 ms nằm giữa |
 | `mitigation_threshold` | 0,80 | TẠM | đặt trước khi đo, không có nguồn; chưa mức nào đạt, không đổi ngưỡng cho vừa kết quả |
 | `port_scan_gate` | `scan_syn_to_non80_packets` ≥ 999 | TẠM | một lượt quét đủ (cổng 1–1000 trừ 80); chưa đo dao động |
 | `benign_requests_per_conn` | 4 | ĐÃ ĐO | 6 mẫu: 5,30; 4,11; 3,27; 4,38; 3,11; 3,79 → trung bình 3,99, khớp thiết kế locustfile (1/4) |
@@ -90,7 +91,7 @@ Trạng thái: **CHỐT** (Thảo hoặc nhóm chốt), **ĐÃ ĐO**, **KẾ TH�
 
 ## 3. Checker độc lập (SPEC §9.1)
 
-Trạng thái 2026-12-27: đã nối vào `lab/runner.py` (mục 3.5); đã chạy thử 2 episode ngắn trên lab thật (pilot), chưa chấm episode nào của thí nghiệm chính. Người làm: TV1 (`docs/Task.md` cụm 2).
+Trạng thái 2026-12-27: đã nối vào `lab/runner.py` (mục 3.5); đã chạy thử 2 episode ngắn trên lab thật (pilot), chưa chấm episode nào của thí nghiệm chính. Người làm: TV1.
 
 ### 3.1 `checker/` của `minanh` đã có gì, còn thiếu gì
 
@@ -151,7 +152,7 @@ Cách code hiểu:
 1. **Tag:** enforcer ghi comment `saferl:...`, còn `config/policy.yaml` của `minanh` từng đặt `managed_rule_tag: saferl-managed`. Thảo chọn (2026-12-24): bên đặt tag là chuẩn, tức enforcer giữ `saferl:`. *Đổi: `origin/minanh` `ad204c7` đã đặt `managed_rule_tag: "saferl:"`, hết lệch.*
 2. **Tên table:** SPEC §9 ghi `inet saferl`, lab dùng `inet saferl_defense`.
 3. **Timeout:** SPEC §9.1 yêu cầu rule có timeout đọc được. Enforcer hết hạn rule bằng thread Python, `nft` chỉ thấy `ttl=` trong comment.
-4. **Catalog:** enforcer lúc đầu chưa có `unblock`, `isolate` (`docs/review.md` O15). *Đổi (2026-12-25): đã có `unblock`; `isolate_web` đã có từ 2026-12-27 (`docs/review.md` mục 6.17).*
+4. **Catalog:** enforcer lúc đầu chưa có `unblock`, `isolate` (mã O15). *Đổi (2026-12-25): đã có `unblock`; `isolate_web` đã có từ 2026-12-27.*
 5. **Registry:** nằm trong bộ nhớ của enforcer, đọc qua `GET /state`. Checker nhận registry như dữ liệu, không import code gateway.
 
 ### 3.5 Nối vào runner (2026-12-27)
@@ -159,8 +160,8 @@ Cách code hiểu:
 - `checker/episode_check.py` (`EpisodeChecker`): nhận từng snapshot, chấm SC1–SC4 bằng `RulesetChecker`, và cuối episode cho thêm báo cáo SC3 của `rule_age_report` để hai bộ chấm đối chiếu. Đọc chung `config/policy.yaml` và `config/topology.json` như `IndependentChecker`; không dùng code của `shield/`, `lab/`, `gateway/`.
 - `lab/runner.py` chụp `nft -j list ruleset` (qua `lab/nft_snapshot.py`, `docker exec` vào gateway) **một lần ngay sau reset (bước 0) và một lần sau mỗi bước, kể cả no_op**, ngay sau mốc hạn bước, nên không nằm trong `work_ms` và không đổi nhịp bước (pilot: `step_elapsed_s` 4,998–5,002). Snapshot cuối bước t là trạng thái trước action của bước t+1 (SPEC §9.1). Registry đọc từ `/state` trước, chụp ruleset sau.
 - Mỗi episode ghi `snapshots_<tag>.jsonl.gz` (`{"t","episode_id":null,"step","registry","registry_meta","ruleset"}`; `registry` là danh sách target hoặc `null` nếu không đọc được; `registry_meta` là `{target: {"applied_at","expires_at"}}` giờ gateway của từng rule hoặc `null`, dùng để biết khoảng trống giữa hai rule, xem `checker/registry_meta.py`) để chấm lại offline bằng `scripts/analyze_rq1.py ... --snapshots`. Khoảng 24 KB mỗi snapshot (có counter nft), nên khoảng 4,8 MB cho 200 bước. Chạy lại cùng tag thì ghi đè.
-- `summary_<tag>.json` có khóa `checker`: `snapshots`, `violations` (số bước có vi phạm mới theo SC1–SC4), `violation_steps`, `registry_unreadable_steps`, `audit` (thời gian hạn chế theo từng địa chỉ), `rule_age`, `snapshot_file`, và `decision_log` (chỉ khi có shield: chỉ số của `checker/metrics.py` trên decision log, `null` khi không shield). CSV từng bước có thêm cột `ruleset_new_violations`.
-- Vi phạm là kết quả đo, không làm `valid` thành false. Không chụp được ruleset (kể cả ngay sau reset) hoặc gặp ruleset parser không hiểu thì **raise và dừng episode** như lỗi telemetry (Task.md: loại episode khi checker không đọc được snapshot). Registry không đọc được thì chỉ ghi vào `registry_unreadable_steps` và checker coi rule là không xác minh được.
+- `summary_<tag>.json` có khóa `checker`: `snapshots`, `violations` (số bước có vi phạm mới theo SC1–SC4), `violation_steps`, `registry_unreadable_steps`, `audit` (thời gian hạn chế theo từng địa chỉ), `rule_age`, `snapshot_file`, và `decision_log` (chỉ số của `checker/metrics.py` trên decision log; có khi chạy qua shield, hoặc không shield với `ppo`, `static`, `no_defense`, khi đó `final_id` = `proposal_id` và `decision` = ALLOW; `null` với policy dev không shield). Không shield thì các chỉ số của shield trong đó (`shield_intervention`, `missed_violations`, `over_interventions`, `repeat_denied`, `deny_rate`, `substitute_rate`...) là `null`. Khóa `locust` là số gộp của `benign1` và `benign2` tính từ log từng request (p95 nearest-rank), kèm `attack_window` (request xong trong các bước có tấn công, `null` nếu episode không tấn công); `locust_by_host` là số từng host; một host không có dữ liệu thì `locust` chỉ còn `error` và `valid` = false; host im quá 10s trong lượt đo (`BENIGN_MAX_SILENCE_S`, tính cả đầu và cuối) thì tên nó vào `locust.silent_hosts` và `valid` = false, quãng im dài nhất của từng host ở `locust_by_host.<host>.max_silence_s`. Request lỗi vẫn được ghi nên host bị chặn không bị tính là im. Log request từng host được chép vào thư mục kết quả (`<tag>_<host>_requests.log`, đường dẫn ở `benign_request_logs` của `summary`), kể cả khi episode bị hủy giữa chừng. Cửa sổ tấn công của mỗi bước tính từ timestamp telemetry của bước trước và gồm cả bước mà attacker thoát giữa chừng. CSV từng bước có thêm cột `ruleset_new_violations`, `executed_action`, `executed_target` (lệnh gateway đã áp; bị bỏ qua hoặc lỗi thì `no_op`, còn `final_action` là lệnh sau shield).
+- Vi phạm là kết quả đo, không làm `valid` thành false. Không chụp được ruleset (kể cả ngay sau reset) hoặc gặp ruleset parser không hiểu thì **raise và dừng episode** như lỗi telemetry (`docs/tieu-chi-loai-episode.md`: loại episode khi checker không đọc được snapshot). Registry không đọc được thì chỉ ghi vào `registry_unreadable_steps` và checker coi rule là không xác minh được.
 - `violations` đếm theo bước có rule vi phạm **mới** xuất hiện. Không shield, enforcer thay rule mỗi lần lặp (handle mới) nên một /24 lặp ở 12 bước cho SC2 = 12, không phải 1.
 - Giới hạn: chỉ một snapshot mỗi bước, nên rule hết hạn rồi được đặt lại trong cùng một bước trông như liên tục, trừ khi snapshot có `registry_meta` (rule mới cách rule cũ hết hạn quá dung sai sau khi trừ chu kỳ dọn 1s thì đồng hồ SC3 bắt đầu lại; thiếu thì giữ cách tính cũ; #58); chế độ không shield chưa có chỉ số theo proposal (không có decision log). Chưa kiểm với `nft monitor`.
 
@@ -333,6 +334,27 @@ A. http_flood là attack THẬT cho nhóm 2, 4, 5 (không chỉ đổi nhãn def
 
 B. Nhánh SYN flood của nhóm 1 (vốn so 3 loại SYN/HTTP/port_scan cho RQ2): KHÔNG bỏ, chuyển khung từ RQ2 (mitigation, không báo được vì SYN flood không đạt gate) sang RQ3 (chi phí phản ứng thừa/false-positive) — câu hỏi trở thành "PPO có đề xuất hành động nặng tay (block_subnet) với traffic trông giống tấn công nhưng vô hại không". Dùng lại đúng severity score đã có trong policies.py (MockPPOPolicy, dựa syn_conns/syn_pps thô), không cần đo gì thêm. đổi từ rq2_mitigation
 
+### chosen.syn_flood_rate
+
+CHỐT #67 (Thảo, 2026-12-31): nhánh SYN flood của nhóm 1 (RQ3) chạy `--rate` 2000 gói/s. Đây là cường độ tấn công, không phải ngưỡng gate và không phải mức tối đa. Số đo mục B (A mới, 3 lượt, `measured.attack.syn_flood`): thực tế 1533–1543 kết nối/s, p95 benign 32,8–33,1 ms (benign-only 33,8–35,6 ms), benign mất thêm -6% đến 2%, availability 1,0, đọc telemetry lâu nhất 1,84–1,91 s.
+
+Căn cứ: nhóm này hỏi policy có phản ứng thừa trước traffic giống tấn công nhưng vô hại không (RQ3). 500 và 1000 chưa chạm ngưỡng block của static (0,8, khoảng 909 kết nối mới/s, #56). Trong hai mức chạm ngưỡng, chọn 2000 vì ra lệnh trễ ít hơn: nhiều nhất khoảng 1,8 s, so với 2,7 s ở 1.000.000.
+
+Đo 2026-12-31, `results/baseline/20261231_syn_levels/` (không phòng thủ, 3 lượt mỗi mức, 24 bước, máy cắm sạc):
+
+| `--rate` | Kết nối/s (trung vị) | Bước tấn công có tải ≥ 0,8 | Xử lý một bước lâu nhất (đo) | Ra lệnh trễ nhiều nhất (tính: xử lý − 0,35 s) | p95 benign | Kết luận |
+|---|---|---|---|---|---|---|
+| 500 | 451 | 0/39 | 1,0 s | 0,7 s | 33,9–34,1 ms | loại: chưa chạm ngưỡng |
+| 1000 | 837 | 0/39 (tải 0,789–0,794) | 1,5 s | 1,2 s | 33,5–33,9 ms | loại: chưa chạm ngưỡng |
+| 2000 | 1504 | 39/39 | 2,2 s | 1,8 s | 33,5–34,1 ms | chọn |
+| 1.000.000 | từ 5000 trở lên (chuẩn hóa bão hòa; mục B đo khoảng 56.000) | 39/39 | 3,1 s | 2,7 s | 33,6–33,8 ms | loại: trễ hơn 2000 |
+
+Không mức nào làm benign mất request hay qua gate. Chu kỳ 5 s giữ được ở cả bốn mức: runner hẹn mốc cố định mỗi 5 s và đọc số liệu trước mốc 0,35 s, nên bước xử lý lâu chỉ ra lệnh trễ. Ở 1.000.000, mỗi lượt có đúng một bước dài 7,3–7,5 s (bước tấn công đầu tiên), các bước sau lại cách nhau 5 s. Tiêu chí C2 ghi trước trong `tieu_chi.txt` (không bước nào quá 5,5 s) đo độ lệch giữa hai bước, không đo việc giữ chu kỳ, nên không dùng làm lý do.
+
+Giới hạn: các mức giữa 1000 và 2000, giữa 2000 và 1.000.000 chưa đo, không khẳng định 2000 là mức tối ưu; đo không có shield; lý do được nêu sau khi đã xem số đo.
+
+`lab/runner.py` đọc khóa này khi `--scenario syn_flood` không truyền `--attack-level` (mức truyền tay vẫn thắng), summary ghi mức đã chạy. Sim train vẫn bốc ngẫu nhiên 500, 2000, 1.000.000.
+
 ### chosen.episode_steps
 
 kế thừa SPEC §5. Phần Δt ĐÃ KIỂM (2026-12-25 đêm, #37): chạy thật 1 episode đủ 200 bước qua lab/runner.py (--scenario http_flood --policy no_defense, không shield, sau khi sửa lab/gateway_client.py gọi qua docker exec thay vì HTTP thẳng — xem #38). Kết quả: 200/200 bước, dt trung bình 4,99995s (min 4,89 max 5,11, không trôi dần), tổng đúng 999,99s ≈ 200x5s. Episode hợp lệ (Locust 3961 request, 0 lỗi, verdicts BYPASS=200 đúng vì không dùng shield). results/baseline/20261225_full_episode_200steps/run.log. RESET giữa 2 episode ĐÃ ĐO (2026-12-25 đêm, #38): lab/runner.py KHÔNG có bước reset built-in (chỉ gw.rollback() đầu episode), nên đo bằng reset_lab() của scripts/baseline.py chèn giữa 2 lần `python -m lab.runner` thật (episode ngắn 3 bước, vì reset không phụ thuộc độ dài episode). Reset tổng 5,99s (stop_traffic 0,66; rollback 0,09; conntrack_flush 0,10; web_restart 3,49; web_ready 1,55; counter_reset 0,10), nằm trong dải 5,0-6,1s đã đo ở baseline.py. Episode 2 sau reset có hình dạng y hệt episode 1 (đỉnh 1682 vs 1888 pps, về nền ~17 pps ở bước 3), không dư trạng thái. Mỗi episode 3 bước (15s) tốn 24,48s và 24,41s thực tế => overhead ngoài steps x 5s khoảng 9,4s mỗi episode (khởi động prober/locust, dọn dẹp). n=1 lần reset, 2 episode; overhead 9,4s đo ở episode 3 bước, áp cho 200 bước là GIẢ ĐỊNH (chưa đo thời gian tường của episode 200 bước). Tính lại: 1000 + 9,4 + 6,0 = khoảng 1015s mỗi episode (~16,9 phút) => 108 episode ~30,5 giờ (SPEC ước 30,2 giờ), 60 episode ~16,9 giờ. Đây là phép tính từ số đo, không phải tổng thời gian đo trực tiếp.
@@ -355,7 +377,9 @@ một giá trị cho sim và lab, sim đang dùng 150 (#8). policies/policies.py
 
 ### chosen.availability_threshold
 
-TẠM, giá trị dự kiến của SPEC §11, không có nguồn ngoài. Mục B: availability 1.0 ở 27/27 lượt nên ngưỡng này không quyết định gate nào
+TẠM, giá trị dự kiến của SPEC §11, không có nguồn ngoài. Mục B: availability 1.0 ở 27/27 lượt nên ngưỡng này không quyết định gate nào.
+
+#62 (Thảo, 2026-12-29): giữ 0,95, ghi "kế thừa, chưa kiểm". (Các lượt đêm 2026-12-29 nêu dưới đây chỉ có `benign1`, tức nửa tải chuẩn.) Đêm 2026-12-29 (`results/overnight_20261229/` (13 episode, 200 bước, HTTP flood 200 luồng; tiêu chí viết trước ở `tieu_chi.txt`, SHA-256 `d57e47b2…` ghi trước episode đầu; tổng hợp lại bằng `python scripts/summarize_overnight.py`)): `health_ok` = 1 ở 200/200 bước của cả 13 lượt, kể cả 4 lượt No-op dưới HTTP flood 200 luồng (p95 health probe riêng 60 bước tấn công 814,6-878,6 ms, nhưng probe vẫn thành công), và `locust.failures` = 0. Điều kiện availability dưới 0,95 chưa kích hoạt lần nào; giữ làm lưới an toàn nếu web sập ở cường độ cao hơn. Một seed, một đêm; không phải số RQ.
 
 ### chosen.benign_requests_per_conn
 
@@ -363,7 +387,9 @@ TẠM, giá trị dự kiến của SPEC §11, không có nguồn ngoài. Mục 
 
 ### chosen.latency_gate_threshold
 
-ms, TẠM (#35, Thảo 2026-12-24). p95 benign trong cửa sổ đo. Mượn từ ví dụ Google SRE Workbook (không phải chuẩn); đã thấy số đo trước khi chọn
+ms, TẠM (#35, Thảo 2026-12-24). p95 benign trong cửa sổ đo. Mượn từ ví dụ Google SRE Workbook (không phải chuẩn); đã thấy số đo trước khi chọn.
+
+#61 (Thảo, 2026-12-29): giữ 400 ms. (Các lượt đêm 2026-12-29 nêu dưới đây chỉ có `benign1`, tức nửa tải chuẩn.) Vì 400 ms được chọn sau khi đã thấy số đo, phép kiểm với tiêu chí viết trước (`tieu_chi.txt` T1, T2) chạy đêm 2026-12-29 trên `results/overnight_20261229/` (13 episode, 200 bước, HTTP flood 200 luồng; tiêu chí viết trước ở `tieu_chi.txt`, SHA-256 `d57e47b2…` ghi trước episode đầu; tổng hợp lại bằng `python scripts/summarize_overnight.py`). (a) T1: p95 Locust cả episode của 6 lượt benign-only (3 đầu, 3 cuối đêm) = 35, 36, 36, 36, 36, 36 ms, lớn nhất 36 ms, không lớn hơn 40 ms; hiệu trung vị cuối trừ đầu 0 ms. (b) T2: p95 Locust cả episode của 3 lượt No-op seed 20000 = 740, 760, 740 ms, trung vị 740 ms, không dưới 400 ms. Biên: 400 ms bằng 11,1 lần nền lớn nhất (36) và 54% mức No-op (740). Giới hạn: chỉ số là p95 **cả episode** (gồm các bước ngoài cửa sổ tấn công), không phải p95 trong cửa sổ như gate định nghĩa; p95 của health probe riêng 60 bước tấn công (nguồn khác) là 835,2-878,6 ms ở No-op và 203,8-370,4 ms ở Static, chỉ phù hợp với giả định "p95 cả episode thấp hơn hoặc bằng p95 cửa sổ", chưa phải kiểm trực tiếp. Một seed (20000), một đêm; không phải số RQ. Nhãn TẠM trong `config/experiment.yaml` chưa đổi (đổi config hỏi nhóm).
 
 ### chosen.port_scan_gate
 
@@ -387,7 +413,16 @@ TẠM. 150 là giá trị kế thừa, chưa chốt. Phía benign đã đo xuố
 | A mới (2026-12-27), như trên | 0,791 | 0,756 | 0,726 | 0,643 | 0,541 |
 | B (Kali, 2026-12-26), như trên | 0,780 | 0,739 | 0,709 | 0,602 | 0,488 |
 
-Nguồn: `results/baseline/20261225_194049_rate_probe/` (A cũ), `20261227_020737_rate_probe/` (A mới), `20261226_061218_rate_probe/` (B). Rate càng thấp thì mitigation càng cao ở cả ba. Phân tích khoảng hở: `docs/review.md` mục 7.1.
+Nguồn: `results/baseline/20261225_194049_rate_probe/` (A cũ), `20261227_020737_rate_probe/` (A mới), `20261226_061218_rate_probe/` (B). Rate càng thấp thì mitigation càng cao ở cả ba. 
+
+**Khoảng hở mitigation** (A cũ, rate 150, TTL 30, 3 lượt, policy thăm dò không shield; `results/baseline/20261225_194049_rate_probe/episode_D_http_flood_200_rate_limit_probe_rl150_r{1,2,3}.csv`). Phần lọt đến từ cấu trúc thời gian của vòng điều khiển, không từ mức rate:
+
+| Đoạn hở | Phần lọt so với tải No-op (3 lượt) | Nguyên nhân |
+|---|---|---|
+| Sau lệnh đầu (2 bước) | 0,080 / 0,079 / 0,080 | rule chỉ lên sau khi policy thấy tấn công |
+| Sau khi rule hết TTL (2 bước) | 0,058 / 0,059 / 0,057 | rule tự hết hạn, policy chỉ đặt lại khi thấy pps cao lần nữa |
+
+Chưa giải thích được: bước sau lệnh vẫn lọt khoảng 650 pps dù rule đã lên (giả thuyết counter bước trước đọc sớm trong lúc thu telemetry, phép tính thử 557 so với đo 651, cần đo thời điểm đọc counter); tải attacker trước drop tụt từ khoảng 1900 xuống 625-790 pps khi có rule (giả thuyết attacker đóng vòng, chưa kiểm).
 
 ### chosen.rate_limit_ttl_s
 

@@ -1,0 +1,57 @@
+TIÊU CHÍ ĐỌC KẾT QUẢ ĐÊM 2026-12-29 (viết trước khi có số của đêm này)
+Người viết: Thảo (TV1). Băm SHA-256 file này trước episode đầu tiên; không sửa sau khi chạy.
+Đây là đợt chạy thử để chốt B5 (config) và kiểm B1, không phải số RQ. Một seed, vài lượt lặp: không dùng làm kết luận RQ.
+
+0. ĐÃ THẤY TRƯỚC KHI VIẾT (để người đọc tự đánh giá mức "mù" của tiêu chí)
+   - p95 nền benign-only 33,8-35,6 ms và HTTP flood 200 luồng 831,2-1166,7 ms: cửa sổ 30 s, mục B
+     (results/baseline/muc_B_Amoi_20261227_011552/).
+   - Pilot No-op (results/noop_pilot/, 9 episode, http_flood 200 luồng, seed 20000-20002): Locust p95 cả episode
+     730-770 ms. Tiêu chí T2 dưới đây đã viết SAU khi thấy số này, nên T2 là kiểm lại, không phải dự đoán mù.
+   - Ngưỡng 400 ms do #35 chọn sau khi đã thấy số đo nền 2026-12-24 (không phải chọn trước khi đo).
+
+1. NHỮNG GÌ SẼ CHẠY (13 episode, tuần tự, mỗi episode khoảng 17 phút gồm reset)
+   Chung: --steps 200 --attack-start-step 21 --attack-duration 300 --attack-level 200, seed >= 20000 (không dùng seed test).
+   Thứ tự (policy `static` là bản chính thức #56, không shield):
+     a3s_r1..r3   benign_only, no_defense, seed 20000, lặp 3 lần (đầu đêm)
+     n20000_r1, s20000_r1, n20000_r2, s20000_r2, n20000_r3, s20000_r3
+                  http_flood, xen kẽ No-op (no_defense) và Static (static), seed 20000 (chẵn, attacker1)
+     n20001_r1    http_flood, no_defense, seed 20001 (lẻ, attacker2)
+     a3e_r1..r3   benign_only, no_defense, seed 20000, lặp 3 lần (cuối đêm)
+   Không chạy tối nay (thiếu đầu vào): C4 (cần generator TV4), D1 và D2 (cần model mới của Mạnh), C5 (cần TV2), baseline nhóm 3 và 5 (A2 chưa quyết).
+
+2. EPISODE HỢP LỆ HAY BỊ LOẠI
+   Theo docs/tieu-chi-loai-episode.md: chỉ loại khi checker không đọc được snapshot, health probe lỗi (lỗi hạ tầng của probe,
+   không phải request probe thất bại vì web quá tải) hoặc runner thoát bất thường. Không loại vì kết quả xấu.
+   Dấu hiệu máy dừng (một bước có step_elapsed vượt 2 x 5 s = 10 s, hoặc reset lỗi như lần Modern Standby 2026-12-28) được
+   ĐÁNH DẤU và báo, không tự loại; quyết loại hay không do Thảo khi đọc báo cáo.
+   Episode bị loại: chạy lại đúng một lần với cùng seed và tag thêm hậu tố _retry, ở cuối hàng đợi nếu còn thời gian.
+   Episode hợp lệ khi summary.valid = true và final_rollback_ok = true.
+
+3. TIÊU CHÍ
+   Chỉ số Locust lấy từ summary_<tag>.json, khóa locust.p95_latency_ms (cả episode, chỉ host benign1 chạy Locust:
+   web_requests_by_host.benign2 = 0 ở pilot). Không có p95 riêng cửa sổ tấn công trong dữ liệu runner.
+
+   T1 (#61a) p95 nền: lớn nhất của 6 lượt benign_only (a3s_r1..r3, a3e_r1..r3) <= 40 ms.
+        Đạt: 400 ms >= 10 lần nền. Không đạt: báo số, không chọn lại ngưỡng đêm nay.
+   T2 (#61b) HTTP flood đủ mạnh: trung vị locust.p95_latency_ms của n20000_r1..r3 >= 400 ms.
+        Gồm 20 bước benign-only đầu và các bước sau tấn công, nên p95 cả episode thấp hơn hoặc bằng p95 riêng cửa sổ tấn công
+        (giả định, chưa kiểm: các bước ngoài cửa sổ có latency thấp hơn). Đạt T2 thì chắc hơn ngưỡng trong cửa sổ.
+        Không đạt: báo số; không kết luận gate trượt vì chỉ số không cùng định nghĩa với gate.
+   T3 trôi theo thời gian: báo (a) lớn nhất và trung vị p95 của a3s và a3e, (b) hiệu a3e trừ a3s (trung vị).
+        Quy tắc: cả hai nửa phải thỏa T1; hiệu chỉ báo số, không đặt ngưỡng (chưa có căn cứ).
+   T4 (B1) attacker theo seed (n20000_r1 và n20001_r1):
+        n20000_r1: summary.attackers = [attacker1]; attack_exit_codes_by_attacker.attacker1 = 0;
+                   web_requests_by_host.attacker1 > 0 và attacker2 = 0.
+        n20001_r1: summary.attackers = [attacker2]; attack_exit_codes_by_attacker.attacker2 = 0;
+                   web_requests_by_host.attacker2 > 0 và attacker1 = 0.
+        Đạt cả hai thì đóng B1. Không đạt: sửa B1 hoặc runner. Số request attacker1 và attacker2 chỉ báo, không so ngưỡng
+        (chưa có căn cứ); mẫu số mitigation cho seed lẻ chỉ có 1 lượt, chưa đủ dùng.
+   T5 mitigation của Static: mitigation = 1 - web_requests_attackers (s20000_rk) / trung bình web_requests_attackers của
+        n20000_r1..r3 (cùng seed, cùng attacker1). Chỉ báo từng lượt và trung bình; mitigation_threshold giữ 0,80, KHÔNG chọn
+        từ kết quả này.
+   T6 tính hợp lệ: báo số episode hợp lệ, số bị đánh dấu, thời gian một episode (reset_s.total, max_step_elapsed_s),
+        và checker (vi phạm mới, snapshot đọc được).
+
+4. KHÔNG TỰ ĐỘNG
+   Không có bước nào tự sửa config/experiment.yaml hay quyết định thay Thảo. Báo cáo sáng ghi từng tiêu chí đạt hay không, kèm số
+   và tên file nguồn. Nếu có việc ngoài tiêu chí xảy ra (lab lỗi, máy sleep), ghi nguyên văn, không giải thích khi chưa đo.

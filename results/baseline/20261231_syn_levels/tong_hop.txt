@@ -1,0 +1,24 @@
+SYN 500  luot=3
+  C1 buoc co tai >= 0.8 moi luot: ['0/13', '0/13', '0/13']; tai min/trung vi/max = 0.717/0.718/0.719
+  ket noi/s min/trung vi/max = 447/451/457
+  C2 buoc > 5,5s moi luot: [0, 0, 0]; dai nhat 5.17s / 72 buoc
+  collect_ms max 931; conntrack max 22379
+  benign p95_ms [33.9, 34.1, 33.9]; failures [0, 0, 0]; health_ok 72/72
+SYN 1000  luot=3
+  C1 buoc co tai >= 0.8 moi luot: ['0/13', '0/13', '0/13']; tai min/trung vi/max = 0.789/0.790/0.794
+  ket noi/s min/trung vi/max = 826/837/860
+  C2 buoc > 5,5s moi luot: [0, 0, 0]; dai nhat 5.29s / 72 buoc
+  collect_ms max 1431; conntrack max 35250
+  benign p95_ms [33.5, 33.7, 33.9]; failures [0, 0, 0]; health_ok 72/72
+SYN 2000  luot=3
+  C1 buoc co tai >= 0.8 moi luot: ['13/13', '13/13', '13/13']; tai min/trung vi/max = 0.857/0.859/0.866
+  ket noi/s min/trung vi/max = 1479/1504/1590
+  C2 buoc > 5,5s moi luot: [0, 0, 0]; dai nhat 5.48s / 72 buoc
+  collect_ms max 2090; conntrack max 48898
+  benign p95_ms [34.1, 33.6, 33.5]; failures [0, 0, 0]; health_ok 72/72
+SYN 1000000  luot=3
+  C1 buoc co tai >= 0.8 moi luot: ['13/13', '13/13', '13/13']; tai min/trung vi/max = 1.000/1.000/1.000
+  ket noi/s min/trung vi/max = 5000/5000/5000
+  C2 buoc > 5,5s moi luot: [1, 1, 1]; dai nhat 7.48s / 72 buoc
+  collect_ms max 3004; conntrack max 64755
+  benign p95_ms [33.8, 33.6, 33.7]; failures [0, 0, 0]; health_ok 72/72

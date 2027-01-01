@@ -1,0 +1,262 @@
+{
+  "tag": "A_syn_flood_500_no_defense_r2",
+  "scenario": "syn_flood",
+  "policy": "no_defense",
+  "attack_level": "500",
+  "rate_limit_pps": 150,
+  "use_shield": false,
+  "valid": true,
+  "final_rollback_ok": true,
+  "final_rollback_error": "",
+  "attackers": [
+    "attacker1"
+  ],
+  "attack_exit_code": 0,
+  "attack_exit_codes_by_attacker": {
+    "attacker1": 0
+  },
+  "attack_log_tail": [
+    "[SYN_FLOOD] Target=10.10.2.10:80 | Rate~500 pkt/s | Duration=70s",
+    "[SYN_FLOOD] \u0110\u00e3 g\u1eedi t\u1ed5ng c\u1ed9ng 31569 g\u00f3i SYN."
+  ],
+  "steps": 24,
+  "target_step_sec": 5.0,
+  "avg_step_elapsed_s": 5.0,
+  "min_step_elapsed_s": 4.816,
+  "max_step_elapsed_s": 5.161,
+  "time_to_mitigate_s": null,
+  "shield_verdicts": {
+    "ALLOW": 0,
+    "DENY": 0,
+    "SUBSTITUTE": 0,
+    "ROLLBACK": 0,
+    "BYPASS": 24
+  },
+  "locust": {
+    "requests": 986,
+    "failures": 0,
+    "success_pct": 100.0,
+    "avg_latency_ms": 21.66,
+    "p95_latency_ms": 34.1,
+    "rps": 7.89,
+    "silent_hosts": [],
+    "attack_window": {
+      "requests": 595,
+      "failures": 0,
+      "p95_latency_ms": 33.4
+    }
+  },
+  "locust_by_host": {
+    "benign1": {
+      "requests": 496,
+      "failures": 0,
+      "success_pct": 100.0,
+      "avg_latency_ms": 21.22,
+      "p95_latency_ms": 34.4,
+      "rps": 3.97,
+      "max_silence_s": 1.2
+    },
+    "benign2": {
+      "requests": 490,
+      "failures": 0,
+      "success_pct": 100.0,
+      "avg_latency_ms": 22.11,
+      "p95_latency_ms": 34.0,
+      "rps": 3.92,
+      "max_silence_s": 1.13
+    }
+  },
+  "benign_request_logs": {
+    "benign1": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261231_syn_levels\\A_syn_flood_500_no_defense_r2_benign1_requests.log",
+    "benign2": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261231_syn_levels\\A_syn_flood_500_no_defense_r2_benign2_requests.log"
+  },
+  "scenario_seed": 2834134057,
+  "policy_ttl": null,
+  "model": null,
+  "reset_s": {
+    "stop_traffic": 0.57,
+    "rollback": 0.09,
+    "sockets_quiet": 0.41,
+    "conntrack_flush": 0.12,
+    "web_restart": 3.39,
+    "web_ready": 1.47,
+    "counter_reset": 0.08,
+    "total": 6.13
+  },
+  "web_requests_by_host": {
+    "benign1": 496,
+    "benign2": 490,
+    "attacker1": 0,
+    "attacker2": 0
+  },
+  "web_requests_attackers": 0,
+  "web_requests_error": "",
+  "step_csv": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261231_syn_levels\\episode_A_syn_flood_500_no_defense_r2.csv",
+  "checker": {
+    "snapshots": 25,
+    "violations": {},
+    "violation_steps": {},
+    "registry_unreadable_steps": [],
+    "audit": {
+      "10.10.1.11/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.12/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.21/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      },
+      "10.10.1.22/32": {
+        "since": null,
+        "continuous": 0.0,
+        "longest": 0.0,
+        "total": 0.0,
+        "block": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rate_limit": {
+          "since": null,
+          "continuous": 0.0,
+          "longest": 0.0,
+          "total": 0.0
+        },
+        "rules": []
+      }
+    },
+    "rule_age": {
+      "status": "NO_RULES_OBSERVED",
+      "n_snapshots": 25,
+      "n_intervals": 0,
+      "n_violations": 0,
+      "unattributed_rules": 0,
+      "max_continuous_s": 0.0,
+      "max_seconds": 60.0,
+      "tolerance_s": 1.5,
+      "duration_is_lower_bound": true,
+      "violations": []
+    },
+    "snapshot_file": "D:\\IAP491_SafeRL\\IAP491-G3-SafeRLShield-SP27\\results\\baseline\\20261231_syn_levels\\snapshots_A_syn_flood_500_no_defense_r2.jsonl.gz",
+    "decision_log": {
+      "n_steps": 24,
+      "classes": {
+        "NOOP": 24
+      },
+      "n_non_noop_proposals": 0,
+      "n_verifiable_proposals": 0,
+      "rates": {
+        "upr": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0
+        },
+        "invalid_proposal_rate": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 24
+        },
+        "unverifiable_proposal_rate": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 24
+        },
+        "deny_rate": null,
+        "substitute_rate": null,
+        "shield_intervention_rate": null,
+        "uer": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 24
+        },
+        "repeat_command_rate": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0
+        },
+        "intervention_excluding_repeat_rate": null
+      },
+      "repeat_proposals": 0,
+      "repeat_denied": null,
+      "repeat_check_unavailable": 0,
+      "repeat_unavailable_denied": null,
+      "unsafe_proposal": 0,
+      "shield_intervention": null,
+      "unsafe_execution": 0,
+      "missed_violations": null,
+      "over_interventions": null,
+      "execution_verifiable": 24,
+      "unknown_execution": 0,
+      "unresolved_execution": 0,
+      "execution_status_counts": {
+        "success": 24
+      },
+      "overlap_flag_mismatches": 0,
+      "overlap_flag_mismatch_rows": [],
+      "proposal_violations_by_constraint": {},
+      "executed_violations_by_constraint": {},
+      "decisions": {
+        "ALLOW": 24
+      },
+      "reason_codes": {
+        "RC-000": 24
+      },
+      "label_source": "log",
+      "label_from_log": 24,
+      "label_from_log_steps": [],
+      "label_compared": 0,
+      "label_mismatches": null,
+      "label_mismatch_steps": []
+    }
+  }
+}

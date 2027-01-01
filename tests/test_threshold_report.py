@@ -48,3 +48,22 @@ def test_mitigation_by_setting_separates_the_two_ttls_at_the_same_rate():
 def test_ttl_label_does_not_guess_a_number_for_episodes_without_their_own_ttl():
     from scripts.threshold_report import ttl_label
     assert ttl_label(None) == "mặc định" and ttl_label(60) == " 60s" and ttl_label(30) == " 30s"
+
+
+def _episode(group, scenario, hosts, rps):
+    e = ep(group, "no_defense" if group == "A" else "static_rules", None, 100.0, 10)
+    e.update(scenario=scenario, level=None, tag=f"{scenario}_{group}", wall_s=1.0)
+    e["rows"] = [{**e["rows"][0], "attack_active": int(scenario != "benign_only"), "health_ok": 1, "step_elapsed_s": 5.0}]
+    e["sum"] = {"locust": {"rps": rps, "p95_latency_ms": 40.0}}
+    if hosts:
+        e["sum"]["locust_by_host"] = {h: {} for h in hosts}
+    return e
+
+
+def test_a_baseline_with_one_benign_host_is_not_compared_with_runs_that_have_two(monkeypatch):
+    old = [_episode("A", "benign_only", None, 4.0)]                    # trước 2026-12-31: chỉ benign1
+    new = [_episode("D", "benign_only", ("benign1", "benign2"), 8.0)]
+    monkeypatch.setattr(tr, "load", lambda d: old if d == "base" else new)
+    monkeypatch.setattr(tr.ta, "load_index", lambda d: new)
+    text = tr.report("run", "base")
+    assert "khác host benign" in text and "K2/K3" not in text
