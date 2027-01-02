@@ -1,6 +1,6 @@
 # Tiêu chí loại episode
 
-Viết trước freeze `freeze-v1`. Ngày freeze theo `docs/newtask.md` mục 1: **31/12, 20:00** (giả định, chưa chốt; mốc báo cáo dời sang 9/1).
+Viết trước freeze `freeze-v1`. Ngày freeze theo `docs/newtask.md` mục 1: **2/1, 20:00** (theo #68; mốc báo cáo 9/1).
 Áp dụng cho mọi episode test trên lab, mọi phương án
 (PPO có và không shield, static, mock), mọi model.
 

@@ -44,6 +44,11 @@ def repo(tmp_path):
     _write(r, "scenarios/test.sha256", "0" * 64 + "  test_private/a.yaml\n")
     _write(r, "docs/tieu-chi-loai-episode.md", "# tiêu chí\n")
     _write(r, "shield/a.py", "A = 1\n")
+    _write(r, "sim/env.py", "E = 1\n")
+    _write(r, "scripts/analyze_rq1.py", "R = 1\n")
+    _write(r, "scripts/train_ppo.py", "T = 1\n")
+    _write(r, "Dockerfile.web", "FROM scratch\n")
+    _write(r, "docs/ghi_chu.md", "g\n")
     _git(r, "add", "-A")
     _git(r, "commit", "-q", "-m", "nền")
     return r
@@ -103,6 +108,43 @@ def test_file_bi_gitignore_khong_tinh(repo, capsys):
     _write(repo, "shield/__pycache__/a.cpython-313.pyc", b"\x00")
     code, out = _run(repo, capsys)
     assert code == 0 and "[ĐẠT] 1." in out
+
+
+def test_sua_script_phan_tich_chua_commit_khong_bi_bao(repo, capsys):
+    _write(repo, "scripts/analyze_rq1.py", "R = 2\n")
+    _write(repo, "scripts/threshold_moi.py", "pass\n")        # script phân tích mới, chưa theo dõi
+    code, out = _run(repo, capsys)
+    assert code == 0 and "[ĐẠT] 1." in out
+
+
+def test_sua_script_train_chua_commit_bi_bao(repo, capsys):
+    _write(repo, "scripts/train_ppo.py", "T = 2\n")
+    code, out = _run(repo, capsys)
+    assert code == 1 and "[KHÔNG] 1." in out and "scripts/train_ppo.py" in out
+
+
+def test_file_moi_chua_theo_doi_trong_sim_bi_bao(repo, capsys):
+    _write(repo, "sim/moi.py", "pass\n")
+    code, out = _run(repo, capsys)
+    assert code == 1 and "[KHÔNG] 1." in out and "?? sim/moi.py" in out
+
+
+def test_sua_dockerfile_chua_commit_bi_bao(repo, capsys):
+    _write(repo, "Dockerfile.web", "FROM scratch\nRUN true\n")
+    code, out = _run(repo, capsys)
+    assert code == 1 and "[KHÔNG] 1." in out and "Dockerfile.web" in out
+
+
+def test_sua_docs_khong_bi_bao(repo, capsys):
+    _write(repo, "docs/ghi_chu.md", "đã sửa\n")
+    code, out = _run(repo, capsys)
+    assert code == 0 and "[ĐẠT] 1." in out
+
+
+def test_file_le_khong_ton_tai_khong_gay_loi_git(repo, capsys):
+    # docker-compose.yml, docker-compose.desktop.yml không có trong repo tạm: pathspec vắng mặt không làm git báo lỗi
+    code, out = _run(repo, capsys)
+    assert code == 0 and "lỗi git" not in out
 
 
 def test_config_khong_duoc_theo_doi(repo, capsys):

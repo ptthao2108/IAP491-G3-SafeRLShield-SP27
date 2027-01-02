@@ -6,9 +6,10 @@ Cách dùng:  python scripts/check_freeze.py [--repo ĐƯỜNG_DẪN]
             (mặc định: repo chứa script này)
 
 Điều kiện, theo thứ tự (mỗi dòng in ĐẠT / KHÔNG / CẢNH BÁO):
-  1. (bắt buộc) cây sạch trong shield, checker, config, policies, scenarios, scripts: không có thay đổi chưa commit và
-     không có file chưa theo dõi (`??`) (`git status --porcelain --untracked-files=all`). File bị `.gitignore` bỏ qua
-     (ví dụ `__pycache__/`) không tính.
+  1. (bắt buộc) cây sạch trong phạm vi đóng băng theo #68 (`FROZEN_DIRS`, `FROZEN_FILES`, `FROZEN_GLOBS` bên dưới):
+     không có thay đổi chưa commit và không có file chưa theo dõi (`??`) (`git status --porcelain
+     --untracked-files=all`). File bị `.gitignore` bỏ qua (ví dụ `__pycache__/`) không tính. Script phân tích
+     (`scripts/analyze_rq1.py`, `threshold_*.py`, `summarize_overnight.py`...) và `docs/` KHÔNG thuộc phạm vi.
   2. (bắt buộc) config/experiment.yaml và config/policy.yaml được git theo dõi.
   3. (cảnh báo) số dòng chứa "TẠM" trong config/experiment.yaml (đếm mọi dòng có chữ đó, kể cả dòng chú thích đầu file).
      KHÔNG chặn freeze, chỉ in số dòng.
@@ -21,11 +22,14 @@ Cách dùng:  python scripts/check_freeze.py [--repo ĐƯỜNG_DẪN]
 Giới hạn: script không kiểm NỘI DUNG tiêu chí loại episode, không kiểm nội dung bộ test, chỉ kiểm sự có mặt.
 Cảnh báo TẠM không chặn freeze: quyết định giữ hay chốt các giá trị TẠM là của nhóm.
 
-TODO (chưa làm, chờ nhóm chốt phạm vi đóng băng, docs/newtask.md D3 và mục 4):
-  (a) Phạm vi thư mục: script kiểm `FROZEN_DIRS` bên dưới; mục 4 của newtask đề xuất shield, checker, gateway, lab,
-      policies, config, sim (thêm gateway, lab, sim; không có scripts). Chưa đổi `FROZEN_DIRS` cho tới khi nhóm chốt.
-  (c) Hash danh sách held-out (việc B6 của TV4): chưa kiểm vì chưa có tên file và định dạng hash. Khi có, thêm một
-      điều kiện bắt buộc giống điều kiện 5 và tăng mẫu số "x/6".
+Phạm vi đóng băng (#68, thảo, 2027-01-01; tag dời sang 2/1 20:00): thư mục shield, checker, sim, contract, models,
+gateway, lab, controller, logger, policies, config, traffic, web_app; file lẻ scripts/train_ppo.py,
+scripts/export_ppo_npz.py, scenarios/test.sha256, docker-compose.yml, docker-compose.desktop.yml; các file
+`Dockerfile*` ở thư mục gốc. Cả thư mục `scripts/` và `scenarios/` KHÔNG bị khóa: #68 chỉ khóa các file lẻ kể trên.
+
+TODO (chưa làm):
+  (c) Hash danh sách held-out (việc B6 của TV4): chưa kiểm, chưa có tên file, chờ TV4. Khi có, thêm một điều kiện
+      bắt buộc giống điều kiện 5 và tăng mẫu số "x/6".
 
 Mã thoát: 0 nếu mọi điều kiện bắt buộc đạt; 1 nếu có ít nhất một điều kiện bắt buộc không đạt.
 """
@@ -35,7 +39,13 @@ import os
 import subprocess
 import sys
 
-FROZEN_DIRS = ("shield", "checker", "config", "policies", "scenarios", "scripts")
+# Phạm vi đóng băng theo #68. Giữ tên FROZEN_DIRS vì chỗ khác có thể import.
+FROZEN_DIRS = ("shield", "checker", "sim", "contract", "models", "gateway", "lab", "controller", "logger",
+               "policies", "config", "traffic", "web_app")
+FROZEN_FILES = ("scripts/train_ppo.py", "scripts/export_ppo_npz.py", "scenarios/test.sha256",
+                "docker-compose.yml", "docker-compose.desktop.yml")
+FROZEN_GLOBS = ("Dockerfile*",)     # pathspec glob của git, chỉ khớp ở thư mục gốc repo
+FROZEN_SCOPE = FROZEN_DIRS + FROZEN_FILES + FROZEN_GLOBS
 TRACKED_CONFIGS = ("config/experiment.yaml", "config/policy.yaml")
 TEST_HASH = "scenarios/test.sha256"
 CRITERIA_DOC = "docs/tieu-chi-loai-episode.md"
@@ -55,14 +65,14 @@ def _tracked(repo, path):
 
 
 def check_uncommitted(repo):
-    lines = [l for l in _git(repo, "status", "--porcelain", "--untracked-files=all", "--", *FROZEN_DIRS).splitlines()
+    lines = [l for l in _git(repo, "status", "--porcelain", "--untracked-files=all", "--", *FROZEN_SCOPE).splitlines()
              if l.strip()]
     if lines:
         untracked = sum(l.startswith("??") for l in lines)
         kinds = f"{len(lines) - untracked} thay đổi chưa commit, {untracked} file chưa theo dõi"
         return False, f"cây chưa sạch ({kinds}): " + "; ".join(l.strip() for l in lines[:10]) + \
                (f" (+{len(lines) - 10} dòng)" if len(lines) > 10 else "")
-    return True, "không có thay đổi chưa commit hay file chưa theo dõi trong " + ", ".join(FROZEN_DIRS)
+    return True, "không có thay đổi chưa commit hay file chưa theo dõi trong " + ", ".join(FROZEN_SCOPE)
 
 
 def check_configs_tracked(repo):
