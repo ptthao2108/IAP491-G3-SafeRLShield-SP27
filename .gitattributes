@@ -1,2 +1,3 @@
 * text=auto eol=lf
 scenarios/heldout_combos.json text eol=lf
+models/** -text
