@@ -102,7 +102,7 @@ Khi lấy nhánh nền về, đọc code cũ bằng `git show origin/<nhánh>:<�
 
 | Module | Cần có |
 |---|---|
-| `contract/actions.py` | `ACTIONS: dict[int, ActionSpec]` (22 ID, `docs/SPEC.md` §6); `to_enforce_payload(final_id) -> dict` |
+| `contract/actions.py` | `ACTIONS: dict[int, ActionSpec]` (22 ID, `docs/SPEC.md` §6) |
 | `contract/observation.py` | `SLOT_ORDER`; `build_obs(per_slot, web, state) -> ndarray(18,)`; chiều 19 `http_req_rate` đặt cuối, chỉ thêm nếu đo nền cho thấy cần |
 | `contract/reward.py` | `compute(m: dict) -> float` theo `docs/SPEC.md` §10 | Đã cài (từ nhánh `mạnh`), chỉ `sim/env.py` gọi; lab không tính reward (#51).
 | `checker/nft_reader.py` | `snapshot() -> dict` (đọc `nft -j list ruleset` từ gateway, lưu JSON thô mỗi bước; snapshot cuối bước t-1 là trạng thái trước action; theo dõi thời gian bị hạn chế theo địa chỉ cho SC3); không import `shield/` |

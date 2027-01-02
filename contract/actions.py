@@ -33,14 +33,3 @@ def _build() -> dict[int, ActionSpec]:
 
 
 ACTIONS = _build()
-
-
-def to_enforce_payload(final_id: int) -> dict:
-    """Payload cho lab/adapter. target là TÊN (S0..S3, WEB); adapter đổi sang IP theo
-    config/topology.json. GIẢ ĐỊNH về tên action của gateway, cần TV phụ trách lab xác nhận:
-    gateway hiện có no_op, rate_limit, block_ip, block_subnet; chưa có unblock, isolate."""
-    a = ACTIONS[final_id]
-    action = a.op
-    if a.op == "block":
-        action = "block_subnet" if a.prefix == 24 else "block_ip"
-    return {"action": action, "target": a.target, "prefix": a.prefix, "ttl": a.duration_s}

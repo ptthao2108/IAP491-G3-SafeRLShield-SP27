@@ -335,6 +335,8 @@ _Các dòng nhắc merge `minanh`, adapter enforcement và nối `ShieldPipeline
 
 ### mạnh
 
+- 2027-01-02 | Dọn: xóa `sim/legacy_pilot/` (Y13) và `to_enforce_payload()` không có caller (một phần O26); viết lại `docs/sim.md` theo sim hiện tại; bỏ hàm đó khỏi `docs/structure.md` | `sim/`, `contract/actions.py`, `docs/` | `pytest -q`; chưa chạy lab
+
 - 2026-12-31 | Sim: benign gửi nhiều 3-20 lần trên cả hai host, 50% kèm HTTP flood (#66); loại trừ tổ hợp held-out (#63). Train lại model1-3, thêm `heldout_model`. Không gian thành 114 tổ hợp (không phải 108) | `sim/env.py`, `scripts/`, `models/`, `scenarios/heldout_combos.*`, `docs/heldout-sim.md` | `pytest -q` 1281 passed; chỉ sim, chưa chạy lab
 
 - 2026-12-29 | Gộp `mạnh-a6` (= `thảo` 28ec5b5) vào `mạnh`; giữ `config/experiment.yaml` và `docs/pipeline.md` của `thảo`, bản pipeline của mạnh chuyển sang `docs/pipeline_manh.md`; giữ cách lấy mẫu port scan liên tục | `docs/`, `sim/env.py` | `pytest -q`; chưa chạy lab
